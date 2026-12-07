@@ -317,6 +317,8 @@ func replicaWatchProgressSummary(rec replicaWatchRecord) string {
 	switch rec.PushPhase {
 	case "preparing":
 		label = "preparing"
+	case "backfilling":
+		label = "backfilling"
 	case "vectors":
 		label = "pushing vectors"
 	}

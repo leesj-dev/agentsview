@@ -7082,25 +7082,30 @@ func projectScopeWhere(col string, projects, excludeProjects []string) (string, 
 	return strings.Join(where, " AND "), args
 }
 
-// ScopedRelationshipProvenance holds the normalized relationship provenance
-// fields a mirror backfill needs without loading messages or transcripts.
+// ScopedRelationshipProvenance holds the ownership, exclusion, and normalized
+// relationship provenance fields a targeted mirror backfill needs without
+// loading messages or transcripts.
 type ScopedRelationshipProvenance struct {
 	ID                     string
 	Machine                string
+	Agent                  string
+	FilePath               *string
 	ParserRelationshipType string
 	RelationshipInferred   bool
 	SpawnLinked            bool
 	RelationshipType       string
 }
 
-// ListScopedRelationshipProvenance returns relationship provenance for all
-// sessions matching the project filter scope.
+// ListScopedRelationshipProvenance returns ownership, exclusion, and
+// relationship provenance fields for all sessions matching the project filter
+// scope.
 func (db *DB) ListScopedRelationshipProvenance(
 	ctx context.Context, projects, excludeProjects []string,
 ) ([]ScopedRelationshipProvenance, error) {
-	query := `SELECT id, machine, parent_session_id, parser_parent_session_id,
-		relationship_type, parser_relationship_type, relationship_inferred,
-		spawn_linked, entrypoint, session_kind, source_session_id, is_automated
+	query := `SELECT id, machine, agent, file_path, parent_session_id,
+		parser_parent_session_id, relationship_type, parser_relationship_type,
+		relationship_inferred, spawn_linked, entrypoint, session_kind,
+		source_session_id, is_automated
 		FROM sessions`
 	where, args := projectScopeWhere("project", projects, excludeProjects)
 	if where != "" {
@@ -7115,17 +7120,23 @@ func (db *DB) ListScopedRelationshipProvenance(
 	for rows.Next() {
 		var (
 			s          Session
+			filePath   sql.NullString
 			entrypoint sql.NullString
 			kind       sql.NullString
 			sourceID   sql.NullString
 		)
 		if err := rows.Scan(
-			&s.ID, &s.Machine, &s.ParentSessionID, &s.ParserParentSessionID,
+			&s.ID, &s.Machine, &s.Agent, &filePath,
+			&s.ParentSessionID, &s.ParserParentSessionID,
 			&s.RelationshipType, &s.storedParserRelationshipType,
 			&s.relationshipInferred, &s.spawnLinked,
 			&entrypoint, &kind, &sourceID, &s.IsAutomated,
 		); err != nil {
 			return nil, fmt.Errorf("scanning scoped relationship provenance: %w", err)
+		}
+		if filePath.Valid {
+			fp := filePath.String
+			s.FilePath = &fp
 		}
 		s.Entrypoint = entrypoint.String
 		s.SessionKind = kind.String
@@ -7133,6 +7144,8 @@ func (db *DB) ListScopedRelationshipProvenance(
 		out = append(out, ScopedRelationshipProvenance{
 			ID:                     s.ID,
 			Machine:                s.Machine,
+			Agent:                  s.Agent,
+			FilePath:               s.FilePath,
 			ParserRelationshipType: PersistedParserRelationship(s),
 			RelationshipInferred:   SessionRelationshipInferred(s),
 			SpawnLinked:            s.SpawnLinked(),

@@ -699,12 +699,16 @@ func (b *localArchiveWriteBackend) ReplicaPush(
 	if err := ctx.Err(); err != nil {
 		return storage.PushResult{}, err
 	}
+	printer := newReplicaPushProgressPrinter()
 	result, err := session.Push(ctx, storage.PushOptions{
 		Full:                           cfg.Full || didResync,
 		RewriteUnchanged:               cfg.Full,
 		ScopeVectorsToChangedSessions:  cfg.ScopeVectorsToChangedSessions,
 		LastReconciledVectorGeneration: cfg.LastReconciledVectorGeneration,
-	}, newReplicaPushProgressPrinter())
+	}, func(p storage.PushProgress) {
+		cfg.Health.progress(p)
+		printer(p)
+	})
 	fmt.Print("\r\033[K")
 	return result, err
 }

@@ -27,13 +27,33 @@ func TestFullPushBackfillKeysFrozen(t *testing.T) {
 
 func TestCanRetireTargetedBackfillRun(t *testing.T) {
 	t.Parallel()
+	current := fullPushRun{
+		TargetFingerprint:  "fp-1",
+		ArchiveID:          "arch-1",
+		DatabaseGeneration: "gen-1",
+		MarkerID:           "marker-1",
+		DataVersion:        207,
+	}
 	v50Run := fullPushRun{
-		Reason: "backfilling external parents",
+		Reason:             "backfilling external parents",
+		TargetFingerprint:  "fp-1",
+		ArchiveID:          "arch-1",
+		DatabaseGeneration: "gen-1",
+		MarkerID:           "marker-1",
+		DataVersion:        206,
 		Backfills: []string{
 			commitLinksBackfillStateKey,
 			externalParentBackfillStateKey,
 			relationshipProvenanceBackfillStateKey,
 		},
+	}
+	withIdentity := func(r fullPushRun) fullPushRun {
+		r.TargetFingerprint = current.TargetFingerprint
+		r.ArchiveID = current.ArchiveID
+		r.DatabaseGeneration = current.DatabaseGeneration
+		r.MarkerID = current.MarkerID
+		r.DataVersion = 206
+		return r
 	}
 	tests := []struct {
 		name          string
@@ -46,16 +66,46 @@ func TestCanRetireTargetedBackfillRun(t *testing.T) {
 		want          bool
 	}{
 		{
-			name:     "unfiltered 0.50 backfill run with watermark",
+			name:     "unfiltered 0.50 backfill run with watermark and bumped DataVersion",
 			run:      v50Run,
 			lastPush: "2026-12-01T00:00:00Z",
 			want:     true,
 		},
 		{
 			name:     "unfiltered commit links only run",
-			run:      fullPushRun{Reason: "backfilling commit links", Backfills: []string{commitLinksBackfillStateKey}},
+			run:      withIdentity(fullPushRun{Reason: "backfilling commit links", Backfills: []string{commitLinksBackfillStateKey}}),
 			lastPush: "2026-12-01T00:00:00Z",
 			want:     true,
+		},
+		{
+			name: "mismatched database generation cannot retire",
+			run: func() fullPushRun {
+				r := v50Run
+				r.DatabaseGeneration = "gen-old"
+				return r
+			}(),
+			lastPush: "2026-12-01T00:00:00Z",
+			want:     false,
+		},
+		{
+			name: "mismatched archive ID cannot retire",
+			run: func() fullPushRun {
+				r := v50Run
+				r.ArchiveID = "arch-old"
+				return r
+			}(),
+			lastPush: "2026-12-01T00:00:00Z",
+			want:     false,
+		},
+		{
+			name: "mismatched target fingerprint cannot retire",
+			run: func() fullPushRun {
+				r := v50Run
+				r.TargetFingerprint = "fp-other"
+				return r
+			}(),
+			lastPush: "2026-12-01T00:00:00Z",
+			want:     false,
 		},
 		{
 			name:     "filtered run cannot retire because watermark was cleared",
@@ -85,31 +135,31 @@ func TestCanRetireTargetedBackfillRun(t *testing.T) {
 		},
 		{
 			name:     "requested full push reason",
-			run:      fullPushRun{Reason: "requested", Backfills: v50Run.Backfills},
+			run:      withIdentity(fullPushRun{Reason: "requested", Backfills: v50Run.Backfills}),
 			lastPush: "2026-12-01T00:00:00Z",
 			want:     false,
 		},
 		{
 			name:     "PG reset reason",
-			run:      fullPushRun{Reason: "PG push marker missing", Backfills: v50Run.Backfills},
+			run:      withIdentity(fullPushRun{Reason: "PG push marker missing", Backfills: v50Run.Backfills}),
 			lastPush: "2026-12-01T00:00:00Z",
 			want:     false,
 		},
 		{
 			name: "includes legacy full-push backfill key",
-			run: fullPushRun{
+			run: withIdentity(fullPushRun{
 				Reason: "backfilling external parents",
 				Backfills: []string{
 					externalParentBackfillStateKey,
 					sessionAliasBackfillStateKey,
 				},
-			},
+			}),
 			lastPush: "2026-12-01T00:00:00Z",
 			want:     false,
 		},
 		{
 			name:     "empty backfills list",
-			run:      fullPushRun{Reason: "backfilling external parents"},
+			run:      withIdentity(fullPushRun{Reason: "backfilling external parents"}),
 			lastPush: "2026-12-01T00:00:00Z",
 			want:     false,
 		},
@@ -118,7 +168,7 @@ func TestCanRetireTargetedBackfillRun(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			assert.Equal(t, tt.want, canRetireTargetedBackfillRun(
-				tt.run, tt.full, tt.requestedFull, tt.filtered, tt.lastPush, tt.boundary,
+				tt.run, current, tt.full, tt.requestedFull, tt.filtered, tt.lastPush, tt.boundary,
 			))
 		})
 	}
