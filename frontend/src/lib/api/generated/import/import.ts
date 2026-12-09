@@ -16,6 +16,7 @@ import type {
   PostApiV1ImportClaudeAiBody,
   PostApiV1ImportClaudeAiParams,
   PostApiV1ImportClaudeAiSyncResultsByIdPathParameters,
+  PostApiV1ImportGeminiAppsBody,
 } from "../models";
 
 import { orvalRequest } from "../../runtime.ts";
@@ -268,6 +269,29 @@ export const postApiV1ImportClaudeAiSyncResultsById = async (
     method: "POST",
     headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
     body: JSON.stringify(browserSyncResultInputBody),
+  });
+};
+
+export const getPostApiV1ImportGeminiAppsUrl = () => {
+  return `/api/v1/import/gemini-apps`;
+};
+
+/**
+ * @summary Import Gemini Apps Takeout archive
+ */
+export const postApiV1ImportGeminiApps = async (
+  postApiV1ImportGeminiAppsBody?: PostApiV1ImportGeminiAppsBody,
+  options?: Parameters<typeof orvalRequest>[1],
+): Promise<Response> => {
+  const formData = new FormData();
+  if (postApiV1ImportGeminiAppsBody?.file !== undefined) {
+    postApiV1ImportGeminiAppsBody?.file.forEach((value) => formData.append(`file`, value));
+  }
+
+  return orvalRequest<Response>(getPostApiV1ImportGeminiAppsUrl(), {
+    ...options,
+    method: "POST",
+    body: formData,
   });
 };
 

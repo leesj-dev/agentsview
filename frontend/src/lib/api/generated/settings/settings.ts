@@ -8,11 +8,18 @@ import type {
   DbSessionProjectAssignment,
   DbWorktreeProjectMapping,
   DbWorktreeReclassificationPreview,
+  DeleteApiV1SettingsRemoteByHostsHostPathParameters,
   DeleteApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters,
   DeleteApiV1SettingsWorktreeMappingsByIdPathParameters,
+  DeviceLabelUpdateInputBody,
+  DevicesResponse,
   GetApiV1SettingsWorktreeMappingsParams,
+  PutApiV1SettingsDevicesByIdLabelPathParameters,
+  PutApiV1SettingsRemoteByHostsHostPathParameters,
   PutApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters,
   PutApiV1SettingsWorktreeMappingsByIdPathParameters,
+  RemoteHostSpec,
+  RemoteHostTestResponse,
   SessionProjectAssignmentRequest,
   SettingsResponse,
   SettingsUpdateRequest,
@@ -76,6 +83,199 @@ export const putApiV1Settings = async (
     method: "PUT",
     headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
     body: JSON.stringify(settingsUpdateRequest),
+  });
+};
+
+export const getGetApiV1SettingsDevicesUrl = () => {
+  return `/api/v1/settings/devices`;
+};
+
+/**
+ * @summary List devices and remote hosts
+ */
+export const getApiV1SettingsDevices = async (
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DevicesResponse> => {
+  return orvalFetch<DevicesResponse>(getGetApiV1SettingsDevicesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getPutApiV1SettingsDevicesByIdLabelUrl = ({
+  id,
+}: PutApiV1SettingsDevicesByIdLabelPathParameters) => {
+  return `/api/v1/settings/devices/${encodeURIComponent(String(id))}/label`;
+};
+
+/**
+ * @summary Update device display label
+ */
+export const putApiV1SettingsDevicesByIdLabel = async (
+  { id }: PutApiV1SettingsDevicesByIdLabelPathParameters,
+  deviceLabelUpdateInputBody: DeviceLabelUpdateInputBody,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DevicesResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return orvalFetch<DevicesResponse>(getPutApiV1SettingsDevicesByIdLabelUrl({ id }), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(deviceLabelUpdateInputBody),
+  });
+};
+
+export const getPostApiV1SettingsRemoteHostsUrl = () => {
+  return `/api/v1/settings/remote-hosts`;
+};
+
+/**
+ * @summary Add remote host
+ */
+export const postApiV1SettingsRemoteHosts = async (
+  remoteHostSpec: RemoteHostSpec,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DevicesResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return orvalFetch<DevicesResponse>(getPostApiV1SettingsRemoteHostsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteHostSpec),
+  });
+};
+
+export const getPostApiV1SettingsRemoteHostsTestUrl = () => {
+  return `/api/v1/settings/remote-hosts/test`;
+};
+
+/**
+ * @summary Test remote host connection
+ */
+export const postApiV1SettingsRemoteHostsTest = async (
+  remoteHostSpec: RemoteHostSpec,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<RemoteHostTestResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return orvalFetch<RemoteHostTestResponse>(getPostApiV1SettingsRemoteHostsTestUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteHostSpec),
+  });
+};
+
+export const getDeleteApiV1SettingsRemoteByHostsHostUrl = ({
+  host,
+}: DeleteApiV1SettingsRemoteByHostsHostPathParameters) => {
+  return `/api/v1/settings/remote-hosts/${encodeURIComponent(String(host))}`;
+};
+
+/**
+ * @summary Delete remote host
+ */
+export const deleteApiV1SettingsRemoteByHostsHost = async (
+  { host }: DeleteApiV1SettingsRemoteByHostsHostPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DevicesResponse> => {
+  return orvalFetch<DevicesResponse>(getDeleteApiV1SettingsRemoteByHostsHostUrl({ host }), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getPutApiV1SettingsRemoteByHostsHostUrl = ({
+  host,
+}: PutApiV1SettingsRemoteByHostsHostPathParameters) => {
+  return `/api/v1/settings/remote-hosts/${encodeURIComponent(String(host))}`;
+};
+
+/**
+ * @summary Update remote host
+ */
+export const putApiV1SettingsRemoteByHostsHost = async (
+  { host }: PutApiV1SettingsRemoteByHostsHostPathParameters,
+  remoteHostSpec: RemoteHostSpec,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DevicesResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return orvalFetch<DevicesResponse>(getPutApiV1SettingsRemoteByHostsHostUrl({ host }), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteHostSpec),
   });
 };
 
