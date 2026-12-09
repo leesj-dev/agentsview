@@ -3,6 +3,7 @@ import { m } from "../../i18n/index.js";
 import {
   GlobeIcon,
   LockIcon,
+  MonitorIcon,
   PaletteIcon,
   PlugIcon,
   RefreshCwIcon,
@@ -19,6 +20,7 @@ export type SettingsPanelId =
   | "tool-result-images"
   | "embeddings"
   | "github"
+  | "devices"
   | "remote-access";
 
 export const movedSettingsPanels = new Map([
@@ -137,6 +139,15 @@ export function settingsPanels(): SettingsPanelMeta[] {
       description: m.settings_github_description(),
       group: connections,
       keywords: m.settings_search_keywords_github(),
+    },
+    {
+      id: "devices",
+      icon: MonitorIcon,
+      label: m.settings_nav_devices(),
+      title: m.settings_devices_title(),
+      description: m.settings_devices_description(),
+      group: connections,
+      keywords: m.settings_search_keywords_devices(),
     },
     {
       id: "remote-access",

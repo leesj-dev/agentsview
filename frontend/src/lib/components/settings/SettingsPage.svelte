@@ -23,6 +23,7 @@
   import EmbeddingsSettings from "./EmbeddingsSettings.svelte";
   import PrivacyStorageSettings from "./PrivacyStorageSettings.svelte";
   import GithubSettings from "./GithubSettings.svelte";
+  import DevicesSettings from "./DevicesSettings.svelte";
   import LanguageSettings from "./LanguageSettings.svelte";
   import RemoteSettings from "./RemoteSettings.svelte";
   import LoadError from "../shared/LoadError.svelte";
@@ -220,6 +221,8 @@
                 <EmbeddingsSettings />
               {:else if meta.id === "github"}
                 <GithubSettings />
+              {:else if meta.id === "devices"}
+                <DevicesSettings />
               {:else if meta.id === "remote-access"}
                 <RemoteSettings />
               {/if}
