@@ -3484,5 +3484,6 @@
   ],
   "session_vitals_repository_copied": "Repository copied",
   "session_vitals_worktree_copied": "Worktree copied",
+  "publish_copy": "Copy",
   "import_sync_copy_command": "Copy command"
 }

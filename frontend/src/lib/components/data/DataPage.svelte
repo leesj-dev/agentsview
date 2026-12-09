@@ -16,13 +16,9 @@
   import LoadingState from "../shared/LoadingState.svelte";
   import { DatabaseIcon } from "../../icons.js";
   import type { RangeSelection } from "../shared/rangeSelection.js";
-  import {
-    EmptyState,
-    FlashBanner,
-    SegmentedControl,
-    showFlash,
-    type SegmentedControlOption,
-  } from "@kenn-io/kit-ui";
+  import { EmptyState, FlashBanner, showFlash } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import type { SegmentedControlOption } from "../ui/segmented-control.js";
   import { PROJECT_MAPPING_WORKSPACE_ENABLED } from "../../feature-flags.js";
 
   interface Props {
@@ -323,7 +319,7 @@
     margin: 0;
     color: var(--text-primary);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .summary-strip {

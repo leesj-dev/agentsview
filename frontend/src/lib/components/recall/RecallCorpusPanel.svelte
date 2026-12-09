@@ -1,19 +1,10 @@
 <script lang="ts">
   import { formatCount } from "../../utils/format.js";
-  import {
-    Button,
-    Card,
-    EmptyState,
-    Modal,
-    PageHeader,
-    SearchInput,
-    SegmentedControl,
-    Table,
-    TableHeaderCell,
-    Typeahead,
-    type SegmentedControlOption,
-    type TypeaheadOption,
-  } from "@kenn-io/kit-ui";
+  import { Card, EmptyState, PageHeader, SearchInput, Table, TableHeaderCell, Typeahead, type TypeaheadOption } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import type { SegmentedControlOption } from "../ui/segmented-control.js";
+  import Button from "../ui/Button.svelte";
+  import Dialog from "../ui/Dialog.svelte";
   import { RecallService } from "../../api/generated/index.js";
   import type {
     RecallEntry,
@@ -805,7 +796,7 @@
   </Card>
 
   {#if generationAction}
-    <Modal
+    <Dialog
       title={generationAction.kind === "activate"
         ? m.recall_page_generation_activate_title()
         : m.recall_page_generation_retire_title()}
@@ -830,11 +821,11 @@
       {#if generationActionError}
         <p class="generation-action-error">{generationActionError}</p>
       {/if}
-    </Modal>
+    </Dialog>
   {/if}
 
   {#if archiveEntry}
-    <Modal
+    <Dialog
       title={m.recall_page_review_archive_title()}
       closeLabel={m.recall_page_review_close()}
       tone="danger"
@@ -846,7 +837,7 @@
       <p class="review-modal-copy">
         {m.recall_page_review_archive_message({ title: archiveEntry.title })}
       </p>
-    </Modal>
+    </Dialog>
   {/if}
 
   <div class="recall-toolbar">
@@ -1132,7 +1123,7 @@
   .extraction-heading h3 {
     color: var(--text-primary);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .generation-state,
@@ -1179,7 +1170,7 @@
     margin: 0 0 var(--space-3);
     color: var(--text-secondary);
     font-size: 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .generation-list {
@@ -1209,7 +1200,7 @@
   .generation-model {
     color: var(--text-primary);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .generation-identity code {
@@ -1282,7 +1273,7 @@
     display: block;
     color: var(--accent-blue);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-decoration: none;
   }
 
@@ -1413,7 +1404,7 @@
   .entry-title {
     color: var(--text-primary);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     line-height: 1.4;
   }
 
@@ -1451,7 +1442,7 @@
     margin: 0 0 var(--space-2);
     color: var(--text-muted);
     font-size: 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }

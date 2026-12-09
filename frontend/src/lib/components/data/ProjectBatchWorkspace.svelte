@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Chip, IconButton } from "@kenn-io/kit-ui";
+  import { Chip } from "@kenn-io/kit-ui";
+  import IconButton from "../ui/IconButton.svelte";
   import { XIcon } from "../../icons.js";
   import { m } from "../../i18n/index.js";
   import type { DbProjectInventoryRow } from "../../api/generated/index";

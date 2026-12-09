@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { Button, Chip, IconButton, overlayScrollbars, SegmentedControl } from "@kenn-io/kit-ui";
+  import { Chip, overlayScrollbars } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
   import { XIcon } from "../../icons.js";
   import { m } from "../../i18n/index.js";
   import type { DbProjectInventoryRow } from "../../api/generated/index";

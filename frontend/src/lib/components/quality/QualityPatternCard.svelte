@@ -191,10 +191,10 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
-    border-radius: 999px;
+    border-radius: var(--ui-radius-pill);
     padding: 2px 8px 2px 7px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   }
 
@@ -202,7 +202,7 @@
     content: "";
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
     background: currentColor;
   }
 
@@ -245,7 +245,7 @@
     padding: 0 4px;
     color: var(--text-muted);
     font-size: 10.5px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -345,7 +345,7 @@
       var(--accent-blue) 48%,
       var(--border-muted)
     );
-    border-radius: 2px 2px 0 0;
+    border-radius: var(--ui-radius-mark) var(--ui-radius-mark) 0 0;
   }
 
   .trend-caption {
@@ -357,7 +357,7 @@
     margin-right: 8px;
     color: var(--text-muted);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     background: transparent;
@@ -380,7 +380,7 @@
   .examples-label {
     color: var(--text-muted);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }

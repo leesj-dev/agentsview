@@ -82,7 +82,7 @@
     quotes: "\201C" "\201D";
   }
   .name {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   .count {
     color: var(--text-muted);
@@ -91,7 +91,7 @@
     font-family: var(--font-mono);
     font-size: 0.92em;
     padding: 0 4px;
-    border-radius: 3px;
+    border-radius: var(--ui-radius-inline);
     background: color-mix(in srgb, var(--text-primary) 8%, transparent);
   }
 </style>

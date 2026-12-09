@@ -1,6 +1,7 @@
 <script lang="ts">
   import { SESSION_FINDINGS_LIMIT, SESSION_FINDINGS_REFRESH_MS } from "./sessionFindings.js";
-  import { Button, overlayScrollbars } from "@kenn-io/kit-ui";
+  import { overlayScrollbars } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { FrictionService, type FrictionFindingItem } from "../../api/generated/index.js";
   import { isAbortError } from "../../api/runtime.js";
   import { m } from "../../i18n/index.js";
@@ -123,7 +124,7 @@
     display: flex;
     gap: 6px;
     color: var(--text-secondary);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   .findings-count {
     color: var(--text-muted);
@@ -150,7 +151,7 @@
     gap: 8px;
   }
   .kind {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-secondary);
   }
   .finding-text {

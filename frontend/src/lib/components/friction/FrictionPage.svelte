@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from "svelte";
-  import { Button, Card, EmptyState, IconButton, overlayScrollbars, Typeahead } from "@kenn-io/kit-ui";
+  import { Card, EmptyState, overlayScrollbars, Typeahead } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
   import { formatDateTime, m } from "../../i18n/index.js";
   import { ChevronLeftIcon, ChevronRightIcon, CircleCheckIcon, LogsIcon } from "../../icons.js";
   import { friction } from "../../stores/friction.svelte.js";

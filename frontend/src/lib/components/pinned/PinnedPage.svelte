@@ -257,7 +257,7 @@
   .pin-card {
     background: var(--bg-surface);
     border: 1px solid var(--border-muted);
-    border-radius: 8px;
+    border-radius: var(--ui-radius-panel);
     transition: border-color 0.15s;
   }
 
@@ -275,12 +275,12 @@
   .role-badge {
     width: 18px;
     height: 18px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 9px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--accent-purple-foreground);
     flex-shrink: 0;
     line-height: 1;
@@ -294,7 +294,7 @@
 
   .pin-agent {
     font-size: 9px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
     color: var(--accent-purple);
     letter-spacing: 0.03em;
@@ -361,7 +361,7 @@
     font-size: 0.85em;
     background: var(--bg-inset);
     border: 1px solid var(--border-muted);
-    border-radius: 4px;
+    border-radius: var(--ui-radius-inline);
     padding: 0.15em 0.4em;
   }
   .pin-content-full :global(pre:not(.unknown-xml-block)) {

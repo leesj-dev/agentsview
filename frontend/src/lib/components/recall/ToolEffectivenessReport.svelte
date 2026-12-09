@@ -530,7 +530,7 @@
     margin: 0;
     color: var(--text-primary);
     font-size: var(--font-size-lg);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .report-title p {
@@ -592,7 +592,7 @@
     gap: var(--space-1);
     height: 4px;
     overflow: hidden;
-    border-radius: 999px;
+    border-radius: var(--ui-radius-mark);
   }
 
   .bar span {
@@ -618,7 +618,7 @@
     margin: 0;
     color: var(--text-primary);
     font-size: var(--font-size-md);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .hint {

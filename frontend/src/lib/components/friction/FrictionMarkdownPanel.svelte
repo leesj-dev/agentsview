@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import { Button, Card, CopyButton, overlayScrollbars } from "@kenn-io/kit-ui";
+  import { Card, CopyButton, overlayScrollbars } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { downloadFrictionDigestMarkdown } from "../../api/client.js";
   import { m } from "../../i18n/index.js";
   import { friction } from "../../stores/friction.svelte.js";

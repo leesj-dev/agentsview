@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { Button, IconButton, overlayScrollbars, showFlash } from "@kenn-io/kit-ui";
+  import { overlayScrollbars, showFlash } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
   import { onDestroy, onMount } from "svelte";
   import {
     DataService,
@@ -363,7 +365,7 @@
     gap: 8px;
   }
 
-  .project-session-previews :global(.session-preview-toggle.kit-button) {
+  .project-session-previews :global(.session-preview-toggle.ui-button) {
     flex: 1;
     min-width: 0;
     min-height: 28px;
@@ -378,7 +380,7 @@
     transform: none;
   }
 
-  .project-session-previews :global(.session-preview-toggle.kit-button:hover:not(:disabled)) {
+  .project-session-previews :global(.session-preview-toggle.ui-button:hover:not(:disabled)) {
     border-color: transparent;
     background: transparent;
     color: var(--text-primary);

@@ -2,14 +2,9 @@
   import { formatCount } from "../../utils/format.js";
   import { errorTelemetry } from "../../utils/error-telemetry.js";
   import { onDestroy, onMount } from "svelte";
-  import {
-    Button,
-    Card,
-    CopyButton,
-    EmptyState,
-    IconButton,
-    Typeahead,
-  } from "@kenn-io/kit-ui";
+  import { Card, CopyButton, EmptyState, Typeahead } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
   import { downloadInsightExport } from "../../api/client.js";
   import { AGENT_NAMES, parseToolEffectivenessReport } from "../../api/types/insights.js";
   import type {
@@ -586,7 +581,7 @@
     margin: 0;
     color: var(--text-primary);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .generated-heading p {
@@ -624,7 +619,7 @@
     padding: 0;
     color: var(--text-muted);
     font-size: 10.5px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
@@ -762,7 +757,7 @@
     gap: 0.2rem;
     width: 100%;
     border: 1px solid var(--border-default);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--bg-inset);
     color: var(--text-primary);
     padding: 0.7rem 0.8rem;
@@ -812,11 +807,11 @@
   }
 
   .generated-badge {
-    border-radius: 999px;
+    border-radius: var(--ui-radius-pill);
     background: color-mix(in srgb, var(--accent-purple) 16%, transparent);
     color: var(--accent-purple);
     font-size: 0.7rem;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     padding: 0.2rem 0.5rem;
   }
 
@@ -826,11 +821,11 @@
     min-height: 18px;
     padding: 2px 6px;
     border: 1px solid var(--border-muted);
-    border-radius: 3px;
+    border-radius: var(--ui-radius-inline);
     background: var(--bg-inset);
     color: var(--text-muted);
     font-size: 10px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     letter-spacing: 0.02em;
     text-transform: uppercase;
   }

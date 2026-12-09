@@ -692,7 +692,7 @@
     width: 38%;
     height: 100%;
     background: var(--accent-blue);
-    border-radius: 999px;
+    border-radius: var(--ui-radius-pill);
     animation: query-progress 1s ease-in-out infinite;
   }
 
@@ -743,7 +743,7 @@
   .section-heading h2 {
     margin-top: 2px;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     line-height: 1.3;
     color: var(--text-primary);
   }
@@ -762,7 +762,7 @@
     gap: 8px;
     color: var(--text-muted);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
@@ -776,10 +776,10 @@
     align-items: center;
     height: 18px;
     padding: 0 6px;
-    border-radius: 3px;
+    border-radius: var(--ui-radius-inline);
     border: 1px solid var(--border-muted);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     letter-spacing: 0.03em;
     text-transform: uppercase;
   }
@@ -860,7 +860,7 @@
 
   .bar-track {
     height: 8px;
-    border-radius: 4px;
+    border-radius: var(--ui-radius-mark);
     background: var(--bg-inset);
     overflow: hidden;
   }

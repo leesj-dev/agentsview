@@ -3471,5 +3471,6 @@
   ],
   "session_vitals_repository_copied": "Repozitoriya kopyalandı",
   "session_vitals_worktree_copied": "Worktree kopyalandı",
+  "publish_copy": "Kopyala",
   "import_sync_copy_command": "Əmri kopyala"
 }

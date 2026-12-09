@@ -190,7 +190,7 @@
   }
   .panel-title {
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -236,7 +236,7 @@
     padding: 0 12px;
     border-radius: var(--radius-sm);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     background: var(--accent-blue);
     color: var(--accent-blue-foreground);
     letter-spacing: 0.01em;

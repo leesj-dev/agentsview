@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Button, Chip, overlayScrollbars } from "@kenn-io/kit-ui";
+  import { Chip, overlayScrollbars } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { onDestroy, onMount } from "svelte";
   import {
     DataService,

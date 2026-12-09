@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Button, TextInput } from "@kenn-io/kit-ui";
+  import { TextInput } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import type { FrictionFilingItem, FrictionIssueItem } from "../../api/generated/index.js";
   import { m } from "../../i18n/index.js";
   import { friction } from "../../stores/friction.svelte.js";

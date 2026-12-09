@@ -3399,5 +3399,6 @@
   ],
   "session_vitals_repository_copied": "저장소 복사됨",
   "session_vitals_worktree_copied": "작업 트리 복사됨",
+  "publish_copy": "복사",
   "import_sync_copy_command": "명령 복사"
 }

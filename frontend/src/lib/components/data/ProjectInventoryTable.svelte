@@ -2,7 +2,8 @@
   import { formatDateTime, m } from "../../i18n/index.js";
   import { formatCount } from "../../utils/format.js";
   import type { DbProjectInventory, DbProjectInventoryRow } from "../../api/generated/index";
-  import { Button, overlayScrollbars, TableHeaderCell, TextInput } from "@kenn-io/kit-ui";
+  import { overlayScrollbars, TableHeaderCell, TextInput } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { displayProjectLabel } from "./project-label.js";
 
   interface Props {
@@ -311,9 +312,9 @@
     height: 14px;
     padding: 0 4px;
     margin-left: 6px;
-    border-radius: 999px;
+    border-radius: var(--ui-radius-pill);
     font-size: 9px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--accent-blue);
     background: color-mix(in srgb, var(--accent-blue) 14%, transparent);
     border: 1px solid color-mix(in srgb, var(--accent-blue) 35%, transparent);
@@ -324,7 +325,7 @@
     width: 6px;
     height: 6px;
     margin-left: 6px;
-    border-radius: 999px;
+    border-radius: var(--radius-dot, 50%);
     background: var(--accent-orange);
   }
 

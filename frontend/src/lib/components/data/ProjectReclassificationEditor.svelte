@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Button, Chip, overlayScrollbars, TextInput } from "@kenn-io/kit-ui";
+  import { Chip, overlayScrollbars, TextInput } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { onDestroy, onMount } from "svelte";
   import {
     DataService,
@@ -524,7 +525,7 @@
     gap: 12px;
   }
   h4 { margin: 0; color: var(--text-primary); font-size: 12px; }
-  .suggestions :global(.suggestions-toggle.kit-button) {
+  .suggestions :global(.suggestions-toggle.ui-button) {
     width: 100%;
     min-height: 28px;
     justify-content: space-between;
@@ -537,7 +538,7 @@
     font-weight: 650;
     transform: none;
   }
-  .suggestions :global(.suggestions-toggle.kit-button:hover:not(:disabled)) {
+  .suggestions :global(.suggestions-toggle.ui-button:hover:not(:disabled)) {
     border-color: transparent;
     background: transparent;
     color: var(--text-primary);
@@ -596,7 +597,7 @@
     color: var(--accent-blue);
     font-family: var(--font-sans);
     font-size: 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   .folder-footer {
     display: flex;

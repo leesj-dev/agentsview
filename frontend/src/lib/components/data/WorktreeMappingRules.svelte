@@ -1,16 +1,8 @@
 <script lang="ts">
-  import {
-    Button,
-    Chip,
-    Modal,
-    overlayScrollbars,
-    SegmentedControl,
-    TableHeaderCell,
-    TableSort,
-    TextInput,
-    Toggle,
-    Typeahead,
-  } from "@kenn-io/kit-ui";
+  import { Chip, overlayScrollbars, TableHeaderCell, TableSort, TextInput, Toggle, Typeahead } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import Button from "../ui/Button.svelte";
+  import Dialog from "../ui/Dialog.svelte";
   import { onDestroy } from "svelte";
   import {
     DataService,
@@ -600,7 +592,7 @@
 </section>
 
 {#if confirmation}
-  <Modal
+  <Dialog
     title={confirmation.kind === "delete"
       ? m.worktree_delete_confirm_title()
       : m.worktree_disable_confirm_title()}
@@ -611,7 +603,7 @@
     footer={confirmationActions}
   >
     <p class="confirmation-copy">{m.worktree_change_warning()}</p>
-  </Modal>
+  </Dialog>
 {/if}
 
 <style>
@@ -633,7 +625,7 @@
     margin: 0;
     color: var(--text-primary);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .description {
@@ -778,7 +770,7 @@
     margin: 0;
     color: var(--text-primary);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .field-row {
@@ -804,7 +796,7 @@
   /* Disabled secondary actions (Apply with no rules, Cancel while saving)
      use app.css's disabled ink and edge, as in Settings, instead of fading
      the whole button with opacity. */
-  .rules-view :global(.kit-button:disabled:not(.kit-button--solid.kit-button--info)) {
+  .rules-view :global(.ui-button:disabled:not(.ui-button--solid.ui-button--info)) {
     opacity: 1; /* kit-ui-check-ignore: deliberate local rule; disabled controls here use the disabled ink and edge instead of fading with opacity */
     background: transparent;
     border-color: var(--disabled-edge);

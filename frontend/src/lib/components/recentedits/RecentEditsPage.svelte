@@ -576,7 +576,7 @@
 
   .re-edit-tool {
     font-size: 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--accent-amber);
     text-transform: uppercase;
     letter-spacing: 0.03em;

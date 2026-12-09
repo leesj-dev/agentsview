@@ -202,7 +202,7 @@
     align-items: center;
     background: var(--bg-surface);
     border: 1px solid var(--border-muted);
-    border-radius: 8px;
+    border-radius: var(--ui-radius-panel);
     padding: 12px 14px;
     gap: 12px;
     transition: border-color 0.15s;
@@ -236,7 +236,7 @@
   }
 
   .trash-agent {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-transform: capitalize;
   }
 

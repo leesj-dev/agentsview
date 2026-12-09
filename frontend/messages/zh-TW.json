@@ -3399,5 +3399,6 @@
   ],
   "session_vitals_repository_copied": "已複製儲存庫",
   "session_vitals_worktree_copied": "已複製工作樹",
+  "publish_copy": "複製",
   "import_sync_copy_command": "複製指令"
 }

@@ -136,7 +136,7 @@
   .examples-label {
     color: var(--text-muted);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }

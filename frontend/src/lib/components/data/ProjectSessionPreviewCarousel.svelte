@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Button, IconButton } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
   import { onDestroy } from "svelte";
   import {
     SessionsService,
@@ -156,7 +157,7 @@
     padding-top: 10px;
     border-top: 1px solid var(--border-muted);
   }
-  .session-previews :global(.session-preview-toggle.kit-button) {
+  .session-previews :global(.session-preview-toggle.ui-button) {
     width: 100%;
     min-height: 28px;
     justify-content: space-between;
@@ -169,7 +170,7 @@
     font-weight: 650;
     transform: none;
   }
-  .session-previews :global(.session-preview-toggle.kit-button:hover:not(:disabled)) {
+  .session-previews :global(.session-preview-toggle.ui-button:hover:not(:disabled)) {
     border-color: transparent;
     background: transparent;
     color: var(--text-primary);

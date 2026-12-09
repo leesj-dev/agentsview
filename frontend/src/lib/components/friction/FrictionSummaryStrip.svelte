@@ -51,7 +51,7 @@
   }
   .value {
     font-size: 20px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     line-height: 1.2;
     color: var(--text-primary);
   }
