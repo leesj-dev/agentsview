@@ -699,6 +699,100 @@ and enforces `Authorization: Bearer <token>` on every request. When
 `require_auth` is enabled, loopback HTTP binds also require bearer auth so
 forwarded ports do not stay unauthenticated by mistake.
 
+### OAuth gateway for remote MCP clients
+
+Remote web connectors such as claude.ai and ChatGPT custom connectors connect
+from the provider's servers and require OAuth 2.0 with Dynamic Client
+Registration rather than a static bearer token. You can enable the built-in
+OAuth 2.0 gateway (disabled by default) in `~/.agentsview/config.toml`.
+
+When enabled, `agentsview mcp --http` serves:
+
+- `/.well-known/oauth-protected-resource` and `/.well-known/oauth-protected-resource/mcp`
+- `/.well-known/oauth-authorization-server`, also served at
+  `/.well-known/oauth-authorization-server/mcp` and
+  `/.well-known/openid-configuration` and
+  `/.well-known/openid-configuration/mcp` for clients that probe discovery
+  URLs directly
+- `/oauth/register` (Dynamic Client Registration with redirect URI validation)
+- `/oauth/authorize` and `/oauth/callback` (delegated login via Google OpenID Connect)
+- `/oauth/token` (authorization code with PKCE `S256`, plus rotating refresh tokens for `offline_access`)
+
+Issued OAuth access tokens are accepted on `/` and `/mcp` alongside any
+configured static `auth_token`. The gateway stores client registrations in
+`<data_dir>/mcp/oauth.db` and hashes client secrets and issued tokens with
+SHA-256. Request logs omit authorization headers, query strings, and JSON-RPC
+arguments. All MCP tools remain read-only.
+
+#### 1. Create a Google Cloud OAuth client
+
+1. Open Google Cloud Console and select or create a project.
+2. Under **APIs & Services -> OAuth consent screen**, configure the app (choose
+   **External** for a personal account and add your email as a test user if you
+   keep the app in Testing mode).
+3. Under **APIs & Services -> Credentials**, create an **OAuth client ID** of
+   type **Web application**.
+4. Add your gateway callback URL under **Authorized redirect URIs**, matching
+   the `public_url` you will configure below:
+
+```text
+https://mcp.example.test/oauth/callback
+```
+
+Copy the generated client ID and client secret.
+
+#### 2. Configure `[mcp_oauth]` in `config.toml`
+
+Add a `[mcp_oauth]` section to `~/.agentsview/config.toml` before exposing the
+listener publicly:
+
+```toml
+[mcp_oauth]
+enabled = true
+public_url = "https://mcp.example.test"
+google_client_id = "1234567890-example.apps.googleusercontent.com"
+# Provide the secret via one of: google_client_secret, google_client_secret_env,
+# or google_client_secret_file.
+google_client_secret_env = "AGENTSVIEW_GOOGLE_CLIENT_SECRET"
+allowed_emails = ["alice@example.com"]
+```
+
+Only accounts whose verified Google ID token has `email_verified = true` and an
+email listed in `allowed_emails` are approved.
+
+By default, Dynamic Client Registration accepts the standard connector callback
+URIs:
+
+- `https://claude.ai/api/mcp/auth_callback`
+- `https://claude.com/api/mcp/auth_callback`
+- `https://chatgpt.com/connector_platform_oauth_redirect`
+
+To replace that allowlist with an explicit list of callback URIs, set
+`allowed_redirect_uris = ["https://claude.ai/api/mcp/auth_callback"]`.
+
+#### 3. Start the HTTP MCP server and expose via Tailscale Funnel
+
+Keep the listener bound to loopback and enable `[mcp_oauth]` before opening
+Tailscale Funnel:
+
+```bash
+export AGENTSVIEW_GOOGLE_CLIENT_SECRET="replace-with-client-secret"
+agentsview mcp --http 127.0.0.1:8085
+```
+
+In another terminal, forward public HTTPS port `443` to the local listener with
+Tailscale Funnel:
+
+```bash
+tailscale funnel --bg --https=443 8085
+```
+
+Replace `mcp.example.test` with your Funnel hostname in the Google redirect URI
+and `public_url`. Add `https://<funnel-hostname>/mcp` as a custom MCP connector
+in claude.ai or ChatGPT and complete the Google sign-in prompt. When `[mcp_oauth]`
+is disabled (the default), none of the OAuth endpoints are mounted and the
+existing bearer-token behavior is unchanged.
+
 ## Server identity
 
 The MCP server advertises the AgentsView website and icon, embedding the icon as

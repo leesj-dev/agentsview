@@ -23,6 +23,7 @@ const (
 	ScopeClickHouse
 	ScopeDeployment
 	ScopeDocbank
+	ScopeMCPOAuth
 )
 
 func (s ValidationScope) uses(section ValidationScope) bool {
@@ -62,6 +63,7 @@ func (c *Config) validateSections() error {
 		{ScopePG, "[pg]", func() error { return c.pgConfigErr }},
 		{ScopeClickHouse, "[clickhouse]", func() error { return c.clickHouseConfigErr }},
 		{ScopeDocbank, "[integrations.docbank]", func() error { return resolveDocbankSecrets(&c.Integrations.Docbank) }},
+		{ScopeMCPOAuth, "[mcp_oauth]", func() error { return resolveMCPOAuthSecrets(&c.MCPOAuth) }},
 	} {
 		if err := c.validateSection(section.scope, section.name, section.validate); err != nil {
 			return err

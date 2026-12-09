@@ -935,3 +935,13 @@ allowed_subnets = ["192.168.1.0/24"]
 For LAN access, you still need a non-loopback bind such as
 `agentsview serve --host 0.0.0.0`. `require_auth` controls API auth and does not
 change the bind address on its own.
+
+## Remote MCP connectors (OAuth)
+
+To connect remote web MCP clients such as claude.ai or ChatGPT custom
+connectors over HTTPS (for example via Tailscale Funnel), enable the optional
+`[mcp_oauth]` gateway in `~/.agentsview/config.toml` rather than exposing an
+unauthenticated endpoint. See
+[OAuth gateway for remote MCP clients](/docs/mcp/#oauth-gateway-for-remote-mcp-clients)
+for Google Cloud OAuth client setup, `allowed_emails`, and Tailscale Funnel
+commands.

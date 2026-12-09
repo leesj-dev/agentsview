@@ -1231,6 +1231,7 @@ type Config struct {
 	Insights             InsightsConfig              `json:"insights,omitempty" toml:"insights"`
 	Kata                 KataConfig                  `json:"-" toml:"kata"`
 	Friction             FrictionConfig              `json:"friction,omitempty" toml:"friction"`
+	MCPOAuth             MCPOAuthConfig              `json:"-" toml:"mcp_oauth"`
 	Automated            AutomatedConfig             `json:"automated,omitempty" toml:"automated"`
 	Agent                map[string]AgentConfig      `json:"agent,omitempty" toml:"agent"`
 	WriteTimeout         time.Duration               `json:"-" toml:"-"`
@@ -2158,6 +2159,7 @@ func (c *Config) applyConfigTOML(data string) error {
 		Insights                       InsightsConfig         `toml:"insights"`
 		Kata                           KataConfig             `toml:"kata"`
 		Friction                       FrictionConfig         `toml:"friction"`
+		MCPOAuth                       MCPOAuthConfig         `toml:"mcp_oauth"`
 		Automated                      AutomatedConfig        `toml:"automated"`
 		Agent                          map[string]AgentConfig `toml:"agent"`
 		EventsCoalesceInterval         time.Duration          `toml:"events_coalesce_interval"`
@@ -2514,6 +2516,9 @@ func (c *Config) applyConfigTOML(data string) error {
 	}
 	if meta.IsDefined("kata") {
 		mergeKataTOML(&c.Kata, file.Kata, meta)
+	}
+	if meta.IsDefined("mcp_oauth") {
+		mergeMCPOAuthTOML(&c.MCPOAuth, file.MCPOAuth, meta)
 	}
 	if meta.IsDefined("friction", "enabled") {
 		c.Friction.Enabled = file.Friction.Enabled

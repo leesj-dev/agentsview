@@ -17,6 +17,7 @@ import (
 
 	"go.kenn.io/agentsview/internal/apiclient"
 	"go.kenn.io/agentsview/internal/mcpdiscovery"
+	"go.kenn.io/agentsview/internal/mcpoauth"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -113,6 +114,10 @@ type ServeOptions struct {
 	// The command layer sets it for non-loopback HTTP binds so the
 	// network-reachable surface is never unauthenticated.
 	Token string
+	// OAuth, when non-nil, enables the OAuth 2.0 gateway on the StreamableHTTP
+	// listener and accepts issued OAuth access tokens alongside Token.
+	// When nil (default), no OAuth endpoints are exposed.
+	OAuth *mcpoauth.Gateway
 }
 
 // newServer builds an MCP server with the tools supported by its backing
@@ -421,6 +426,25 @@ func addFileReferencesTool(s *mcp.Server, t *toolset, readOnly *mcp.ToolAnnotati
 // binds (see the command layer).
 func newHTTPHandler(opts ServeOptions) http.Handler {
 	srv := newServer(opts)
+	if opts.OAuth != nil {
+		// The OAuth gateway enforces its own Host-header allowlist (loopback
+		// plus the configured public_url host), so reverse proxies like
+		// Tailscale Funnel can forward public_url traffic to a loopback bind
+		// without triggering the SDK's localhost-only 403 while still blocking
+		// DNS rebinding from unknown hosts.
+		//
+		// Stateless: the SDK serves MCP 2026-07-28 (server/discover with
+		// per-request _meta) only on a stateless Streamable HTTP transport.
+		// ChatGPT connectors speak only that revision and give up when
+		// server/discover omits it, and remote connectors gain nothing from
+		// sessions here: the tools are read-only and keep no per-session
+		// state. Older clients still complete the legacy initialize handshake.
+		handler := mcp.NewStreamableHTTPHandler(
+			func(*http.Request) *mcp.Server { return srv },
+			&mcp.StreamableHTTPOptions{DisableLocalhostProtection: true, Stateless: true},
+		)
+		return opts.OAuth.Handler(handler, opts.Token)
+	}
 	var handler http.Handler = mcp.NewStreamableHTTPHandler(
 		func(*http.Request) *mcp.Server { return srv }, nil)
 	return withBearerAuth(handler, opts.Token)

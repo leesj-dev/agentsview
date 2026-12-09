@@ -747,3 +747,15 @@ func TestMCPDaemonServiceFrictionCapabilityFollowsReadOnlyDaemon(t *testing.T) {
 		assert.True(t, service.SupportsFriction(svc), "the daemon started on demand is an archive daemon")
 	})
 }
+
+func TestMCPHTTPRejectsInvalidOAuthConfig(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("HOME", dir)
+	t.Setenv("AGENTSVIEW_DATA_DIR", dir)
+	cfgBody := "[mcp_oauth]\nenabled = true\npublic_url = \"https://mcp.example.com\"\n"
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "config.toml"), []byte(cfgBody), 0o600))
+
+	_, err := executeCommand(newRootCommand(), "mcp", "--http", "127.0.0.1:0")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "google_client_id")
+}

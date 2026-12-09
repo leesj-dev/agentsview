@@ -25,6 +25,7 @@ import (
 	"go.kenn.io/agentsview/internal/config"
 	"go.kenn.io/agentsview/internal/db"
 	mcpserver "go.kenn.io/agentsview/internal/mcp"
+	"go.kenn.io/agentsview/internal/mcpoauth"
 	"go.kenn.io/agentsview/internal/service"
 	"go.kenn.io/agentsview/internal/servicehttp"
 	"go.kenn.io/kit/daemon"
@@ -97,7 +98,11 @@ Add to your MCP client config (e.g. Claude Desktop):
 				Profile: profile,
 			}
 
-			cfg, cfgErr := config.LoadPFlagsFor(cmd.Flags(), config.ScopeLocal)
+			scope := config.ScopeLocal
+			if httpAddr != "" {
+				scope |= config.ScopeMCPOAuth
+			}
+			cfg, cfgErr := config.LoadPFlagsFor(cmd.Flags(), scope)
 			if cfgErr == nil {
 				opts.CallLogDir = filepath.Join(cfg.DataDir, "mcp", "calls")
 			} else if httpAddr == "" {
@@ -112,7 +117,8 @@ Add to your MCP client config (e.g. Claude Desktop):
 				// A non-loopback listener must be authenticated, or it is
 				// an unauthenticated remote read surface over the session
 				// archive. Loopback binds stay local-trust (no listener
-				// auth), matching the daemon.
+				// auth), matching the daemon, unless require_auth or
+				// [mcp_oauth] is enabled.
 				if cfgErr != nil {
 					return fmt.Errorf("loading config: %w", cfgErr)
 				}
@@ -127,11 +133,34 @@ Add to your MCP client config (e.g. Claude Desktop):
 						return fmt.Errorf("provisioning auth token: %w", err)
 					}
 				}
-				token, err := mcpListenerAuth(addr, cfg.AuthToken, cfg.RequireAuth)
-				if err != nil {
-					return err
+				if cfg.MCPOAuth.Enabled {
+					oauthStore, err := mcpoauth.OpenStore(ctx, filepath.Join(cfg.DataDir, "mcp", "oauth.db"))
+					if err != nil {
+						return fmt.Errorf("opening MCP OAuth store: %w", err)
+					}
+					defer func() { _ = oauthStore.Close() }()
+					gw, err := mcpoauth.New(mcpoauth.Options{
+						PublicURL:           cfg.MCPOAuth.PublicURL,
+						GoogleClientID:      cfg.MCPOAuth.GoogleClientID,
+						GoogleClientSecret:  cfg.MCPOAuth.ResolvedGoogleClientSecret(),
+						AllowedEmails:       cfg.MCPOAuth.AllowedEmails,
+						AllowedRedirectURIs: cfg.MCPOAuth.EffectiveAllowedRedirectURIs(),
+						Store:               oauthStore,
+					})
+					if err != nil {
+						return fmt.Errorf("initializing MCP OAuth gateway: %w", err)
+					}
+					opts.OAuth = gw
+					// Keep the configured static bearer token accepted alongside
+					// OAuth access tokens when present.
+					opts.Token = cfg.AuthToken
+				} else {
+					token, err := mcpListenerAuth(addr, cfg.AuthToken, cfg.RequireAuth)
+					if err != nil {
+						return err
+					}
+					opts.Token = token
 				}
-				opts.Token = token
 				opts.DiscoveryDirectory = filepath.Join(cfg.DataDir, "mcp")
 				opts.BackendURL, _ = cmd.Flags().GetString("server")
 				if opts.BackendURL == "" && !pgReadRequested(cmd) {
