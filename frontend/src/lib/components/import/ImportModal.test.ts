@@ -245,10 +245,15 @@ it.each(["close button", "dialog X", "overlay", "escape"])(
     run.progress({ imported: 128, updated: 0, skipped: 0, errors: 0 });
     await tick();
     if (exit === "overlay") {
-      const overlay = screen.getByRole("dialog").parentElement!;
-      await fireEvent.pointerDown(overlay);
+      // Bits UI settles an outside press 10ms after its pointerdown, and
+      // judges "outside" by the pointer position, so the press lands off
+      // jsdom's zero-size panel.
+      const overlay = document.querySelector<HTMLElement>(".ui-dialog-overlay")!;
+      await fireEvent.pointerDown(overlay, { clientX: 5, clientY: 5 });
+      await new Promise((resolve) => setTimeout(resolve, 20));
       await fireEvent.pointerUp(overlay);
       await fireEvent.click(overlay);
+      await tick();
     } else if (exit === "escape") {
       await fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     } else {

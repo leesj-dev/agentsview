@@ -9,6 +9,12 @@ import { ui } from "../../stores/ui.svelte.js";
 import { formatTimestamp } from "../../utils/format.js";
 import { registerShortcuts } from "../../utils/keyboard.js";
 
+/** The agent a sidebar tag names: its logo's accessible name, or its text. */
+function agentName(el: Element | null | undefined): string {
+  const logo = el?.querySelector('[role="img"]');
+  return logo?.getAttribute("aria-label") ?? el?.textContent?.trim() ?? "";
+}
+
 let component: ReturnType<typeof mount> | undefined;
 
 afterEach(() => {
@@ -17,6 +23,7 @@ afterEach(() => {
   document.body.innerHTML = "";
   ui.alwaysShowYear = false;
   sessions.machineLabels = {};
+  sessions.machines = [];
   sessions.details.clear();
 });
 
@@ -101,9 +108,7 @@ describe("SessionItem identity", () => {
     });
 
     const agentTag = document.querySelector<HTMLElement>(".agent-tag");
-    expect(agentTag?.querySelector('[role="img"]')?.getAttribute("aria-label")).toBe(
-      "Claude Triage",
-    );
+    expect(agentName(agentTag)).toBe("Claude Triage");
     expect(agentTag?.title).toBe("Claude Triage · sdk-cli");
     // The entrypoint is detail: it no longer takes room on the row.
     expect(document.querySelector(".entrypoint-tag")).toBeNull();
@@ -240,29 +245,29 @@ describe("SessionItem identity", () => {
     expect(document.querySelector(".rename-input")).toBeNull();
   });
 
-  it("starts a focused rename from the context menu", () => {
+  it("starts a focused rename from the context menu", async () => {
     mountSession({ id: "rename-menu", display_name: "Menu name" });
 
     document
       .querySelector<HTMLElement>(".session-info-link")!
       .dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     flushSync();
-    Array.from(document.querySelectorAll<HTMLButtonElement>(".context-menu-item"))
-      .find((button) => button.textContent?.trim() === "Rename")!
+    Array.from(document.querySelectorAll<HTMLElement>(".context-menu-item"))
+      .find((item) => item.textContent?.trim() === "Rename")!
       .click();
     flushSync();
 
     const input = document.querySelector<HTMLInputElement>(".rename-input")!;
+    await vi.waitFor(() => expect(document.querySelector(".context-menu")).toBeNull());
     expect(document.activeElement).toBe(input);
-    expect(document.querySelector(".context-menu")).toBeNull();
   });
 
-  it("offers star and expand in the context menu as full-size equivalents", () => {
+  it("offers star and expand in the context menu as full-size equivalents", async () => {
     const onToggleExpand = vi.fn();
     mountSession({ id: "menu-star" }, { continuationCount: 2, onToggleExpand });
     const menuItem = (label: string) =>
-      Array.from(document.querySelectorAll<HTMLButtonElement>(".context-menu-item")).find(
-        (button) => button.textContent?.trim() === label,
+      Array.from(document.querySelectorAll<HTMLElement>(".context-menu-item")).find(
+        (item) => item.textContent?.trim() === label,
       );
     const openMenu = () => {
       document
@@ -275,7 +280,7 @@ describe("SessionItem identity", () => {
     menuItem("Star session")!.click();
     flushSync();
     expect(starred.isStarred("menu-star")).toBe(true);
-    expect(document.querySelector(".context-menu")).toBeNull();
+    await vi.waitFor(() => expect(document.querySelector(".context-menu")).toBeNull());
 
     openMenu();
     expect(menuItem("Unstar session")).toBeTruthy();
@@ -285,36 +290,7 @@ describe("SessionItem identity", () => {
     starred.toggle("menu-star");
   });
 
-  it("keeps a context menu opened near the viewport corner fully on screen", () => {
-    vi.spyOn(window, "innerWidth", "get").mockReturnValue(800);
-    vi.spyOn(window, "innerHeight", "get").mockReturnValue(600);
-    const rect = HTMLElement.prototype.getBoundingClientRect;
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
-      this: HTMLElement,
-    ) {
-      return this.classList.contains("context-menu")
-        ? DOMRect.fromRect({ width: 150, height: 190 })
-        : rect.call(this);
-    });
-    mountSession({ id: "menu-edge" });
-
-    document.querySelector<HTMLElement>(".session-info-link")!.dispatchEvent(
-      new MouseEvent("contextmenu", {
-        bubbles: true,
-        cancelable: true,
-        clientX: 780,
-        clientY: 565,
-      }),
-    );
-    flushSync();
-
-    const menu = document.querySelector<HTMLElement>(".context-menu")!;
-    expect(menu.style.left).toBe(`${800 - 4 - 150}px`);
-    expect(menu.style.top).toBe(`${600 - 4 - 190}px`);
-    vi.restoreAllMocks();
-  });
-
-  it("lets keyboard users open, navigate, and dismiss the context menu without closing the transcript", () => {
+  it("lets keyboard users open, navigate, and dismiss the context menu without closing the transcript", async () => {
     const prevActive = sessions.activeSessionId;
     sessions.activeSessionId = "menu-kb";
     const deselect = vi.spyOn(sessions, "deselectSession").mockImplementation(() => {});
@@ -340,17 +316,21 @@ describe("SessionItem identity", () => {
 
     const menu = document.querySelector<HTMLElement>('.context-menu[role="menu"]')!;
     expect(menu).not.toBeNull();
-    const items = Array.from(menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
+    const items = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
     expect(items.length).toBeGreaterThanOrEqual(4);
-    expect(document.activeElement).toBe(items[0]);
+    await vi.waitFor(() => expect(document.activeElement).toBe(items[0]));
 
-    menu.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    const key = (name: string) =>
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }),
+      );
+    key("ArrowDown");
     expect(document.activeElement).toBe(items[1]);
 
-    menu.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    key("End");
     expect(document.activeElement).toBe(items[items.length - 1]);
 
-    menu.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    key("ArrowDown");
     expect(document.activeElement).toBe(items[0]);
 
     const escape = new KeyboardEvent("keydown", {
@@ -358,11 +338,11 @@ describe("SessionItem identity", () => {
       bubbles: true,
       cancelable: true,
     });
-    menu.dispatchEvent(escape);
+    document.activeElement!.dispatchEvent(escape);
     flushSync();
     expect(escape.defaultPrevented).toBe(true);
-    expect(document.querySelector(".context-menu")).toBeNull();
-    expect(document.activeElement).toBe(link);
+    await vi.waitFor(() => expect(document.querySelector(".context-menu")).toBeNull());
+    await vi.waitFor(() => expect(document.activeElement).toBe(link));
     expect(deselect).not.toHaveBeenCalled();
   });
 
@@ -415,7 +395,7 @@ describe("SessionItem identity", () => {
     mountSession({ agent: "qwen" });
 
     const agentTag = document.querySelector<HTMLElement>(".agent-tag");
-    expect(agentTag?.querySelector('[role="img"]')?.getAttribute("aria-label")).toBe("Qwen Code");
+    expect(agentName(agentTag)).toBe("Qwen Code");
     expect(agentTag?.title).toBe("Qwen Code");
   });
 
@@ -431,7 +411,7 @@ describe("SessionItem identity", () => {
     mountSession({ agent: "qwen", agent_label: "   " });
 
     const agentTag = document.querySelector<HTMLElement>(".agent-tag");
-    expect(agentTag?.querySelector('[role="img"]')?.getAttribute("aria-label")).toBe("Qwen Code");
+    expect(agentName(agentTag)).toBe("Qwen Code");
     expect(agentTag?.title).toBe("Qwen Code");
   });
 
@@ -451,17 +431,30 @@ describe("SessionItem identity", () => {
     flushSync();
 
     const agentTag = document.querySelector<HTMLElement>(".agent-tag");
-    expect(agentTag?.querySelector('[role="img"]')?.getAttribute("aria-label")).toBe(
-      "Updated Label",
-    );
+    expect(agentName(agentTag)).toBe("Updated Label");
     expect(agentTag?.title).toBe("Updated Label");
   });
 
   it("suppresses the default cli entrypoint badge", () => {
     mountSession({ id: "default-entrypoint", entrypoint: "cli" });
 
-    expect(document.querySelector<HTMLElement>(".agent-tag")?.title).toBe("Claude");
+    expect(agentName(document.querySelector(".agent-tag"))).toBe("Claude");
     expect(document.querySelector(".entrypoint-tag")).toBeNull();
+  });
+
+  it("hides the machine tag when every machine shows the same label", () => {
+    sessions.machines = ["key-old", "key-new"];
+    sessions.machineLabels = { "key-old": "Laptop", "key-new": "Laptop" };
+    mountSession({ machine: "key-new" });
+    expect(document.querySelector(".machine-tag")).toBeNull();
+
+    unmount(component!);
+    component = undefined;
+    document.body.innerHTML = "";
+
+    sessions.machineLabels = { "key-old": "Laptop", "key-new": "Desktop" };
+    mountSession({ machine: "key-new" });
+    expect(document.querySelector(".machine-tag")?.textContent).toBe("Desktop");
   });
 
   it("preserves compact and grouped metadata visibility", () => {

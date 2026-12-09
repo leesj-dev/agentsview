@@ -3469,5 +3469,18 @@
   "settings_privacy_save": "Enregistrer",
   "settings_privacy_saving": "Enregistrement…",
   "settings_privacy_discard": "Annuler les modifications",
-  "settings_privacy_restart_notice": "Les modifications enregistrées s’appliquent après le redémarrage d’AgentsView."
+  "settings_privacy_restart_notice": "Les modifications enregistrées s’appliquent après le redémarrage d’AgentsView.",
+  "command_palette_semantic_copy_command": "Copier la commande",
+  "sidebar_row_user_message_count": [
+    {
+      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countLabel} message de l'utilisateur",
+        "countPlural=other": "{countLabel} messages de l'utilisateur",
+        "countPlural=many": "{countLabel} messages de l'utilisateur"
+      }
+    }
+  ],
+  "import_sync_copy_command": "Copier la commande"
 }

@@ -3446,5 +3446,17 @@
   "settings_privacy_save": "Save",
   "settings_privacy_saving": "Saving…",
   "settings_privacy_discard": "Discard",
-  "settings_privacy_restart_notice": "Saved changes apply after AgentsView restarts."
+  "settings_privacy_restart_notice": "Saved changes apply after AgentsView restarts.",
+  "command_palette_semantic_copy_command": "Copy command",
+  "sidebar_row_user_message_count": [
+    {
+      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countLabel} user message",
+        "countPlural=other": "{countLabel} user messages"
+      }
+    }
+  ],
+  "import_sync_copy_command": "Copy command"
 }

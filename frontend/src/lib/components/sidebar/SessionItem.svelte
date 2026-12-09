@@ -13,7 +13,8 @@
   import { formatFullCount, formatRelativeTime, formatTimestamp } from "../../utils/format.js";
   import { sessionMachineDisplay } from "../../utils/machines.js";
   import { agentInk, agentLabel, entrypointBadge } from "../../utils/agents.js";
-  import { agentGlyph } from "../../utils/agent-glyph.js";
+  import AgentLogo from "../ui/AgentLogo.svelte";
+  import { agentMark } from "../../utils/agent-logos.js";
   import {
     normalizeMessagePreview,
     previewMessage,
@@ -35,7 +36,13 @@
     UsersRoundIcon,
     XIcon,
   } from "../../icons.js";
-  import { Button, HarnessIcon, IconButton, showFlash, StatusDot } from "@kenn-io/kit-ui";
+  import { showFlash, StatusDot } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
+  import Menu from "../ui/Menu.svelte";
+  import MenuContent from "../ui/MenuContent.svelte";
+  import MenuItem from "../ui/MenuItem.svelte";
+  import MenuSeparator from "../ui/MenuSeparator.svelte";
   import { sessionStatusLabel } from "../../utils/sessionStatus.js";
   import { router } from "../../stores/router.svelte.js";
   import { sync } from "../../stores/sync.svelte.js";
@@ -124,7 +131,7 @@
         name: member.agent,
         label,
         title: entrypoint ? `${label} · ${entrypoint}` : label,
-        glyph: agentGlyph(member.agent),
+        hasMark: agentMark(member.agent) !== undefined,
         ink: agentInk(member.agent),
         initial: (Array.from(label.trim())[0] ?? "?").toUpperCase(),
       }];
@@ -140,7 +147,11 @@
   );
 
   const machineDisplay = $derived(sessionMachineDisplay(session, sessions.machineLabels));
-  let showMachine = $derived(!compact && machineDisplay.ids.some((id) => id !== "local"));
+  let showMachine = $derived(
+    !compact &&
+      !sessions.machinesShareOneLabel &&
+      machineDisplay.ids.some((id) => id !== "local"),
+  );
 
   let hasUnread = $derived.by(() => {
     const candidates = groupSessions && !expanded
@@ -277,30 +288,6 @@
     };
   }
 
-  const MENU_EDGE_GAP = 4;
-
-  /** Keeps the open context menu inside the viewport. Opened near the
-   * bottom or right edge, it moves up or left so every action stays
-   * visible; the page does not scroll to reveal a clipped menu. */
-  function keepInViewport(node: HTMLElement, at: { x: number; y: number } | null) {
-    const place = (point: { x: number; y: number } | null) => {
-      if (!point) return;
-      const { width, height } = node.getBoundingClientRect();
-      const x = Math.max(
-        MENU_EDGE_GAP,
-        Math.min(point.x, window.innerWidth - MENU_EDGE_GAP - width),
-      );
-      const y = Math.max(
-        MENU_EDGE_GAP,
-        Math.min(point.y, window.innerHeight - MENU_EDGE_GAP - height),
-      );
-      node.style.left = `${x}px`;
-      node.style.top = `${y}px`;
-    };
-    place(at);
-    return { update: place };
-  }
-
   function handleContextMenu(e: MouseEvent) {
     e.preventDefault();
     const hasPointer =
@@ -315,39 +302,11 @@
     }
   }
 
-  function closeContextMenu(restoreFocus = false) {
+  function closeContextMenu() {
     contextMenu = null;
-    if (restoreFocus) sessionLinkRef?.focus();
   }
 
-  /** Moves keyboard focus into the opened menu so Shift+F10 and screen-reader
-   * users can navigate its actions immediately. */
-  function focusContextMenu(node: HTMLElement) {
-    node.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
-  }
-
-  function handleMenuKeydown(e: KeyboardEvent) {
-    const menu = e.currentTarget as HTMLElement;
-    const items = Array.from(menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
-    if (items.length === 0) return;
-    const current = items.indexOf(document.activeElement as HTMLButtonElement);
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      items[(current + 1 + items.length) % items.length]?.focus();
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      items[(current - 1 + items.length) % items.length]?.focus();
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      items[0]?.focus();
-    } else if (e.key === "End") {
-      e.preventDefault();
-      items[items.length - 1]?.focus();
-    }
-  }
-
-  function startProjectEditor(e: MouseEvent) {
-    e.stopPropagation();
+  function startProjectEditor() {
     const origin = contextMenu;
     if (!origin) return;
     projectEditor = {
@@ -474,34 +433,13 @@
   }
 
   $effect(() => {
-    if (!contextMenu) return;
-    function handler() {
-      contextMenu = null;
-    }
-    const id = setTimeout(() => {
-      document.addEventListener("click", handler, { once: true });
-      document.addEventListener("contextmenu", handler, {
-        once: true,
-      });
-    }, 0);
-    return () => {
-      clearTimeout(id);
-      document.removeEventListener("click", handler);
-      document.removeEventListener("contextmenu", handler);
-    };
-  });
-
-  $effect(() => {
-    if (!contextMenu && !projectEditor) return;
+    if (!projectEditor) return;
     function handler(e: KeyboardEvent) {
       if (e.key === "Escape" && !e.defaultPrevented) {
         // Claim Escape so the window-level shortcut handler does not also
         // deselect the open session transcript.
         e.preventDefault();
-        const restore = !!contextMenu;
-        contextMenu = null;
         projectEditor = null;
-        if (restore) sessionLinkRef?.focus();
       }
     }
     document.addEventListener("keydown", handler);
@@ -670,9 +608,9 @@
                      live in the tooltip and the accessible name. -->
                 <span class="agent-marks">
                   {#each shownAgents as agent (agent.name)}
-                    {#if agent.glyph}
+                    {#if agent.hasMark}
                       <span class="agent-tag" title={agent.title}>
-                        <HarnessIcon harness={agent.glyph} label={agent.label} size={compact ? 11 : 13} />
+                        <AgentLogo agent={agent.name} label={agent.label} size={compact ? 11 : 14} />
                       </span>
                     {:else}
                       <span
@@ -720,67 +658,42 @@
   {/if}
 </div>
 
-{#if contextMenu}
-  <div
-    class="context-menu"
-    role="menu"
-    aria-label={m.sidebar_row_actions()}
-    tabindex="-1"
-    onkeydown={handleMenuKeydown}
-    use:mountOverlay
-    use:keepInViewport={contextMenu}
-    use:focusContextMenu
-  >
+<Menu
+  open={contextMenu !== null}
+  anchor={contextMenu ?? undefined}
+  returnFocus={sessionLinkRef}
+  onopenchange={(open) => {
+    if (!open) closeContextMenu();
+  }}
+>
+  <MenuContent ariaLabel={m.sidebar_row_actions()} class="context-menu">
     <!-- Full-size equivalents of the small star and expand buttons in the
-         row's gutter, which cannot both reach 24px in a 42px row. -->
-    <button
-      type="button"
-      role="menuitem"
-      class="context-menu-item"
-      onclick={() => {
-        starred.toggle(session.id);
-        closeContextMenu(true);
-      }}
-    >
+         row's gutter, which cannot both reach 24px in a 48px row. -->
+    <MenuItem class="context-menu-item" onselect={() => starred.toggle(session.id)}>
       {isStarred ? m.sidebar_row_unstar_session() : m.sidebar_row_star_session()}
-    </button>
+    </MenuItem>
     {#if hasChildren}
-      <button
-        type="button"
-        role="menuitem"
-        class="context-menu-item"
-        onclick={() => {
-          onToggleExpand?.();
-          closeContextMenu(true);
-        }}
-      >
+      <MenuItem class="context-menu-item" onselect={() => onToggleExpand?.()}>
         {expanded ? m.sidebar_row_collapse() : m.sidebar_row_expand()}
-      </button>
+      </MenuItem>
     {/if}
-    <button type="button" role="menuitem" class="context-menu-item" onclick={startRename}>
+    <MenuItem class="context-menu-item" onselect={startRename}>
       {m.sidebar_row_rename()}
-    </button>
+    </MenuItem>
     {#if !sync.readOnly}
-      <button type="button" role="menuitem" class="context-menu-item" onclick={startProjectEditor}>
+      <MenuItem class="context-menu-item" onselect={startProjectEditor}>
         {m.sidebar_row_change_project()}
-      </button>
+      </MenuItem>
     {/if}
-    <button
-      type="button"
-      role="menuitem"
-      class="context-menu-item"
-      onclick={() => {
-        window.open(sessionHref, "_blank", "noopener");
-        closeContextMenu(true);
-      }}
-    >
+    <MenuItem class="context-menu-item" onselect={() => window.open(sessionHref, "_blank", "noopener")}>
       {m.sidebar_row_open_in_new_tab()}
-    </button>
-    <button type="button" role="menuitem" class="context-menu-item danger" onclick={handleDelete}>
+    </MenuItem>
+    <MenuSeparator />
+    <MenuItem class="context-menu-item" tone="danger" onselect={handleDelete}>
       {m.sidebar_row_delete()}
-    </button>
-  </div>
-{/if}
+    </MenuItem>
+  </MenuContent>
+</Menu>
 
 {#if projectEditor}
   <div
@@ -848,10 +761,13 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    width: 100%;
-    height: 42px;
+    /* Inset from the sidebar edges and 4px shorter than its slot
+       (session-list-utils.ts), so rows read as separate rounded items. */
+    width: calc(100% - 12px);
+    height: 48px;
+    margin: 2px 6px;
     padding: 0 10px;
-    padding-right: 10px;
+    border-radius: var(--radius-md);
     text-align: left;
     transition: background 0.1s, box-shadow 0.1s;
     user-select: none;
@@ -861,7 +777,7 @@
   }
 
   .session-item.compact {
-    height: 34px;
+    height: 36px;
     gap: 4px;
   }
 
@@ -871,28 +787,18 @@
   }
 
   .session-item:hover {
-    background: var(--bg-surface-hover);
+    background: var(--ui-hover);
   }
 
+  /* The current session takes a neutral fill a step above hover, with no
+     accent bar: the rounded row itself marks the selection. */
   .session-item.active {
-    background: color-mix(in srgb, var(--accent-blue) 11%, var(--bg-surface-hover));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-blue) 28%, transparent);
-  }
-
-  .session-item.active::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 5px;
-    bottom: 3px;
-    width: 3px;
-    border-radius: 0 2px 2px 0;
-    background: var(--accent-blue);
+    background: var(--ui-selected);
   }
 
   .session-item.active .session-name {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .session-item.active .session-meta,
@@ -919,7 +825,7 @@
     width: 18px;
     height: 18px;
     align-self: flex-start;
-    margin-top: 4px;
+    margin-top: 7px;
     border-radius: var(--radius-sm);
     flex-shrink: 0;
     cursor: pointer;
@@ -974,11 +880,11 @@
   /* With years shown the full timestamp takes a third line, so the title
      and the meta line keep the row's whole width. */
   .session-item.years:not(.compact) {
-    height: 56px;
+    height: 62px;
   }
 
   .session-item.years.compact {
-    height: 50px;
+    height: 54px;
   }
 
   /* The title line's extra leading already separates it from the meta
@@ -1168,7 +1074,7 @@
     color: var(--text-primary);
     background: var(--bg-surface-hover);
     border: 1px solid var(--accent-blue);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     padding: 1px 4px;
     width: 100%;
     outline: none;
@@ -1326,7 +1232,7 @@
   .session-unread-indicator {
     width: 7px;
     height: 7px;
-    border-radius: 999px;
+    border-radius: var(--radius-dot, 50%);
     background: var(--accent-blue);
     box-shadow: 0 0 0 1px color-mix(
       in srgb, var(--accent-blue) 24%, transparent
@@ -1336,7 +1242,7 @@
 
   .continuation-badge {
     font-size: 9px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--accent-blue);
     white-space: nowrap;
     flex-shrink: 0;
@@ -1348,9 +1254,9 @@
     position: absolute;
     /* Above the stretched session link. */
     z-index: 1;
-    /* Below the 18px expand button (4px to 22px) with a 2px gap, and
-       inside the 42px row. */
-    top: 24px;
+    /* Below the 18px expand button (7px to 25px) with a 2px gap, and
+       inside the 48px row. */
+    top: 27px;
     /* Over the 18px tree gutter that starts after the row padding. */
     left: 10px;
     width: 18px;
@@ -1387,48 +1293,6 @@
   .star-btn.starred:hover {
     color: var(--accent-amber);
     background: var(--bg-surface-hover);
-  }
-
-  :global(.context-menu) {
-    position: fixed;
-    z-index: var(--z-popover);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-default);
-    border-radius: 6px;
-    box-shadow: var(--shadow-lg);
-    padding: 4px 0;
-    min-width: 120px;
-  }
-
-  :global(.context-menu .context-menu-item) {
-    display: block;
-    width: 100%;
-    padding: 6px 14px;
-    font-size: 12px;
-    color: var(--text-primary);
-    text-align: left;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: var(--font-sans);
-  }
-
-  :global(.context-menu .context-menu-item:hover) {
-    background: var(--bg-surface-hover);
-  }
-
-  :global(.context-menu .context-menu-item:focus-visible) {
-    background: var(--bg-surface-hover);
-    outline: var(--focus-ring);
-    outline-offset: -2px;
-  }
-
-  :global(.context-menu .context-menu-item.danger) {
-    color: var(--accent-red, #e55);
-  }
-
-  :global(.context-menu .context-menu-item.danger:hover) {
-    background: color-mix(in srgb, var(--accent-red, #e55) 10%, transparent);
   }
 
   :global(.project-editor) {
@@ -1505,7 +1369,7 @@
     height: 14px;
     flex-shrink: 0;
     border: 1.5px solid var(--border-default);
-    border-radius: 3px;
+    border-radius: var(--ui-radius-inline);
     cursor: pointer;
     color: white;
     transition: background 0.1s, border-color 0.1s;

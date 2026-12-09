@@ -3415,5 +3415,16 @@
   "settings_privacy_save": "保存",
   "settings_privacy_saving": "保存中…",
   "settings_privacy_discard": "破棄",
-  "settings_privacy_restart_notice": "保存した変更は AgentsView の再起動後に適用されます。"
+  "settings_privacy_restart_notice": "保存した変更は AgentsView の再起動後に適用されます。",
+  "command_palette_semantic_copy_command": "コピーコマンド",
+  "sidebar_row_user_message_count": [
+    {
+      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=other": "ユーザーメッセージ {countLabel} 件"
+      }
+    }
+  ],
+  "import_sync_copy_command": "コマンドをコピー"
 }

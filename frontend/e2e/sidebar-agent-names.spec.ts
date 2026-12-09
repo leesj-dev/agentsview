@@ -361,8 +361,9 @@ test.describe("sidebar agent names", () => {
   test("the agent glyph keeps its size and full label at 520px and 220px", async ({ page }) => {
     await openSessions(page, 1280, 520);
     const wide = await measureRow(page, "open-code-review-session");
-    expect(wide.row.width).toBeGreaterThanOrEqual(518);
-    expect(wide.row.width).toBeLessThanOrEqual(520);
+    // Rows sit 6px in from each sidebar edge.
+    expect(wide.row.width).toBeGreaterThanOrEqual(506);
+    expect(wide.row.width).toBeLessThanOrEqual(508);
     expect(wide.meta.width).toBeLessThanOrEqual(wide.row.width * 0.6 + 1);
     expect(wide.agent.width).toBeCloseTo(13, 0);
     console.log(`width=520px ${JSON.stringify(wide)}`);
@@ -384,12 +385,12 @@ test.describe("sidebar agent names", () => {
     await page.evaluate(() => document.fonts.ready);
 
     const narrow = await measureRow(page, "open-code-review-session");
-    expect(narrow.row.width).toBeGreaterThanOrEqual(218);
-    expect(narrow.row.width).toBeLessThanOrEqual(220);
+    expect(narrow.row.width).toBeGreaterThanOrEqual(206);
+    expect(narrow.row.width).toBeLessThanOrEqual(208);
     expect(narrow.meta.width).toBeLessThanOrEqual(narrow.row.width * 0.6 + 1);
     expect(narrow.agent.width).toBeCloseTo(13, 0);
     const longLabel = await measureRow(page, "long-label-session");
-    expect(longLabel.row.height).toBeCloseTo(42, 0);
+    expect(longLabel.row.height).toBeCloseTo(48, 0);
     expect(longLabel.meta.width).toBeLessThanOrEqual(longLabel.row.width * 0.6 + 1);
     expect(longLabel.name.width).toBeGreaterThan(0);
     // A long custom label lives in the tooltip; the glyph does not grow.
@@ -433,7 +434,7 @@ test.describe("sidebar agent names", () => {
     console.log(`width=220px crowded multi-select ${JSON.stringify(selecting)}`);
 
     for (const row of [plain, selecting]) {
-      expect(row.height).toBeCloseTo(42, 0);
+      expect(row.height).toBeCloseTo(48, 0);
       expect(row.metaOverflows).toBe(false);
       expect(row.escaped).toBe(0);
       // The project truncates while the count and agent glyph stay whole.
@@ -575,7 +576,7 @@ test.describe("sidebar agent names", () => {
   }, testInfo) => {
     await openSessions(page, 1280, 260);
     const desktop = await measureRow(page, "open-code-review-session");
-    expect(desktop.row.height).toBeCloseTo(42, 0);
+    expect(desktop.row.height).toBeCloseTo(48, 0);
     expect(desktop.name.width).toBeGreaterThan(0);
     expect(desktop.meta.width).toBeLessThanOrEqual(desktop.row.width * 0.6 + 1);
     expect(desktop.controls.every((control) => control.right <= desktop.row.right + 1)).toBe(true);
@@ -620,7 +621,7 @@ test.describe("sidebar agent names", () => {
     const drawerBox = await drawer.boundingBox();
     expect(drawerBox?.width).toBeCloseTo(280, 0);
     const mobile = await measureRow(page, "open-code-review-session");
-    expect(mobile.row.height).toBeCloseTo(42, 0);
+    expect(mobile.row.height).toBeCloseTo(48, 0);
     expect(mobile.meta.width).toBeLessThanOrEqual(mobile.row.width * 0.6 + 1);
     const mobileLint = await collectRenderFindings(page);
     expect(mobileLint).toEqual([]);

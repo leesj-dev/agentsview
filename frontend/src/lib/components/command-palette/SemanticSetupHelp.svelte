@@ -1,7 +1,8 @@
 <script lang="ts">
   import { resolvedBuildIds, resolvedBuildKey } from "./semanticSetupRetries.js";
   import { onMount } from "svelte";
-  import { Button, CodeBlock, CopyCommand, Spinner } from "@kenn-io/kit-ui";
+  import { CodeBlock, CopyCommand, Spinner } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { getLocale, m } from "../../i18n/index.js";
   import { EmbeddingsService, type VectorBuildStatus } from "../../api/generated/index.js";
   import { ApiError, isAbortError } from "../../api/runtime.js";

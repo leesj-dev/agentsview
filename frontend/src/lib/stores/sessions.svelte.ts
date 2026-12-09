@@ -803,6 +803,15 @@ class SessionsStore {
     return this.machineLabels[machine] ?? machine;
   }
 
+  /** True when the archive knows its machines and they all show one label,
+   *  as when one computer appears under a historical and a current machine
+   *  key. A machine tag then tells rows apart by nothing. */
+  get machinesShareOneLabel(): boolean {
+    const machines = this.machines ?? [];
+    if (machines.length === 0) return false;
+    return new Set(machines.map((m) => this.machineLabel(m))).size === 1;
+  }
+
   private setActiveSession(id: string | null) {
     if (id === this.activeSessionId) return;
     this.navigateRead.cancel();

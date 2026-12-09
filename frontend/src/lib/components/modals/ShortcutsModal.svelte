@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Modal } from "@kenn-io/kit-ui";
+  import Dialog from "../ui/Dialog.svelte";
   import { m } from "../../i18n/index.js";
   import { ui } from "../../stores/ui.svelte.js";
   import { sync } from "../../stores/sync.svelte.js";
@@ -66,7 +66,7 @@
   ]);
 </script>
 
-<Modal
+<Dialog
   title={m.shortcuts_title()}
   closeLabel={m.shortcuts_close()}
   width="360px"
@@ -93,7 +93,7 @@
       </div>
     {/each}
   </div>
-</Modal>
+</Dialog>
 
 <style>
   .shortcuts-list {

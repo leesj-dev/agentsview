@@ -1,17 +1,11 @@
 <script lang="ts">
   import { m } from "../../i18n/index.js";
-  import {
-    FitStages,
-    KbdBadge,
-    Menu,
-    MenuContent,
-    MenuItem,
-    MenuSeparator,
-    MenuTrigger,
-    Spinner,
-    TopBar,
-    type TopBarTab,
-  } from "@kenn-io/kit-ui";
+  import { FitStages, KbdBadge, Spinner, TopBar, type TopBarTab } from "@kenn-io/kit-ui";
+  import Menu from "../ui/Menu.svelte";
+  import MenuContent from "../ui/MenuContent.svelte";
+  import MenuItem from "../ui/MenuItem.svelte";
+  import MenuSeparator from "../ui/MenuSeparator.svelte";
+  import MenuTrigger from "../ui/MenuTrigger.svelte";
   import {
     FileDownIcon,
     CopyIcon,
@@ -192,7 +186,6 @@
         <rect x="13" y="10" width="6" height="16" rx="2" fill="var(--bg-surface, #fff)"/>
         <rect x="11" y="5" width="10" height="7" rx="2" fill="var(--bg-surface, #fff)"/>
         <circle cx="18" cy="8.5" r="2" fill="var(--accent-blue, #3b82f6)"/>
-        <circle cx="18" cy="8.5" r="1" fill="#1d4ed8"/>
       </svg>
       <span class="header-title">AgentsView</span>
     </button>
@@ -472,9 +465,9 @@
     justify-content: center;
     gap: 6px;
     padding: 0 10px;
-    min-width: 220px;
+    min-width: 180px;
     width: 100%;
-    max-width: 340px;
+    max-width: 260px;
     background: var(--bg-inset);
     border: 1px solid var(--border-muted);
     border-radius: var(--radius-md);
@@ -512,7 +505,7 @@
     border-radius: var(--radius-sm);
     color: var(--text-secondary);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     transition: background 0.12s, color 0.12s;
     flex-shrink: 0;
   }
@@ -525,7 +518,7 @@
      .header-btn rules cannot reach it. The :root prefix outranks kit-ui's
      scoped trigger fill, so the button is a ghost at rest like its icon
      neighbours instead of a gray, pressed-looking well. */
-  :global(:root .kit-menu__trigger.overflow-btn) {
+  :global(:root .ui-menu__trigger.overflow-btn) {
     border-color: transparent;
     background: transparent;
     box-shadow: none;
@@ -539,8 +532,8 @@
     flex-shrink: 0;
   }
 
-  :global(:root .kit-menu__trigger.overflow-btn:hover),
-  :global(:root .kit-menu__trigger.overflow-btn[aria-expanded="true"]) {
+  :global(:root .ui-menu__trigger.overflow-btn:hover),
+  :global(:root .ui-menu__trigger.overflow-btn[aria-expanded="true"]) {
     border-color: transparent;
     background: var(--bg-surface-hover);
     color: var(--text-primary);
@@ -551,7 +544,7 @@
     font-size: 10.5px;
     color: var(--text-muted);
     border: 1px solid var(--border-muted);
-    border-radius: 3px;
+    border-radius: var(--ui-radius-inline);
     padding: 0 4px;
   }
 

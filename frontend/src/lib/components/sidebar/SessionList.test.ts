@@ -735,7 +735,7 @@ describe("SessionList visible hydration", () => {
 
     const openInNewTab = Array.from(
       document.querySelectorAll<HTMLButtonElement>(".context-menu-item"),
-    ).find((button) => button.textContent === "Open in new tab");
+    ).find((button) => button.textContent?.trim() === "Open in new tab");
     expect(openInNewTab).not.toBeNull();
     openInNewTab!.click();
 

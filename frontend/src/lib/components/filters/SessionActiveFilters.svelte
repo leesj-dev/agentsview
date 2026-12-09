@@ -288,7 +288,7 @@
   .agent-chip-dot {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
     flex-shrink: 0;
   }
 

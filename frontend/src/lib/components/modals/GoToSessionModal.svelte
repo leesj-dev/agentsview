@@ -1,6 +1,8 @@
 <script lang="ts">
   import { errorTelemetry } from "../../utils/error-telemetry.js";
-  import { Button, Modal, TextInput } from "@kenn-io/kit-ui";
+  import { TextInput } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import Dialog from "../ui/Dialog.svelte";
   import { onDestroy } from "svelte";
   import { m } from "../../i18n/index.js";
   import { SessionsService } from "../../api/generated/index";
@@ -133,7 +135,7 @@
   />
 {/snippet}
 
-<Modal
+<Dialog
   title={m.go_to_session_title()}
   closeLabel={m.go_to_session_close()}
   width="440px"
@@ -163,7 +165,7 @@
       </p>
     {/if}
   </div>
-</Modal>
+</Dialog>
 
 <style>
   .go-to-session-form {

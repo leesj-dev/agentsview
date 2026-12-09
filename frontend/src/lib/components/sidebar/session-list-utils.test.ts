@@ -192,9 +192,9 @@ describe("buildDisplayItems (ungrouped)", () => {
     const expanded = new Set(["a-session-0"]);
     const items = buildDisplayItems(groups, [], "none", new Set(), expanded, true);
     expect(items.map((item) => [item.top, item.height])).toEqual([
-      [0, 56],
-      [56, 50],
-      [106, 56],
+      [0, 66],
+      [66, 58],
+      [124, 66],
     ]);
   });
 

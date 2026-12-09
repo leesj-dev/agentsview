@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Button, Modal } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import Dialog from "../ui/Dialog.svelte";
   import { m } from "../../i18n/index.js";
   import { tick } from "svelte";
   import { ui } from "../../stores/ui.svelte.js";
@@ -72,7 +73,7 @@
   </span>
 {/snippet}
 
-<Modal
+<Dialog
   title={m.confirm_delete_title()}
   closeLabel={m.confirm_delete_close()}
   tone="danger"
@@ -86,7 +87,7 @@
   <p class="confirm-hint">
     {m.confirm_delete_hint()}
   </p>
-</Modal>
+</Dialog>
 
 <style>
   .confirm-actions {

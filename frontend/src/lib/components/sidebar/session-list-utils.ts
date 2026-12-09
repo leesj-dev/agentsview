@@ -1,13 +1,15 @@
 import type { SessionGroup, SessionGroupInput } from "../../stores/sessionGroups.js";
 import { sessionAncestryMatcher } from "../../utils/session-ancestry.js";
 
-export const ITEM_HEIGHT = 42;
+// Slot heights. Each session row draws 4px shorter than its slot and sits
+// centered in it, so neighbouring rows keep a 4px gap (SessionItem.svelte).
+export const ITEM_HEIGHT = 52;
 // A row showing years carries its timestamp on a third line.
-const YEAR_ITEM_HEIGHT = 56;
-const CHILD_ITEM_HEIGHT = 34;
-const YEAR_CHILD_ITEM_HEIGHT = 50;
-const TEAM_HEADER_HEIGHT = 28;
-export const HEADER_HEIGHT = 28;
+const YEAR_ITEM_HEIGHT = 66;
+const CHILD_ITEM_HEIGHT = 40;
+const YEAR_CHILD_ITEM_HEIGHT = 58;
+const TEAM_HEADER_HEIGHT = 32;
+export const HEADER_HEIGHT = 32;
 export const OVERSCAN = 10;
 const STORAGE_KEY = "agentsview-group-by-agent";
 export const STORAGE_KEY_GROUP = "agentsview-group-mode";

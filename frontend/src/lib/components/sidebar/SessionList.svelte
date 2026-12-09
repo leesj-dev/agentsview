@@ -659,13 +659,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 14px;
-    font-size: 10px;
+    padding: 6px 14px;
+    font-size: 11px;
     color: var(--text-muted);
     border-bottom: 1px solid var(--border-muted);
     flex-shrink: 0;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
     position: relative;
   }
 
@@ -694,7 +692,7 @@
   }
 
   .session-count {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .header-actions {
@@ -725,7 +723,7 @@
 
   .filter-section-label {
     font-size: 9px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -746,7 +744,7 @@
     font-size: 10px;
     color: var(--text-secondary);
     border: 1px solid var(--border-muted);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     transition:
       background 0.1s,
       border-color 0.1s,
@@ -821,13 +819,12 @@
     align-items: center;
     gap: 6px;
     width: 100%;
-    height: 28px;
-    padding: 0 10px;
-    font-size: 10px;
-    font-weight: 600;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 11px;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     text-transform: none;
-    letter-spacing: 0.02em;
     background: var(--bg-inset);
     border-bottom: 1px solid var(--border-muted);
     cursor: pointer;
@@ -851,7 +848,7 @@
   .group-dot {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
     flex-shrink: 0;
   }
 
@@ -875,7 +872,7 @@
     color: var(--text-muted);
     background: var(--bg-surface);
     padding: 0 5px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-pill);
     line-height: 16px;
   }
 
@@ -885,7 +882,7 @@
     align-items: center;
     gap: var(--space-2);
     width: 100%;
-    height: 28px;
+    height: 32px;
     font-size: 11px;
     color: var(--text-muted);
     cursor: pointer;
@@ -912,10 +909,8 @@
   }
 
   .sub-group-label {
-    font-weight: 600;
-    font-size: 10px;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    font-weight: var(--font-weight-semibold);
+    font-size: 11px;
   }
 
   .sub-group-count {
@@ -960,13 +955,11 @@
   .batch-select-all-btn {
     all: unset;
     font-size: 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-secondary);
     cursor: pointer;
     padding: 2px 6px;
     border-radius: var(--radius-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
   }
 
   .batch-select-all-btn:hover {
@@ -987,7 +980,7 @@
     align-items: center;
     gap: 4px;
     font-size: 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--bg-surface);
     background: var(--accent-red, #d32f2f);
     padding: 3px 8px;

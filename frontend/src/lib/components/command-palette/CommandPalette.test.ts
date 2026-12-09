@@ -245,11 +245,11 @@ describe("CommandPalette", () => {
     expect(agents).toHaveLength(2);
     expect(agents[0]?.textContent).toBe("Cursor");
     expect(agents[0]?.getAttribute("style")).toContain(
-      "--agent-ink: var(--accent-black-ink, var(--accent-black))",
+      "--agent-ink: var(--accent-carbon-ink, var(--accent-carbon))",
     );
     expect(agents[1]?.textContent).toBe("Unknown");
     expect(agents[1]?.getAttribute("style")).toContain(
-      "--agent-ink: var(--accent-blue-ink, var(--accent-blue))",
+      "--agent-ink: var(--accent-azure-ink, var(--accent-azure))",
     );
 
     unmount(component);

@@ -192,7 +192,7 @@ test.describe("go to session", () => {
     for (const width of [1280, 768, 400]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(dialog).toBeVisible();
-      const panel = await page.locator(".kit-modal-panel").boundingBox();
+      const panel = await page.locator(".ui-dialog").boundingBox();
       const field = await input.boundingBox();
       expect(panel).not.toBeNull();
       expect(field).not.toBeNull();
@@ -201,7 +201,7 @@ test.describe("go to session", () => {
       expect(field!.x + field!.width).toBeLessThanOrEqual(width + 1);
       await page.screenshot({ path: testInfo.outputPath(`go-to-session-error-${width}.png`) });
       if (renderLint) {
-        const lint = await page.evaluate(renderLint.renderLintSnippet(".kit-modal-panel"));
+        const lint = await page.evaluate(renderLint.renderLintSnippet(".ui-dialog"));
         console.log(`render-lint width=${width}px violations=${JSON.stringify(lint)}`);
         if (renderProofDir) {
           mkdirSync(renderProofDir, { recursive: true });

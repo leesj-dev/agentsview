@@ -3364,5 +3364,16 @@
   "settings_privacy_save": "저장",
   "settings_privacy_saving": "저장 중…",
   "settings_privacy_discard": "취소",
-  "settings_privacy_restart_notice": "저장한 변경 사항은 AgentsView를 재시작한 뒤 적용됩니다."
+  "settings_privacy_restart_notice": "저장한 변경 사항은 AgentsView를 재시작한 뒤 적용됩니다.",
+  "command_palette_semantic_copy_command": "명령어 복사",
+  "sidebar_row_user_message_count": [
+    {
+      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=other": "사용자 메시지 {countLabel}개"
+      }
+    }
+  ],
+  "import_sync_copy_command": "명령 복사"
 }

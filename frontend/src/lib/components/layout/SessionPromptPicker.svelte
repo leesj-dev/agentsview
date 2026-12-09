@@ -3,7 +3,8 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
-  import { IconButton, Typeahead, type TypeaheadOption } from "@kenn-io/kit-ui";
+  import { Typeahead, type TypeaheadOption } from "@kenn-io/kit-ui";
+  import IconButton from "../ui/IconButton.svelte";
   import { SessionsService, type DbMessage as Message } from "../../api/generated/index";
   import { ApiError, isAbortError } from "../../api/runtime.js";
   import { m } from "../../i18n/index.js";
@@ -224,7 +225,7 @@
   /* Wide enough to read a prompt's first line. */
   .prompt-picker {
     display: contents;
-    --typeahead-panel-min-width: 640px;
+    --typeahead-panel-min-width: 480px;
   }
 
   /* The phone header is one row with no room left for another button. */

@@ -5,6 +5,7 @@
     ChartColumnIcon,
     CheckIcon,
     ChevronLeftIcon,
+    ClockIcon,
     EllipsisIcon,
     LightbulbIcon,
     LinkIcon,
@@ -29,16 +30,21 @@
   import { insights } from "../../stores/insights.svelte.js";
   import { sync } from "../../stores/sync.svelte.js";
   import { sessionDisplayId } from "../../utils/sessionDisplayId.js";
-  import { markWrappedGroups } from "./breadcrumbLayout.js";
   import { SessionUsage } from "./sessionUsage.svelte.js";
   import { SessionOpeners } from "./sessionOpeners.svelte.js";
   import SessionOpenMenu from "./SessionOpenMenu.svelte";
+  import Menu from "../ui/Menu.svelte";
+  import MenuContent from "../ui/MenuContent.svelte";
+  import MenuItem from "../ui/MenuItem.svelte";
+  import MenuSeparator from "../ui/MenuSeparator.svelte";
+  import MenuTrigger from "../ui/MenuTrigger.svelte";
   import SessionSignalPanels from "./SessionSignalPanels.svelte";
   import SessionUsageStats from "./SessionUsageStats.svelte";
 
   import { inSessionSearch } from "../../stores/inSessionSearch.svelte.js";
   import { messages as messagesStore } from "../../stores/messages.svelte.js";
-  import { formatModelEffort } from "../../utils/model.js";
+  import { formatEffortName, formatModelEffort, formatModelName } from "../../utils/model.js";
+  import AgentLogo from "../ui/AgentLogo.svelte";
   import { ui } from "../../stores/ui.svelte.js";
   import TranscriptControls from "./TranscriptControls.svelte";
   import { m } from "../../i18n/index.js";
@@ -64,7 +70,6 @@
     (gradeBtnEl?.getClientRects().length ? gradeBtnEl : menuBtnEl)?.focus();
   }
   let menuBtnEl = $state<HTMLButtonElement | null>(null);
-  let menuEl = $state<HTMLDivElement | null>(null);
 
   $effect(() => {
     if (renameSessionId && renameSessionId !== session?.id) {
@@ -132,10 +137,6 @@
     router.navigate("recall", { tab: "generated" });
   }
 
-  function toggleMenu() {
-    menuOpen = !menuOpen;
-  }
-
   function closeMenu() {
     menuOpen = false;
   }
@@ -182,14 +183,7 @@
 
   function handleKeydown(e: KeyboardEvent) {
     if (e.key === "Escape") {
-      if (renaming) {
-        cancelRename();
-      } else if (menuOpen) {
-        closeMenu();
-      } else if (openers.menuOpen) {
-        openers.menuOpen = false;
-        e.preventDefault();
-      }
+      if (renaming) cancelRename();
       return;
     }
     if (openers.menuOpen && openers.isLocal) {
@@ -206,38 +200,83 @@
   }
 
   // Above phone width the header is two rows: the title with its actions,
-  // then the session metadata. From 1100px the transcript controls join
-  // the title row; below that they start the metadata row. The markup
-  // follows these rows directly (instead of CSS order) so keyboard focus
-  // moves through the header in the order it reads. Keep the widths in
-  // step with the media queries in the style block.
+  // then the session metadata. The transcript controls join whichever row
+  // keeps the header at two rows: the title row when the whole title fits
+  // beside them, otherwise the start of the metadata row when they fit
+  // there, and the title row again (shortening the title) when neither
+  // fits. A fixed width cutoff could not tell these apart, because the
+  // title, the metadata, and the sidebar's share of the window all vary.
+  // The markup follows these rows directly (instead of CSS order) so
+  // keyboard focus moves through the header in the order it reads. Keep
+  // the phone width in step with the media queries in the style block.
   const twoRowQuery = new MediaQuery("min-width: 641px");
-  const wideQuery = new MediaQuery("min-width: 1100px");
   const twoRowHeader = $derived(twoRowQuery.current);
-  const wideHeader = $derived(wideQuery.current);
+  let controlsOnTitleRow = $state(true);
 
-  function handleClickOutside(e: MouseEvent) {
-    const target = e.target as Node;
-    // Close actions menu
-    if (menuOpen) {
-      if (
-        !menuEl?.contains(target) &&
-        !menuBtnEl?.contains(target)
-      ) {
-        closeMenu();
+  // The controls' margin beside the title or the metadata (see the style
+  // block); every other space between items is the header's column gap.
+  const CONTROLS_MARGIN_PX = 8;
+
+  function measureControlsRow(node: HTMLElement) {
+    const style = getComputedStyle(node);
+    const gap = parseFloat(style.columnGap) || 0;
+    const room =
+      node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const width = (element: Element | null) =>
+      element ? element.getBoundingClientRect().width : 0;
+    const controls = node.querySelector(":scope > .transcript-controls");
+    if (!controls) return;
+    const controlsWidth = width(controls) + CONTROLS_MARGIN_PX + gap;
+
+    // The title box stretches to fill its row, so measure its text.
+    const title = node.querySelector(":scope > .breadcrumb-current");
+    let titleWidth = 0;
+    if (title) {
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      titleWidth = range.getBoundingClientRect().width;
+    }
+    const titleRowItems = node.querySelectorAll(
+      ":scope > .breadcrumb-link, :scope > .breadcrumb-sep, :scope > .rename-input, :scope > .open-group, :scope > .actions-wrapper",
+    );
+    let titleRow = titleWidth;
+    for (const item of titleRowItems) titleRow += width(item) + gap;
+
+    let metaRow = 0;
+    for (const group of node.querySelectorAll(".meta-group")) {
+      metaRow += width(group) + (parseFloat(getComputedStyle(group).marginLeft) || 0) + gap;
+    }
+
+    const titleFits = titleRow + controlsWidth <= room;
+    const metaFits = metaRow + controlsWidth <= room;
+    controlsOnTitleRow = titleFits || !metaFits;
+  }
+
+  // Re-measure when the header resizes and when its items change size:
+  // a renamed title, a loaded session, or new usage figures.
+  function observeHeaderLayout(node: HTMLElement) {
+    const observer = new ResizeObserver(() => measureControlsRow(node));
+    const watch = () => {
+      observer.disconnect();
+      observer.observe(node);
+      for (const item of node.querySelectorAll(":scope > *, .meta-group")) {
+        observer.observe(item);
       }
-    }
-    // Close open menu
-    if (!(target as HTMLElement).closest?.(".open-group")) {
-      openers.menuOpen = false;
-    }
+    };
+    watch();
+    const mutations = new MutationObserver(() => {
+      watch();
+      measureControlsRow(node);
+    });
+    mutations.observe(node, { childList: true, subtree: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+    };
   }
 </script>
 
-<svelte:document
-  onkeydown={handleKeydown}
-  onclick={handleClickOutside}
-/>
+<svelte:document onkeydown={handleKeydown} />
 
 <!-- The session's action groups render in one of two places so the
      document (and Tab) order always follows the visual rows; see
@@ -288,59 +327,52 @@
       >
         <SearchIcon size="14" aria-hidden="true" />
       </button>
-      <button
-        class="actions-btn"
-        title={m.session_breadcrumb_session_actions()}
-        aria-label={m.session_breadcrumb_session_actions()}
-        bind:this={menuBtnEl}
-        onclick={toggleMenu}
-      >
-        <!-- The same horizontal dots as the top bar menu, so the two overflow
-             menus share one glyph. -->
-        <EllipsisIcon size="14" aria-hidden="true" />
-      </button>
-      {#if menuOpen}
-        <div class="actions-menu" bind:this={menuEl}>
+      <Menu bind:open={menuOpen} align="end">
+        <MenuTrigger
+          unstyled
+          class="actions-btn"
+          title={m.session_breadcrumb_session_actions()}
+          ariaLabel={m.session_breadcrumb_session_actions()}
+          bind:ref={menuBtnEl}
+        >
+          <!-- The same horizontal dots as the top bar menu, so the two overflow
+               menus share one glyph. -->
+          <EllipsisIcon size="14" aria-hidden="true" />
+        </MenuTrigger>
+        <MenuContent class="actions-menu" ariaLabel={m.session_breadcrumb_session_actions()}>
           {#if insightGenerationAvailable}
-            <button
-              class="actions-menu-item"
-              onclick={handleToolEffectiveness}
-            >
+            <MenuItem class="actions-menu-item" onselect={handleToolEffectiveness}>
               {m.session_breadcrumb_tool_effectiveness()}
-            </button>
+            </MenuItem>
           {/if}
           {#if session && !session.health_grade}
             <!-- Graded sessions open this panel from the grade chip; an
                  ungraded session has no chip, so the panel lives here. -->
-            <button
+            <MenuItem
               class="actions-menu-item"
-              aria-pressed={ui.signalPanelOpen}
-              onclick={() => {
-                menuOpen = false;
-                ui.toggleSignalPanel();
-              }}
+              checked={ui.signalPanelOpen}
+              onselect={() => ui.toggleSignalPanel()}
             >
               {m.session_breadcrumb_session_health_and_tool_sequences()}
-            </button>
+            </MenuItem>
           {/if}
-          <button
-            class="actions-menu-item"
-            onclick={startRename}
-          >
+          <MenuItem class="actions-menu-item" onselect={startRename}>
             {m.session_breadcrumb_rename()}
-          </button>
-          <button
-            class="actions-menu-item danger"
-            onclick={handleDelete}
-          >
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem class="actions-menu-item danger" tone="danger" onselect={handleDelete}>
             {m.session_breadcrumb_delete()}
-          </button>
-        </div>
-      {/if}
+          </MenuItem>
+        </MenuContent>
+      </Menu>
     </div>
 {/snippet}
 
-<div class="session-breadcrumb" {@attach markWrappedGroups}>
+<div
+  class="session-breadcrumb"
+  class:controls-on-title-row={controlsOnTitleRow}
+  {@attach observeHeaderLayout}
+>
   {#if !ui.isMobileViewport && !ui.sidebarOpen}
     <div
       class="sidebar-controls"
@@ -382,7 +414,7 @@
       {session?.display_name ?? session?.project ?? ""}
     </span>
   {/if}
-  {#if twoRowHeader && wideHeader && !ui.isMobileViewport}
+  {#if twoRowHeader && controlsOnTitleRow && !ui.isMobileViewport}
     <TranscriptControls />
   {/if}
   {#if session && twoRowHeader}
@@ -394,7 +426,7 @@
   {/if}
   <!-- Outside the session check: the transcript controls must stay usable
        when the session details fail to load but its messages do not. -->
-  {#if !ui.isMobileViewport && !(twoRowHeader && wideHeader)}
+  {#if !ui.isMobileViewport && !(twoRowHeader && controlsOnTitleRow)}
     <TranscriptControls />
   {/if}
   {#if session}
@@ -412,13 +444,14 @@
             class="agent-badge"
             style:--agent-ink={agentInk(session.agent)}
             title={agentTitle}
-          >{agentLabel(session.agent, session.agent_label)}</span>
+          ><AgentLogo agent={session.agent} label={session.agent_label} size={14} /></span>
           {#if mainModelInfo.model}
+            <!-- The readable name leads; the recorded id stays in the tooltip. -->
             <span
               class="model-badge"
               class:model-badge--with-effort={mainModelInfo.reasoningEffort}
               title={mainModel}
-            ><span class="model-badge__model">{mainModelInfo.model}</span>{#if mainModelInfo.reasoningEffort}{" "}<span class="model-badge__effort">{mainModelInfo.reasoningEffort}</span>{/if}</span>
+            ><span class="model-badge__model">{formatModelName(mainModelInfo.model)}</span>{#if mainModelInfo.reasoningEffort}{" "}<span class="model-badge__effort">{formatEffortName(mainModelInfo.reasoningEffort)}</span>{/if}</span>
           {/if}
           {#if session.agent === "antigravity-cli" && session.transcript_fidelity === "summary"}
             <a
@@ -451,6 +484,7 @@
         {#if session.started_at}
           <span class="meta-group meta-time">
             <span class="session-time">
+              <ClockIcon class="meta-icon" size="12" strokeWidth="2" aria-hidden="true" />
               {new Date(session.started_at).toLocaleDateString(
                 undefined,
                 {
@@ -575,7 +609,7 @@
     color: var(--text-primary);
     background: var(--bg-surface);
     border: 1px solid var(--accent-blue);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     padding: 2px 6px;
     outline: none;
     font-family: inherit;
@@ -584,7 +618,7 @@
   .breadcrumb-meta {
     display: flex;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-6);
     margin-left: auto;
     min-width: 0;
     flex-shrink: 1;
@@ -602,7 +636,7 @@
     display: inline-flex;
     align-items: center;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     line-height: 16px;
     color: color-mix(in srgb, var(--agent-ink, var(--text-muted)) 82%, var(--text-primary));
     white-space: nowrap;
@@ -610,55 +644,37 @@
   }
 
   /* The metadata reads in groups: identity (agent and model), start time,
-     usage figures, then the grade and ID chips. Items in a group are only
-     spaced; a muted middot separates groups. */
+     usage figures, then the grade and ID chips. Each figure leads with a
+     small outline icon instead of a separator. */
   /* A group too wide for the pane wraps its own items; each figure and
      chip keeps nowrap itself, so the menus inside keep normal wrapping. */
   .meta-group {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-6);
     min-width: 0;
     max-width: 100%;
     flex-shrink: 0;
   }
 
+  /* The logo sits right beside the model name it introduces. */
   .meta-identity {
     flex-shrink: 1;
-  }
-
-  .meta-identity .agent-badge {
-    margin-right: 2px;
+    gap: var(--space-2);
   }
 
   .meta-ref {
     gap: 6px;
   }
 
-  .meta-group + .meta-group::before {
-    content: "\00b7";
-    width: 6px;
-    text-align: center;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 16px;
+  .meta-groups :global(.meta-icon) {
+    flex-shrink: 0;
     color: var(--text-muted);
-    opacity: 0.7;
+    opacity: 0.8;
   }
 
-  /* A group that starts a wrapped line keeps its separator's space (so the
-     row does not reflow) but hides it and shifts back to the line start by
-     the separator and the group gap. Relative offsets leave layout and
-     fixed-position menus alone. */
-  .meta-group:global([data-wraps])::before {
-    visibility: hidden;
-  }
 
-  .meta-group + .meta-group:global([data-wraps]) {
-    position: relative;
-    left: -10px;
-  }
 
   /* The strip has one chip style, shared by the health grade and the
      session ID: an 11px outlined label on no fill. Figures (date, usage,
@@ -696,9 +712,9 @@
 
   .summary-badge {
     font-size: 9px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     padding: 1px 6px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-pill);
     text-transform: uppercase;
     letter-spacing: 0.03em;
     flex-shrink: 0;
@@ -717,9 +733,9 @@
     display: inline-flex;
     align-items: center;
     font-size: 9px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     padding: 1px 6px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-pill);
     letter-spacing: 0.02em;
     flex-shrink: 0;
     color: var(--accent-amber, #e0a458);
@@ -731,9 +747,9 @@
 
   .decode-badge {
     font-size: 9px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     padding: 1px 6px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-pill);
     text-transform: uppercase;
     letter-spacing: 0.03em;
     flex-shrink: 0;
@@ -754,7 +770,7 @@
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     background: transparent;
-    padding: 0 4px;
+    padding: 0;
     white-space: nowrap;
   }
 
@@ -764,6 +780,9 @@
   }
 
   .session-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     flex-shrink: 0;
   }
 
@@ -772,7 +791,7 @@
     /* A one-letter grade still gets a 24px-wide hit box (border-box). */
     min-width: 24px;
     justify-content: center;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: color-mix(in srgb, var(--grade-ink) 62%, var(--text-primary));
     cursor: pointer;
   }
@@ -834,14 +853,14 @@
   .minimap-btn,
   .insight-btn,
   .find-btn,
-  .actions-btn {
+  .session-breadcrumb :global(.actions-btn) {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 28px;
     height: 28px;
     border: none;
-    border-radius: var(--radius-sm, 4px);
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
@@ -853,7 +872,8 @@
   .minimap-btn:hover,
   .insight-btn:hover,
   .find-btn:hover,
-  .actions-btn:hover {
+  .session-breadcrumb :global(.actions-btn:hover),
+  .session-breadcrumb :global(.actions-btn[data-state="open"]) {
     background: var(--bg-surface-hover);
     color: var(--text-primary);
   }
@@ -867,49 +887,6 @@
     background: var(--selected-bg);
     box-shadow: var(--selected-edge);
     color: var(--text-primary);
-  }
-
-  .actions-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    z-index: var(--z-popover);
-    margin-top: 4px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-default);
-    border-radius: 6px;
-    box-shadow: var(--shadow-lg);
-    padding: 4px 0;
-    min-width: 120px;
-  }
-
-  .actions-menu-item {
-    display: block;
-    width: 100%;
-    padding: 6px 14px;
-    font-size: 12px;
-    color: var(--text-primary);
-    text-align: left;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: var(--font-sans);
-  }
-
-  .actions-menu-item:hover {
-    background: var(--bg-surface-hover);
-  }
-
-  .actions-menu-item.danger {
-    color: var(--accent-red, #e55);
-  }
-
-  .actions-menu-item.danger:hover {
-    background: color-mix(
-      in srgb,
-      var(--accent-red, #e55) 10%,
-      transparent
-    );
   }
 
   /* Above phone width the strip becomes two lines: the session title with
@@ -935,8 +912,8 @@
       height: auto;
       min-height: 0;
       padding-top: 3px;
-      padding-bottom: 3px;
-      row-gap: 0;
+      padding-bottom: 6px;
+      row-gap: 2px;
       align-content: center;
     }
 
@@ -965,6 +942,12 @@
       display: contents;
     }
 
+    /* With the wrapper dissolved, the header's own 6px gap sits between
+       groups; the margin tops it up to the 16px step used inside them. */
+    .meta-group + .meta-group {
+      margin-left: calc(var(--space-6) - 6px);
+    }
+
     .breadcrumb-link,
     .breadcrumb-sep {
       font-size: 12px;
@@ -972,7 +955,7 @@
 
     .breadcrumb-current {
       font-size: 15px;
-      font-weight: 600;
+      font-weight: var(--font-weight-semibold);
       letter-spacing: -0.01em;
       line-height: 22px;
     }
@@ -987,30 +970,14 @@
        across an empty gap. */
   }
 
-  /* At desktop widths both header rows sit on the transcript's centered
-     reading column (MessageList .virtual-row), so the title shares the
-     first card's left edge and the stats end at its right edge. The bottom
-     rule still spans the pane. A pane narrower than the column keeps the
-     usual 14px inset. */
-  /* kit-ui-check-ignore: content breakpoint where the title, transcript controls, and actions stop fitting one row; the script's wideQuery uses the same width */
-  @media (min-width: 1100px) {
-    .session-breadcrumb {
-      --column-inset: calc((100% - var(--reading-column)) / 2);
-      padding-left: max(14px, var(--column-inset));
-      padding-right: max(14px, var(--column-inset));
-    }
-  }
-
-  /* Below 1100px the title, transcript controls, and actions do not fit on
-     one row. The title and actions keep the first row, and the transcript
-     controls start the second, ahead of the metadata. */
-  /* kit-ui-check-ignore: content breakpoint where the title, transcript controls, and actions stop fitting one row; the script's wideQuery uses the same width */
-  @media (min-width: 641px) and (max-width: 1099px) {
-    .session-breadcrumb > :global(.open-group) {
+  /* When the transcript controls start the metadata row (see
+     controlsOnTitleRow), the title and actions keep the first row. */
+  @media (min-width: 641px) {
+    .session-breadcrumb:not(.controls-on-title-row) > :global(.open-group) {
       margin-left: auto;
     }
 
-    .session-breadcrumb > :global(.transcript-controls) {
+    .session-breadcrumb:not(.controls-on-title-row) > :global(.transcript-controls) {
       margin-left: 0;
       margin-right: 8px;
     }

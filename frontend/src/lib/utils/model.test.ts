@@ -3,6 +3,8 @@ import {
   computeMainModel,
   computeMainModelInfo,
   formatModelEffort,
+  formatEffortName,
+  formatModelName,
   groupModelName,
 } from "./model.js";
 import type { DbMessage as Message } from "../api/generated/index.js";
@@ -169,5 +171,30 @@ describe("groupModelName", () => {
 
   it("applies an alias configured for such a name", () => {
     expect(groupModelName({ constructor: "vendor/group" }, "constructor")).toBe("vendor/group");
+  });
+});
+
+describe("formatModelName", () => {
+  it.each([
+    ["claude-opus-5-5", "Opus 5.5"],
+    ["claude-opus-4-5-20251101", "Opus 4.5"],
+    ["claude-sonnet-4-20250514", "Sonnet 4"],
+    ["claude-3-5-haiku-20241022", "3.5 Haiku"],
+    ["anthropic/claude-haiku-4-5@20251001", "Haiku 4.5"],
+    ["gpt-5.2-codex", "GPT 5.2 Codex"],
+    ["gpt-4o-mini", "GPT 4o Mini"],
+    ["gemini-2.5-pro", "Gemini 2.5 Pro"],
+    ["qwen3-coder-480b-a35b", "Qwen3 Coder 480b A35b"],
+    ["My Team Model", "My Team Model"],
+    ["", ""],
+  ])("formats %s as %s", (id, expected) => {
+    expect(formatModelName(id)).toBe(expected);
+  });
+
+  it("writes the effort in title case", () => {
+    expect(`${formatModelName("claude-opus-5-5")} ${formatEffortName("medium")}`).toBe(
+      "Opus 5.5 Medium",
+    );
+    expect(formatEffortName("")).toBe("");
   });
 });

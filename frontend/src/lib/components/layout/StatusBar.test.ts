@@ -336,7 +336,7 @@ describe("StatusBar", () => {
 
     // Focus opens the tooltip at once, so keyboard users can read it.
     async function focusTooltip(line: Element | null): Promise<string | undefined> {
-      const trigger = line?.closest<HTMLElement>(".kit-tooltip-trigger");
+      const trigger = line?.closest<HTMLElement>(".ui-tooltip-trigger");
       expect(trigger?.tabIndex).toBe(0);
       trigger!.focus();
       await tick();

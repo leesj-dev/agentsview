@@ -3433,5 +3433,17 @@
   "settings_privacy_save": "Saxla",
   "settings_privacy_saving": "Saxlanılır…",
   "settings_privacy_discard": "Ləğv et",
-  "settings_privacy_restart_notice": "Saxlanmış dəyişikliklər AgentsView yenidən başladıqdan sonra tətbiq olunur."
+  "settings_privacy_restart_notice": "Saxlanmış dəyişikliklər AgentsView yenidən başladıqdan sonra tətbiq olunur.",
+  "command_palette_semantic_copy_command": "Əmri kopyala",
+  "sidebar_row_user_message_count": [
+    {
+      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countLabel} istifadəçi mesajı",
+        "countPlural=other": "{countLabel} istifadəçi mesajı"
+      }
+    }
+  ],
+  "import_sync_copy_command": "Əmri kopyala"
 }

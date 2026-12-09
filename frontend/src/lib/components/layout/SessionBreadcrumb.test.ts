@@ -292,10 +292,9 @@ function panelBusy(): string | null | undefined {
 }
 
 async function openUsageBreakdown(): Promise<void> {
-  const details = document.querySelector<HTMLDetailsElement>(".usage-breakdown");
-  expect(details).not.toBeNull();
-  details!.open = true;
-  details!.dispatchEvent(new Event("toggle"));
+  const trigger = document.querySelector<HTMLButtonElement>(".usage-breakdown-trigger");
+  expect(trigger).not.toBeNull();
+  trigger!.click();
   await tick();
   // Opening triggers the lazy breakdown fetch; let it settle.
   await Promise.resolve();
@@ -412,6 +411,12 @@ afterEach(() => {
   ui.isMobileViewport = false;
   ui.alwaysShowYear = false;
 });
+
+/** The agent a badge names: its logo's accessible name, or its text. */
+function agentName(el: Element | null | undefined): string {
+  const logo = el?.querySelector('[role="img"]');
+  return logo?.getAttribute("aria-label") ?? el?.textContent?.trim() ?? "";
+}
 
 describe("SessionBreadcrumb", () => {
   it("copies the session ID", async () => {
@@ -628,7 +633,7 @@ describe("SessionBreadcrumb", () => {
     });
 
     await vi.waitFor(() => {
-      expect(document.querySelector(".model-badge")?.textContent?.trim()).toBe("model-test high");
+      expect(document.querySelector(".model-badge")?.textContent?.trim()).toBe("Model Test High");
     });
     unmount(component);
   });
@@ -1222,8 +1227,46 @@ describe("SessionBreadcrumb", () => {
       }) as typeof window.matchMedia;
     }
 
+    // jsdom lays nothing out, so report the widths the header measures to
+    // choose a row for the transcript controls, and fire the observer as
+    // soon as it starts watching.
+    const originalResizeObserver = globalThis.ResizeObserver;
+    const originalElementRect = Element.prototype.getBoundingClientRect;
+    const originalRangeRect = Range.prototype.getBoundingClientRect;
+    const originalClientWidth = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth");
+
+    function stubLayout(widths: { header: number; title: number; controls: number; meta: number }) {
+      Object.defineProperty(Element.prototype, "clientWidth", {
+        configurable: true,
+        get(this: Element) {
+          return this.classList.contains("session-breadcrumb") ? widths.header : 0;
+        },
+      });
+      Range.prototype.getBoundingClientRect = () => new DOMRect(0, 0, widths.title, 0);
+      Element.prototype.getBoundingClientRect = function (this: Element) {
+        if (this.classList.contains("transcript-controls"))
+          return new DOMRect(0, 0, widths.controls, 0);
+        if (this.classList.contains("meta-group")) return new DOMRect(0, 0, widths.meta, 0);
+        return new DOMRect();
+      };
+      globalThis.ResizeObserver = class {
+        constructor(private readonly callback: ResizeObserverCallback) {}
+        observe() {
+          this.callback([], this as unknown as ResizeObserver);
+        }
+        unobserve() {}
+        disconnect() {}
+      } as unknown as typeof ResizeObserver;
+    }
+
     afterEach(() => {
       window.matchMedia = original;
+      globalThis.ResizeObserver = originalResizeObserver;
+      Element.prototype.getBoundingClientRect = originalElementRect;
+      Range.prototype.getBoundingClientRect = originalRangeRect;
+      if (originalClientWidth)
+        Object.defineProperty(Element.prototype, "clientWidth", originalClientWidth);
+      else delete (Element.prototype as { clientWidth?: number }).clientWidth;
     });
 
     // Document order is the Tab order; return each landmark's position in it.
@@ -1245,8 +1288,9 @@ describe("SessionBreadcrumb", () => {
       });
     }
 
-    it("puts the title-row controls before the metadata from 1100px", async () => {
+    it("puts the controls on the title row when the whole title fits beside them", async () => {
       stubWidth(1280);
+      stubLayout({ header: 900, title: 300, controls: 150, meta: 200 });
       mount(SessionBreadcrumb, {
         target: document.body,
         props: { session: makeSession("claude", { health_grade: "B" }), onBack: () => {} },
@@ -1255,14 +1299,29 @@ describe("SessionBreadcrumb", () => {
       expect(tabOrder()).toEqual(["view", "actions", "grade", "id"]);
     });
 
-    it("puts the actions first and the transcript controls ahead of the metadata below 1100px", async () => {
-      stubWidth(900);
+    it("starts the metadata row with the controls when the title would not fit", async () => {
+      stubWidth(1280);
+      // 800px of title cannot share a 900px row with the controls; the
+      // four 100px metadata groups leave them room on the second row.
+      stubLayout({ header: 900, title: 800, controls: 150, meta: 100 });
       mount(SessionBreadcrumb, {
         target: document.body,
         props: { session: makeSession("claude", { health_grade: "B" }), onBack: () => {} },
       });
       await tick();
       expect(tabOrder()).toEqual(["actions", "view", "grade", "id"]);
+    });
+
+    it("keeps the controls on the title row when the metadata row has no room either", async () => {
+      stubWidth(1280);
+      // A third row would cost more than a shortened title.
+      stubLayout({ header: 900, title: 800, controls: 150, meta: 300 });
+      mount(SessionBreadcrumb, {
+        target: document.body,
+        props: { session: makeSession("claude", { health_grade: "B" }), onBack: () => {} },
+      });
+      await tick();
+      expect(tabOrder()).toEqual(["view", "actions", "grade", "id"]);
     });
 
     it("keeps the phone strip order with the actions last", async () => {
@@ -1341,9 +1400,9 @@ describe("SessionBreadcrumb", () => {
     await tick();
     const badge = document.querySelector(".agent-badge");
     expect(badge).toBeTruthy();
-    // The agent name is written in its agent ink.
+    // The agent's ink is set on the badge.
     expect(badge?.getAttribute("style")).toContain(
-      "--agent-ink: var(--accent-rose-ink, var(--accent-rose))",
+      "--agent-ink: var(--accent-google-ink, var(--accent-google))",
     );
 
     unmount(component);
@@ -1431,7 +1490,7 @@ describe("SessionBreadcrumb", () => {
     const badge = document.querySelector(".agent-badge");
     // The agent name is written in its agent ink.
     expect(badge?.getAttribute("style")).toContain(
-      "--agent-ink: var(--accent-blue-ink, var(--accent-blue))",
+      "--agent-ink: var(--accent-azure-ink, var(--accent-azure))",
     );
 
     unmount(component);
@@ -1452,7 +1511,8 @@ describe("SessionBreadcrumb", () => {
     await tick();
     const badges = Array.from(document.querySelectorAll(".agent-badge"));
     expect(badges).toHaveLength(1);
-    expect(badges[0]?.textContent?.trim()).toBe("triage");
+    // The badge is the agent's logo, named by the session's agent label.
+    expect(agentName(badges[0])).toBe("triage");
     // The entrypoint is detail: it is in the agent's hover text, not a chip.
     expect(badges[0]?.getAttribute("title")).toBe("triage · sdk-cli");
     expect(document.querySelector(".breadcrumb-meta")?.textContent).not.toContain("sdk-cli");
@@ -1471,7 +1531,7 @@ describe("SessionBreadcrumb", () => {
 
     await tick();
     const badge = document.querySelector(".agent-badge");
-    expect(badge?.getAttribute("title")).toBe(badge?.textContent?.trim());
+    expect(badge?.getAttribute("title")).toBe(agentName(badge));
 
     unmount(component);
   });
@@ -1594,7 +1654,7 @@ describe("SessionBreadcrumb", () => {
 
     expect(generateForSession).toHaveBeenCalledWith(session, "tool_effectiveness");
     expect(navigateSpy).toHaveBeenCalledWith("recall", { tab: "generated" });
-    expect(document.querySelector(".actions-menu")).toBeNull();
+    await vi.waitFor(() => expect(document.querySelector(".actions-menu")).toBeNull());
 
     navigateSpy.mockRestore();
     unmount(component);
@@ -2021,9 +2081,7 @@ describe("SessionBreadcrumb", () => {
       await vi.waitFor(() => {
         expect(document.querySelector(".plan-usage-trigger")).not.toBeNull();
       });
-      const details = document.querySelector<HTMLDetailsElement>(".plan-usage")!;
-      details.open = true;
-      details.dispatchEvent(new Event("toggle"));
+      document.querySelector<HTMLButtonElement>(".plan-usage-trigger")!.click();
       await tick();
       return document.querySelector(".plan-usage-menu")?.textContent ?? "";
     }
@@ -2334,7 +2392,7 @@ describe("SessionBreadcrumb", () => {
           item.click();
           await tick();
           expect(ui.signalPanelOpen).toBe(true);
-          expect(document.querySelector(".actions-menu")).toBeNull();
+          await vi.waitFor(() => expect(document.querySelector(".actions-menu")).toBeNull());
         }
         ui.signalPanelOpen = false;
         unmount(component);

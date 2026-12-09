@@ -3364,5 +3364,16 @@
   "settings_privacy_save": "保存",
   "settings_privacy_saving": "正在保存…",
   "settings_privacy_discard": "放弃",
-  "settings_privacy_restart_notice": "保存的更改将在 AgentsView 重启后生效。"
+  "settings_privacy_restart_notice": "保存的更改将在 AgentsView 重启后生效。",
+  "command_palette_semantic_copy_command": "复制命令",
+  "sidebar_row_user_message_count": [
+    {
+      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=other": "{countLabel} 条用户消息"
+      }
+    }
+  ],
+  "import_sync_copy_command": "复制命令"
 }

@@ -291,16 +291,18 @@ describe("GoToSessionModal", () => {
 
   it("closes when the modal overlay is pressed", async () => {
     await open();
-    const overlay = document.querySelector<HTMLElement>(".kit-modal-overlay")!;
+    const overlay = document.querySelector<HTMLElement>(".ui-dialog-overlay")!;
 
-    // A full press on the overlay: kit-ui closes on the click that follows a
-    // press which starts and ends there, not on pointerdown alone.
-    const press = { bubbles: true, pointerId: 1 };
+    // A full press on the overlay. Bits UI settles an outside press 10ms
+    // after its pointerdown and judges "outside" by the pointer position,
+    // so the press lands off jsdom's zero-size panel.
+    const press = { bubbles: true, pointerId: 1, clientX: 5, clientY: 5 };
     overlay.dispatchEvent(new PointerEvent("pointerdown", press));
+    await new Promise((resolve) => setTimeout(resolve, 20));
     overlay.dispatchEvent(new PointerEvent("pointerup", press));
     overlay.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
-    expect(ui.activeModal).toBeNull();
+    await vi.waitFor(() => expect(ui.activeModal).toBeNull());
   });
 
   it("supports retrying after an unknown result", async () => {

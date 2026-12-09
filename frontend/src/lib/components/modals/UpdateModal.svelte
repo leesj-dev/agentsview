@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Button, Modal } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import Dialog from "../ui/Dialog.svelte";
   import { m } from "../../i18n/index.js";
   import { ui } from "../../stores/ui.svelte.js";
   import { sync } from "../../stores/sync.svelte.js";
@@ -9,7 +10,7 @@
   }
 </script>
 
-<Modal title={m.update_title()} closeLabel={m.update_close()} width="400px" onclose={close}>
+<Dialog title={m.update_title()} closeLabel={m.update_close()} width="400px" onclose={close}>
   {#if sync.updateAvailable && sync.latestVersion}
     <p class="update-text">
       {m.update_available({ version: sync.latestVersion })}
@@ -33,7 +34,7 @@
       onclick={close}
     />
   {/snippet}
-</Modal>
+</Dialog>
 
 <style>
   .update-text {

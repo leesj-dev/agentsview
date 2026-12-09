@@ -536,7 +536,7 @@ for (const locale of PHONE_LOCALES) {
     // Rename swaps the title for an input; a long name still fits.
     const renamed = "A much longer session name than a phone header can show";
     await page.locator(".session-breadcrumb .actions-btn").click();
-    await page.locator(".actions-menu-item:has(+ .actions-menu-item.danger)").click();
+    await page.locator(".actions-menu-item:has(+ .ui-menu__separator)").click();
     const input = page.locator(".session-breadcrumb .rename-input");
     await expect(input).toBeFocused();
     await input.fill(renamed);
@@ -630,7 +630,7 @@ test("the phone header stays reachable at 125% zoom", async ({ page }) => {
   await page.mouse.click(point.x, point.y);
   await expect(page.locator(".plan-usage-headline")).toBeVisible();
   await page.locator(".session-breadcrumb .actions-btn").click();
-  const menu = page.locator(".session-breadcrumb .actions-menu");
+  const menu = page.locator(".actions-menu");
   await expect(menu).toBeVisible();
   const bounds = (await menu.boundingBox())!;
   expect(bounds.x).toBeGreaterThanOrEqual(0);
@@ -651,7 +651,7 @@ test("the 320px Resume menu opens from the header's right edge inside the screen
 }) => {
   await openPhoneHeader(page, "en");
   await page.locator(".session-breadcrumb .resume-btn").click();
-  const menu = page.locator(".session-breadcrumb .open-menu");
+  const menu = page.locator(".open-menu");
   await expect(menu).toBeVisible();
   // The menu belongs to the open group, outside the metadata scroller, so
   // the scroller cannot clip it.
@@ -677,7 +677,7 @@ for (const zoom of [175, 200]) {
       31.5,
     );
     await page.locator(".session-breadcrumb .resume-btn").click();
-    const menu = page.locator(".session-breadcrumb .open-menu");
+    const menu = page.locator(".open-menu");
     await expect(menu.locator(".open-menu-item", { hasText: "Windows Terminal" })).toBeVisible();
     const bounds = (await menu.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(0);
@@ -733,7 +733,7 @@ test("a failed rename at 320px shows its error and keeps every action on screen"
     route.fulfill({ status: 400, json: { error: message } }),
   );
   await page.locator(".session-breadcrumb .actions-btn").click();
-  await page.locator(".actions-menu-item:has(+ .actions-menu-item.danger)").click();
+  await page.locator(".actions-menu-item:has(+ .ui-menu__separator)").click();
   const input = page.locator(".session-breadcrumb .rename-input");
   await expect(input).toBeFocused();
   await input.fill("Synthetic name");

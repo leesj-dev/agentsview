@@ -499,7 +499,7 @@
     justify-content: center;
     width: 24px;
     height: 24px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     color: var(--text-muted);
     transition: color 0.1s, background 0.1s;
   }
@@ -515,7 +515,7 @@
     right: 2px;
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
     background: var(--accent-green);
   }
 
@@ -594,7 +594,7 @@
 
   .filter-section-label {
     font-size: 10.5px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -610,7 +610,7 @@
     font-size: 12.5px;
     color: var(--text-secondary);
     text-align: left;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     transition: background 0.1s, color 0.1s;
   }
 
@@ -646,7 +646,7 @@
   .toggle-check {
     width: 12px;
     height: 12px;
-    border-radius: 3px;
+    border-radius: var(--ui-radius-inline);
     border: 1.5px solid var(--text-muted);
     flex-shrink: 0;
     transition: background 0.1s, border-color 0.1s;
@@ -657,6 +657,7 @@
     border-color: var(--accent-green);
   }
 
+  /* kit-ui-check-ignore: search input, not a card */
   .agent-search {
     width: 100%;
     height: 24px;
@@ -666,7 +667,7 @@
     color: var(--text-primary);
     background: var(--bg-inset);
     border: 1px solid var(--border-muted);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     outline: none;
     transition: border-color 0.1s;
   }
@@ -704,7 +705,7 @@
     font-size: 12.5px;
     color: var(--text-secondary);
     text-align: left;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     transition: background 0.08s, color 0.08s;
     flex-shrink: 0;
   }
@@ -726,7 +727,7 @@
   .agent-check {
     width: 12px;
     height: 12px;
-    border-radius: 3px;
+    border-radius: var(--ui-radius-inline);
     border: 1.5px solid var(--text-muted);
     flex-shrink: 0;
     transition: background 0.1s, border-color 0.1s;
@@ -745,7 +746,7 @@
   .agent-dot-mini {
     width: 7px;
     height: 7px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
     flex-shrink: 0;
   }
 
@@ -789,7 +790,7 @@
     font-size: 12px;
     color: var(--text-secondary);
     border: 1px solid var(--border-muted);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     transition:
       background 0.1s,
       border-color 0.1s,
@@ -824,7 +825,7 @@
   .starred-count {
     margin-left: auto;
     font-size: 10.5px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--accent-amber);
     min-width: 14px;
     text-align: center;

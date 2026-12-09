@@ -1,6 +1,7 @@
 <script lang="ts">
   import { m } from "../../i18n/index.js";
-  import { IconButton, overlayScrollbars } from "@kenn-io/kit-ui";
+  import { overlayScrollbars } from "@kenn-io/kit-ui";
+  import IconButton from "../ui/IconButton.svelte";
   import { perf } from "../../stores/perf.svelte.js";
   import { XIcon } from "../../icons.js";
 
@@ -133,7 +134,7 @@
 
   .title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .subtitle {
@@ -215,7 +216,7 @@
     background: var(--bg-surface);
     color: var(--text-muted);
     font-size: 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .entry-name {
@@ -234,7 +235,7 @@
 
   .slow {
     color: var(--accent-red);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   @media (max-width: 640px) {

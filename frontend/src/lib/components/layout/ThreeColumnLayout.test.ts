@@ -392,20 +392,20 @@ describe("ThreeColumnLayout", () => {
 
   it("dragging clamps to the computed minimum/max using mocked layout width", async () => {
     const layoutWidth = 800;
+    // Starts inside the 800px layout's limit, so the first drag grows it.
+    const startWidth = 280;
 
     setViewportWidth(1280);
-    ui.setSidebarWidth(SIDEBAR_WIDTH_DEFAULT);
+    ui.setSidebarWidth(startWidth);
 
     renderLayout();
     await tick();
 
     mockLayoutWidth(layoutWidth);
 
-    await dragHandle(SIDEBAR_WIDTH_DEFAULT, SIDEBAR_WIDTH_DEFAULT + 240);
+    await dragHandle(startWidth, startWidth + 240);
 
-    expect(ui.sidebarWidth).toBe(
-      getClampedSidebarWidthForLayout(SIDEBAR_WIDTH_DEFAULT + 240, layoutWidth),
-    );
+    expect(ui.sidebarWidth).toBe(getClampedSidebarWidthForLayout(startWidth + 240, layoutWidth));
 
     await dragHandle(280, -200);
 

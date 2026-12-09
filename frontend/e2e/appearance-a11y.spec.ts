@@ -294,7 +294,7 @@ test.describe("Appearance accessibility", () => {
     // faint accent wash must stay readable.
     await page.getByRole("button", { name: "More actions" }).click();
     await page.getByRole("menuitem", { name: "Import conversations" }).click();
-    const solidButton = page.locator(".kit-button--solid.kit-button--info");
+    const solidButton = page.locator(".ui-button--solid.ui-button--info");
     await expect(solidButton).toBeVisible();
     expectReadableContrast(await elementColors(solidButton));
     await page.keyboard.press("Escape");
@@ -692,7 +692,7 @@ test("the codex-cloud status tooltip follows its trigger and wraps long paths at
     }),
   );
   const openTooltip = async () => {
-    const trigger = page.locator(".kit-tooltip-trigger", {
+    const trigger = page.locator(".ui-tooltip-trigger", {
       has: page.locator(".codex-cloud-status"),
     });
     await trigger.focus();

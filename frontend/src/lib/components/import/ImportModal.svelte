@@ -1,6 +1,9 @@
 <script lang="ts">
   import { ImportService, type ChromeStatusOutputBody, type ImporterImportStats as ImportStats } from "../../api/generated/index.js";
-  import { Button, Card, Chip, CopyCommand, IconButton, Modal, Notice, Spinner, TextInput, Typeahead } from "@kenn-io/kit-ui";
+  import { Card, Chip, CopyCommand, Notice, Spinner, TextInput, Typeahead } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
+  import Dialog from "../ui/Dialog.svelte";
   import { LatestRead } from "../../utils/latest-read.js";
   import { XIcon } from "../../icons.js";
   import { m } from "../../i18n/index.js";
@@ -497,7 +500,7 @@
 {/snippet}
 
 {#if open}
-  <Modal
+  <Dialog
     title={m.import_title()}
     closeLabel={m.import_close()}
     width="460px"
@@ -766,7 +769,7 @@
         </div>
       {/if}
     {/if}
-  </Modal>
+  </Dialog>
 {/if}
 
 <style>
@@ -849,13 +852,13 @@
 
   .provider-pill.selected {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .pdot {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
     opacity: 0.35;
     transition: opacity 0.15s;
   }
@@ -1094,7 +1097,7 @@
 
   .result-heading {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -1141,7 +1144,7 @@
 
   .stat-num {
     font-size: 18px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     font-variant-numeric: tabular-nums;
   }
 

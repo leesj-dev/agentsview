@@ -1066,7 +1066,7 @@
     gap: 12px;
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
-    border-radius: 8px;
+    border-radius: var(--ui-radius-panel);
     padding: 10px 18px;
     box-shadow: 0 6px 24px var(--overlay-bg);
     z-index: var(--z-overlay);
@@ -1091,10 +1091,10 @@
     border: none;
     color: var(--accent-blue);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     cursor: pointer;
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
   .undo-btn:hover {
@@ -1115,13 +1115,13 @@
     padding: 32px 24px;
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
-    border-radius: 12px;
+    border-radius: var(--ui-radius-dialog);
     box-shadow: var(--shadow-lg);
   }
 
   .auth-card-title {
     font-size: 18px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin: 0 0 8px;
   }
@@ -1141,7 +1141,7 @@
     flex: 1;
     height: 34px;
     padding: 0 12px;
-    border-radius: 6px;
+    border-radius: var(--ui-radius-control);
     font-size: 13px;
     font-family: var(--font-mono, monospace);
     color: var(--text-primary);
@@ -1157,7 +1157,7 @@
   .auth-card-btn {
     height: 34px;
     padding: 0 16px;
-    border-radius: 6px;
+    border-radius: var(--ui-radius-control);
     font-size: 13px;
     font-weight: 500;
     color: var(--accent-blue-foreground);

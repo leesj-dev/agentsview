@@ -225,11 +225,11 @@ describe("registerShortcuts", () => {
       expect(sessions.activeSessionId).toBeNull();
     });
 
-    it("deselects the session when transcript content mimics a kit-ui menu", () => {
+    it("deselects the session when transcript content mimics a menu", () => {
       sessions.activeSessionId = "s1";
       const content = document.createElement("div");
       content.className = "message-content";
-      content.innerHTML = '<div class="kit-menu__content" role="menu">Example</div>';
+      content.innerHTML = '<div class="ui-menu__content" role="menu">Example</div>';
       document.body.appendChild(content);
       try {
         fireKey("Escape");

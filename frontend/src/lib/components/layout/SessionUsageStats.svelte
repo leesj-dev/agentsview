@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { overlayScrollbars, Table, TableHeaderCell } from "@kenn-io/kit-ui";
-  import { TriangleAlertIcon } from "../../icons.js";
+  import { Table, TableHeaderCell } from "@kenn-io/kit-ui";
+  import Popover from "../ui/Popover.svelte";
+  import { CircleDollarSignIcon, FootprintsIcon, LayersIcon, TriangleAlertIcon } from "../../icons.js";
   import { m } from "../../i18n/index.js";
   import { modelAliases } from "../../stores/modelAliases.svelte.js";
   import { router } from "../../stores/router.svelte.js";
   import { formatCost, formatCount } from "../../utils/format.js";
-  import { keepInsidePane } from "./breadcrumbLayout.js";
   import type { SessionUsage, SessionUsageBreakdownEntry } from "./sessionUsage.svelte.js";
 
   // The usage figures in the session header: the per-step breakdown, token
@@ -39,23 +39,22 @@
 </script>
 
 {#if usage.breakdownCount > 0}
-  <!-- kit-ui-check-ignore: usage statistics open in a floating panel; kit-ui Disclosure expands inline and has no click popover equivalent. -->
-  <details class="usage-breakdown" bind:open={usage.breakdownOpen}>
-    <summary
-      class="usage-breakdown-trigger"
-      title={m.session_breadcrumb_usage_breakdown_title()}
+  <span class="usage-breakdown">
+    <Popover
+      bind:open={usage.breakdownOpen}
+      align="end"
+      triggerClass="usage-breakdown-trigger"
+      triggerTitle={m.session_breadcrumb_usage_breakdown_title()}
+      class="usage-breakdown-menu"
+      ariaLabel={m.session_breadcrumb_usage_breakdown_title()}
     >
-      {m.session_breadcrumb_usage_breakdown_steps({
-        count: usage.breakdownCount,
-        countLabel: formatCount(usage.breakdownCount),
-      })}
-    </summary>
-    {#if usage.breakdownOpen}
-      <div
-        class="usage-breakdown-menu"
-        {@attach keepInsidePane}
-        {@attach overlayScrollbars({ axis: "both" })}
-      >
+      {#snippet trigger()}
+        <FootprintsIcon class="meta-icon" size="12" strokeWidth="2" aria-hidden="true" />
+        {m.session_breadcrumb_usage_breakdown_steps({
+          count: usage.breakdownCount,
+          countLabel: formatCount(usage.breakdownCount),
+        })}
+      {/snippet}
         {#if usage.breakdownLoading}
           <div class="usage-breakdown-status">
             {m.session_breadcrumb_usage_breakdown_loading()}
@@ -86,12 +85,12 @@
           </div>
         {/each}
         {/if}
-      </div>
-    {/if}
-  </details>
+    </Popover>
+  </span>
 {/if}
 {#if usage.tokenSummary}
   <span class="token-badge token-badge--desktop">
+    <LayersIcon class="meta-icon" size="12" strokeWidth="2" aria-hidden="true" />
     {usage.tokenSummary}
   </span>
   <span
@@ -103,6 +102,7 @@
 {/if}
 {#if usage.costLabel}
   <span class="cost-badge" title={usage.costTitle}>
+    <CircleDollarSignIcon class="meta-icon" size="12" strokeWidth="2" aria-hidden="true" />
     {#if usage.costIsRollup}
       {m.session_breadcrumb_total_cost()}: {usage.costLabel}
     {:else}
@@ -111,29 +111,31 @@
   </span>
 {/if}
 {#if usage.planUsageDisplay}
-  <!-- kit-ui-check-ignore: plan statistics open in a floating panel with a table and session link; kit-ui Disclosure expands inline and has no click popover equivalent. -->
-  <details class="plan-usage" bind:open={usage.planUsageOpen}>
-    <summary
-      class="usage-breakdown-trigger plan-usage-trigger"
-      class:plan-usage-trigger--empty={!usage.planUsageDisplay.hasFigures}
-      title={usage.planUsageTitle}
+  {@const plan = usage.planUsageDisplay}
+  <span class="plan-usage">
+    <Popover
+      bind:open={usage.planUsageOpen}
+      align="end"
+      triggerClass={[
+        "usage-breakdown-trigger",
+        "plan-usage-trigger",
+        { "plan-usage-trigger--empty": !plan.hasFigures },
+      ]}
+      triggerTitle={usage.planUsageTitle}
+      class="usage-breakdown-menu plan-usage-menu"
+      ariaLabel={m.plan_usage_title()}
     >
-      {#if usage.planUsageWarnings.length > 0}
-        <TriangleAlertIcon size="10" strokeWidth="2.2" aria-hidden="true" />
-      {/if}
-      {usage.planUsageDisplay.trigger}
-      {#if usage.planUsageSrText}
-        <span class="kit-sr-only">, {usage.planUsageSrText}</span>
-      {/if}
-    </summary>
-    {#if usage.planUsageOpen}
-      {@const rootId = usage.planUsageDisplay.countedUnder}
-      {@const showFiveHour = usage.planUsageDisplay.groups.some((g) => g.fiveHour)}
-      <div
-        class="usage-breakdown-menu plan-usage-menu"
-        {@attach keepInsidePane}
-        {@attach overlayScrollbars({ axis: "both" })}
-      >
+      {#snippet trigger()}
+        {#if usage.planUsageWarnings.length > 0}
+          <TriangleAlertIcon size="10" strokeWidth="2.2" aria-hidden="true" />
+        {/if}
+        {plan.trigger}
+        {#if usage.planUsageSrText}
+          <span class="kit-sr-only">, {usage.planUsageSrText}</span>
+        {/if}
+      {/snippet}
+      {@const rootId = plan.countedUnder}
+      {@const showFiveHour = plan.groups.some((g) => g.fiveHour)}
         {#if rootId}
           <a
             class="plan-usage-headline plan-usage-root"
@@ -195,24 +197,27 @@
             {/each}
           </div>
         {/if}
-      </div>
-    {/if}
-  </details>
+    </Popover>
+  </span>
 {/if}
 
 <style>
-  /* Figures: one 12px muted size with tabular numerals and no fill. The
-     side padding only keeps their spacing. The header gives its own
-     figures (date and model) the same look. */
+  /* Figures: one 12px muted size on a 16px line, with tabular numerals
+     and no fill. The header gives its own figures (date and model) the
+     same look, and its gaps alone space them. */
   .token-badge,
   .cost-badge,
-  .usage-breakdown-trigger {
+  :global(.usage-breakdown-trigger) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-size: 12px;
     font-weight: 400;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     background: transparent;
-    padding: 0 4px;
+    padding: 0;
+    line-height: 16px;
     white-space: nowrap;
   }
 
@@ -229,23 +234,27 @@
     flex-shrink: 0;
   }
 
+  /* Flex wrappers, so the trigger inside sits on the same 16px line as
+     the other figures instead of a taller inline line box. */
   .usage-breakdown,
   .plan-usage {
     position: relative;
+    display: inline-flex;
+    align-items: center;
     flex-shrink: 0;
   }
 
-  .plan-usage-trigger {
+  :global(.plan-usage-trigger) {
     display: inline-flex;
     align-items: center;
     gap: 4px;
   }
 
-  .plan-usage-trigger--empty {
+  :global(.plan-usage-trigger--empty) {
     font-style: italic;
   }
 
-  .plan-usage-menu {
+  :global(.plan-usage-menu) {
     width: min(420px, calc(100vw - 24px));
     max-height: 360px;
     padding: 8px 10px;
@@ -257,7 +266,7 @@
   }
 
   .plan-usage-headline {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -281,10 +290,10 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .plan-usage-menu :global(.plan-usage-groups) {
+  :global(.plan-usage-menu .plan-usage-groups) {
     flex: none;
     border: 1px solid var(--border-muted);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
   .plan-usage-num {
@@ -310,7 +319,7 @@
   /* The block padding grows the hit box to 24px around the 16px line,
      mostly downward to stay clear of the header row above; the negative
      margin keeps the figure's footprint. */
-  .usage-breakdown-trigger {
+  :global(.usage-breakdown-trigger) {
     list-style: none;
     line-height: 16px;
     padding-block: 2px 6px;
@@ -321,32 +330,16 @@
     text-underline-offset: 3px;
   }
 
-  .usage-breakdown-trigger::-webkit-details-marker {
-    display: none;
-  }
-
-  .usage-breakdown[open] .usage-breakdown-trigger,
-  .plan-usage[open] .usage-breakdown-trigger,
-  .usage-breakdown-trigger:hover {
+  :global(.usage-breakdown-trigger[data-state="open"]),
+  :global(.usage-breakdown-trigger:hover) {
     color: var(--text-secondary);
     text-decoration-color: currentColor;
   }
 
-  .usage-breakdown-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    /* Clears the trigger's hit box, which reaches 6px below its line. */
-    margin-top: 6px;
+  :global(.usage-breakdown-menu) {
     width: min(460px, calc(100vw - 24px));
     max-height: 260px;
-    overflow: auto;
     padding: 6px;
-    border: 1px solid var(--border-default);
-    border-radius: 6px;
-    background: var(--bg-primary);
-    box-shadow: var(--shadow-lg);
-    z-index: var(--z-popover);
   }
 
   .usage-breakdown-status {
@@ -361,14 +354,14 @@
     gap: 8px;
     align-items: center;
     padding: 5px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     font-size: 11px;
     line-height: 1.25;
     color: var(--text-secondary);
   }
 
   .usage-breakdown-row:hover {
-    background: var(--bg-surface-hover);
+    background: var(--ui-hover);
   }
 
   .usage-breakdown-label,
@@ -404,7 +397,7 @@
        second row costs 18px instead of 20px. */
     .token-badge,
     .cost-badge,
-    .usage-breakdown-trigger {
+    :global(.usage-breakdown-trigger) {
       line-height: 16px;
     }
   }
@@ -424,13 +417,12 @@
     }
 
     /* Inline only: the block padding keeps the 24px hit box. */
-    .usage-breakdown-trigger {
+    :global(.usage-breakdown-trigger) {
       font-size: 9px;
       padding-inline: 4px;
     }
 
-    .usage-breakdown-menu {
-      right: -54px;
+    :global(.usage-breakdown-menu) {
       width: min(360px, calc(100vw - 16px));
     }
 
@@ -446,16 +438,6 @@
 
     .usage-breakdown {
       display: none;
-    }
-
-    /* The meta row scrolls sideways here, so a menu anchored to its
-       trigger can open past the screen edge; span the viewport instead. */
-    .plan-usage-menu {
-      position: fixed;
-      top: auto;
-      left: 8px;
-      right: 8px;
-      width: auto;
     }
   }
 </style>

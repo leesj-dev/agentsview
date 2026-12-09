@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { Button, Modal, Spinner } from "@kenn-io/kit-ui";
+  import { Spinner } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import Dialog from "../ui/Dialog.svelte";
   import { m } from "../../i18n/index.js";
   import { ui } from "../../stores/ui.svelte.js";
   import { sync } from "../../stores/sync.svelte.js";
@@ -88,7 +90,7 @@
   {/if}
 {/snippet}
 
-<Modal
+<Dialog
   title={m.resync_title()}
   closeLabel={m.resync_close()}
   width="400px"
@@ -141,7 +143,7 @@
   {:else if view === "error"}
     <p class="modal-error-text">{errorMessage}</p>
   {/if}
-</Modal>
+</Dialog>
 
 <style>
   .confirm-text {
@@ -168,14 +170,14 @@
     width: 100%;
     height: 4px;
     background: var(--bg-inset);
-    border-radius: 2px;
+    border-radius: var(--ui-radius-pill);
     overflow: hidden;
   }
 
   .progress-bar-fill {
     height: 100%;
     background: var(--accent-blue);
-    border-radius: 2px;
+    border-radius: var(--ui-radius-pill);
     transition: width 0.3s;
   }
 

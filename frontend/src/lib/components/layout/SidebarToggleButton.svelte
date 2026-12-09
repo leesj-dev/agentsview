@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { IconButton } from "@kenn-io/kit-ui";
+  import IconButton from "../ui/IconButton.svelte";
   import { m } from "../../i18n/index.js";
   import {
     PanelLeftCloseIcon,

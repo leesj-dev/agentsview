@@ -1,15 +1,10 @@
 <script lang="ts">
   import { m } from "../../i18n/index.js";
-  import {
-    Button,
-    CopyValue,
-    IconButton,
-    KbdBadge,
-    overlayScrollbars,
-    SegmentedControl,
-    trapFocus,
-    type SegmentedControlOption,
-  } from "@kenn-io/kit-ui";
+  import { CopyValue, KbdBadge, overlayScrollbars, trapFocus } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import type { SegmentedControlOption } from "../ui/segmented-control.js";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
   import { EraserIcon, SearchIcon } from "../../icons.js";
   import { tick, onDestroy, untrack } from "svelte";
   import { ui } from "../../stores/ui.svelte.js";
@@ -726,7 +721,7 @@
   .palette-section-label {
     padding: 6px 14px 4px;
     font-size: 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -866,7 +861,7 @@
   .skeleton-bar {
     display: block;
     height: 10px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--bg-inset);
     animation: palette-skeleton-pulse 1.6s ease-in-out infinite alternate;
   }
@@ -973,7 +968,7 @@
 
   .item-snippet :global(mark) {
     padding: 0 1px;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     background: color-mix(in srgb, var(--accent-amber) 26%, transparent);
     color: var(--text-primary);
   }

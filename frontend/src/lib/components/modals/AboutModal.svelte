@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Modal } from "@kenn-io/kit-ui";
+  import Dialog from "../ui/Dialog.svelte";
   import { m } from "../../i18n/index.js";
   import { sync } from "../../stores/sync.svelte.js";
   import { ui } from "../../stores/ui.svelte.js";
@@ -20,7 +20,7 @@
   });
 </script>
 
-<Modal
+<Dialog
   ariaLabel="AgentsView"
   closeLabel={m.about_close()}
   width="320px"
@@ -32,7 +32,6 @@
       <rect x="13" y="10" width="6" height="16" rx="2" fill="var(--bg-surface, #fff)"/>
       <rect x="11" y="5" width="10" height="7" rx="2" fill="var(--bg-surface, #fff)"/>
       <circle cx="18" cy="8.5" r="2" fill="var(--accent-blue, #3b82f6)"/>
-      <circle cx="18" cy="8.5" r="1" fill="#1d4ed8"/>
     </svg>
     <div class="about-name">AgentsView</div>
   </div>
@@ -67,7 +66,7 @@
   <div class="about-footer">
     {m.about_footer()}
   </div>
-</Modal>
+</Dialog>
 
 <style>
   .about-header {
