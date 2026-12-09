@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { Button, formatSize, SearchByMeaningHint, SearchByMeaningRow, type SearchByMeaningState } from "@kenn-io/kit-ui";
+  import {
+    formatSize,
+    SearchByMeaningHint,
+    SearchByMeaningRow,
+    type SearchByMeaningState,
+  } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { EmbeddingsService, type VectorBuildStatus } from "../../api/generated/index.js";
   import { ApiError } from "../../api/runtime.js";
   import { getLocale, m } from "../../i18n/index.js";

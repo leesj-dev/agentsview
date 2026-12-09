@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
   import { formatCount } from "../../utils/format.js";
   import { analytics } from "../../stores/analytics.svelte.js";
   import PanelStatus from "./PanelStatus.svelte";
@@ -65,6 +66,10 @@
     }
     router.navigateToSessions(params, ["min_messages", "max_messages"]);
   }
+
+  const viewOptions = $derived(
+    (["length", "duration", "autonomy"] as const).map((view) => ({ value: view, label: viewLabel(view) })),
+  );
 </script>
 
 {#snippet bucketContent(bucket: DistributionBucket)}
@@ -81,17 +86,12 @@
 <div class="shape-container">
   <div class="shape-header">
     <h3 class="chart-title">{m.analytics_session_shape_title()}</h3>
-    <div class="view-toggle">
-      {#each (["length", "duration", "autonomy"] as const) as v}
-        <button
-          class="toggle-btn"
-          class:active={activeView === v}
-          onclick={() => (activeView = v)}
-        >
-          {viewLabel(v)}
-        </button>
-      {/each}
-    </div>
+    <SegmentedControl
+      class="view-toggle"
+      options={viewOptions}
+      value={activeView}
+      onchange={(next) => (activeView = next as View)}
+    />
   </div>
 
   <PanelStatus
@@ -139,47 +139,15 @@
 
   .shape-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     margin-bottom: 8px;
   }
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
-  }
-
-  .view-toggle {
-    display: flex;
-    gap: 2px;
-    padding: 2px;
-    border-radius: var(--radius-md);
-    background: var(--bg-inset);
-  }
-
-  .toggle-btn {
-    height: 22px;
-    padding: 0 8px;
-    border-radius: var(--radius-sm);
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: background 0.1s, color 0.1s;
-  }
-
-  .toggle-btn:hover {
-    background: var(--bg-surface-hover);
-    color: var(--text-secondary);
-  }
-
-  /* Shared selected-segment idiom (app.css): raised pill, medium weight. */
-  .toggle-btn.active {
-    background: var(--selected-strong-bg);
-    box-shadow: var(--selected-strong-edge);
-    color: var(--text-primary);
-    font-weight: var(--selected-strong-weight);
   }
 
   .bar-chart {

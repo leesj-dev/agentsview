@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SegmentedControl } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
   import type { Granularity } from "../../stores/analytics.svelte.js";
   import { m } from "../../i18n/index.js";
 

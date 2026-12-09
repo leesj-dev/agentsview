@@ -1792,27 +1792,26 @@ func (db *DB) GetAnalyticsHeatmap(
 	return BuildHeatmapResponse(f.From, f.To, metric, source), nil
 }
 
-// BuildHeatmapResponse builds one entry per day in [from, to], clamped to
-// MaxHeatmapDays, with quartile levels from the displayed days' values. An
-// output_tokens source with no days means no session reported token coverage,
-// so the response has no entries and the UI shows "no data".
+// BuildHeatmapResponse builds one entry per day in [from, to] with quartile
+// levels from the displayed days' values. An output_tokens source with no days
+// means no session reported token coverage, so the response has no entries and
+// the UI shows "no data".
 func BuildHeatmapResponse(
 	from, to, metric string, source map[string]int,
 ) HeatmapResponse {
-	entriesFrom := clampFrom(from, to)
-	out := HeatmapResponse{Metric: metric, EntriesFrom: entriesFrom}
+	out := HeatmapResponse{Metric: metric, EntriesFrom: from}
 	if metric == "output_tokens" && len(source) == 0 {
 		return out
 	}
 	var values []int
 	for date, value := range source {
-		if value > 0 && date >= entriesFrom && date <= to {
+		if value > 0 && date >= from && date <= to {
 			values = append(values, value)
 		}
 	}
 	sort.Ints(values)
 	out.Levels = computeQuartileLevels(values)
-	out.Entries = buildDateEntries(entriesFrom, to, source, out.Levels)
+	out.Entries = buildDateEntries(from, to, source, out.Levels)
 	return out
 }
 
@@ -1847,33 +1846,7 @@ func assignLevel(value int, levels HeatmapLevels) int {
 	return 4
 }
 
-// MaxHeatmapDays is the maximum number of day entries the
-// heatmap will return. Ranges exceeding this are clamped to
-// the most recent MaxHeatmapDays from the end date.
-const MaxHeatmapDays = 366
-
-// clampFrom returns from clamped so that [from, to] spans at
-// most MaxHeatmapDays. If the range is already within bounds,
-// from is returned unchanged.
-func clampFrom(from, to string) string {
-	start, err := time.Parse("2006-01-02", from)
-	if err != nil {
-		return from
-	}
-	end, err := time.Parse("2006-01-02", to)
-	if err != nil {
-		return from
-	}
-	earliest := end.AddDate(0, 0, -(MaxHeatmapDays - 1))
-	if start.Before(earliest) {
-		return earliest.Format("2006-01-02")
-	}
-	return from
-}
-
-// buildDateEntries creates a HeatmapEntry for each day in
-// [from, to]. The caller is responsible for clamping the
-// range via clampFrom before calling this function.
+// buildDateEntries creates a HeatmapEntry for each day in [from, to].
 func buildDateEntries(
 	from, to string,
 	values map[string]int,

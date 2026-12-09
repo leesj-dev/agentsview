@@ -58,17 +58,20 @@ func TestBuildHeatmapResponse(t *testing.T) {
 	assert.Equal(t, HeatmapLevels{L1: 1, L2: 2, L3: 3, L4: 4}, covered.Levels)
 
 	source := map[string]int{
-		"2020-01-01": 1000000,
-		"2026-01-01": 1,
+		"2023-12-31": 1000000,
+		"2024-01-01": 1,
 		"2026-01-02": 2,
 		"2026-01-03": 3,
 		"2026-01-04": 4,
 	}
-	out := BuildHeatmapResponse("2020-01-01", "2026-01-04", "messages", source)
-	require.Len(t, out.Entries, MaxHeatmapDays)
-	assert.Equal(t, "2025-01-04", out.EntriesFrom)
+	out := BuildHeatmapResponse("2024-01-01", "2026-01-04", "messages", source)
+	require.Len(t, out.Entries, 735)
+	assert.Equal(t, "2024-01-01", out.EntriesFrom)
+	assert.Equal(t, "2024-01-01", out.Entries[0].Date)
+	assert.Equal(t, 1, out.Entries[0].Value)
+	assert.Equal(t, "2026-01-04", out.Entries[len(out.Entries)-1].Date)
 	assert.Equal(t, HeatmapLevels{L1: 1, L2: 2, L3: 3, L4: 4}, out.Levels,
-		"days clamped out of the range must not skew levels")
+		"days outside the requested range must not skew levels")
 	assert.Equal(t, 3, out.Entries[len(out.Entries)-1].Level)
 }
 

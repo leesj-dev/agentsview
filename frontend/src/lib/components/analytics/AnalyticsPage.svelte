@@ -856,7 +856,7 @@
     width: 38%;
     height: 100%;
     background: var(--accent-blue);
-    border-radius: 999px;
+    border-radius: var(--ui-radius-pill);
     animation: query-progress 1s ease-in-out infinite;
   }
 
@@ -893,7 +893,7 @@
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 

@@ -382,7 +382,7 @@
 
   .panel-header h2 {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -399,14 +399,14 @@
   }
 
   .selectors :global(.side) {
-    padding: 12px;
+    padding: var(--space-6);
   }
 
   .side-label {
     display: block;
     margin-bottom: 10px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -457,7 +457,7 @@
     padding-top: 0;
     color: var(--text-muted);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   tbody th {
@@ -477,7 +477,7 @@
   }
 
   .pairwise-panel :global(.pairwise-note) {
-    padding: 12px;
+    padding: var(--space-6);
     color: var(--text-muted);
     font-size: 12px;
   }

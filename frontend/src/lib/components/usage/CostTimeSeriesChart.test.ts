@@ -554,7 +554,7 @@ describe("CostTimeSeriesChart", () => {
 
     const paths = document.querySelectorAll<SVGPathElement>("path.lc-area-path");
     expect(paths).toHaveLength(1);
-    expect(paths[0]!.getAttribute("fill")).toBe("var(--accent-blue)");
+    expect(paths[0]!.getAttribute("fill")).toBe("var(--usage-series-blue)");
     expect(document.querySelector(".legend")).toBeNull();
     unmount(component);
   });

@@ -252,7 +252,7 @@
 
   .breakdowns-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
@@ -261,7 +261,7 @@
 
   .breakdowns-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -291,7 +291,7 @@
   .swatch {
     width: 8px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
   }
 
   .swatch.interactive {
@@ -354,7 +354,7 @@
 
   .panel-title {
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin-bottom: 8px;
   }
@@ -396,7 +396,7 @@
     display: flex;
     height: 14px;
     background: var(--bg-inset);
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     overflow: hidden;
   }
 

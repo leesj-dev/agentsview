@@ -195,6 +195,8 @@ describe("orderedChartSeriesColorMap", () => {
       ["mid", PETROFF6[2]],
     ]);
     expect(orderedChartSeriesColorMap(ranked, "matplotlib").get("zeta")).toBe("#1f77b4");
-    expect(orderedChartSeriesColorMap(ranked, "agentsview").get("zeta")).toBe("var(--accent-blue)");
+    expect(orderedChartSeriesColorMap(ranked, "agentsview").get("zeta")).toBe(
+      "var(--accent-azure)",
+    );
   });
 });

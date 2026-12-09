@@ -53,7 +53,7 @@ describe("Treemap", () => {
 
     unmount(component);
   });
-  it("gives every tile in a theme the same ink at readable contrast", async () => {
+  it("keeps each tile's series color and picks the ink that reads on it", async () => {
     const startTheme = ui.theme;
     if (ui.theme !== "light") ui.toggleTheme();
     document.documentElement.style.setProperty("--test-series-lime", "#a3e635");
@@ -82,14 +82,12 @@ describe("Treemap", () => {
     const tiles = [...document.querySelectorAll<SVGGElement>(".tile")];
     const ink = tiles.map((tile) => tile.style.getPropertyValue("--tile-ink"));
     const fill = tiles.map((tile) => tile.style.getPropertyValue("--tile-fill"));
-    // Light labels are all white, whatever the tile hue.
-    expect(ink).toEqual(["#ffffff", "#ffffff"]);
-    // Bright lime darkens until white reads on it; navy already does and
-    // keeps its exact series color.
-    expect(fill[0]).not.toBe("#a3e635");
-    expect(fill[1]).toBe("#1f3a8a");
-    for (const tileFill of fill) {
-      expect(contrastRatio(tileFill, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    // Bright lime takes near-black ink and navy takes white; both keep
+    // their exact series color instead of darkening.
+    expect(ink).toEqual(["#0a0a0a", "#ffffff"]);
+    expect(fill).toEqual(["#a3e635", "#1f3a8a"]);
+    for (const [index, tileFill] of fill.entries()) {
+      expect(contrastRatio(tileFill, ink[index]!)).toBeGreaterThanOrEqual(4.5);
     }
 
     unmount(component);
@@ -124,8 +122,10 @@ describe("Treemap", () => {
       });
       await tick();
       const tile = () => document.querySelector<SVGGElement>(".tile")!;
-      expect(tile().style.getPropertyValue("--tile-ink")).toBe("#ffffff");
+      expect(tile().style.getPropertyValue("--tile-ink")).toBe("#0a0a0a");
 
+      // A theme switch changes what the variable resolves to; the same mounted
+      // items must pick up the new color and ink without being replaced.
       root.style.setProperty("--test-series-swap", "#1f3a8a");
       ui.toggleTheme();
       await tick();
@@ -135,10 +135,8 @@ describe("Treemap", () => {
       root.style.setProperty("--test-series-swap", "#a3e635");
       ui.highContrast = !ui.highContrast;
       await tick();
-      const lime = tile().style.getPropertyValue("--tile-fill");
-      expect(lime).not.toBe("#1f3a8a");
-      expect(lime).not.toBe("#a3e635");
-      expect(contrastRatio(lime, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+      expect(tile().style.getPropertyValue("--tile-fill")).toBe("#a3e635");
+      expect(tile().style.getPropertyValue("--tile-ink")).toBe("#0a0a0a");
 
       root.style.setProperty("--test-series-swap", "#4c1d95");
       root.setAttribute("data-kit-theme", "manila");

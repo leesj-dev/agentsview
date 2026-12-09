@@ -59,14 +59,14 @@
 <style>
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin-bottom: 10px;
   }
   .stacked-bar {
     display: flex;
     height: 24px;
-    border-radius: 4px;
+    border-radius: var(--ui-radius-mark);
     overflow: hidden;
     margin-bottom: 10px;
   }
@@ -87,7 +87,7 @@
   .legend-dot {
     width: 8px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
   }
   .legend-text {
     color: var(--text-secondary);

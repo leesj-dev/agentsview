@@ -459,7 +459,7 @@
 
   .trend-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     margin-bottom: 8px;
     gap: 12px;
@@ -467,7 +467,7 @@
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -511,7 +511,7 @@
     flex-shrink: 0;
     width: 10px;
     height: 2px;
-    border-radius: 1px;
+    border-radius: var(--ui-radius-mark);
   }
 
   .legend-name {
@@ -570,7 +570,7 @@
   }
 
   .tooltip-date {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     margin-bottom: 3px;
   }
 
@@ -584,12 +584,12 @@
     flex-shrink: 0;
     width: 8px;
     height: 2px;
-    border-radius: 1px;
+    border-radius: var(--ui-radius-mark);
   }
 
   .tip-value {
     font-family: var(--font-mono);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     min-width: 20px;
     text-align: right;
   }

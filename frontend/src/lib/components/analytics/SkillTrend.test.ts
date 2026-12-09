@@ -335,7 +335,7 @@ describe("SkillTrend", () => {
       monthBtn!.click();
       await vi.waitFor(() => expect(document.body.textContent).toContain("Month failed"));
       expect(fetchSpy).toHaveBeenCalledExactlyOnceWith("month");
-      expect(monthBtn!.classList).toContain("active");
+      expect(monthBtn!.getAttribute("aria-checked")).toBe("true");
       expect(document.querySelector(".chart")).toBeNull();
     } finally {
       await analytics.fetchSkills("week");

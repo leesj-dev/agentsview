@@ -196,7 +196,7 @@
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -259,7 +259,7 @@
     flex: 1;
     height: 14px;
     background: var(--bg-inset);
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     overflow: hidden;
   }
 
@@ -267,7 +267,7 @@
     display: block;
     height: 100%;
     background: var(--accent-blue);
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     min-width: 2px;
   }
 

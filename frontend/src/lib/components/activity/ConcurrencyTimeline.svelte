@@ -4,7 +4,9 @@
   import { scaleLinear } from "d3-scale";
   import { formatDateTime, getLocale, m } from "../../i18n/index.js";
   import type { Report } from "../../api/types.js";
-  import { Button, SegmentedControl, Typeahead, type TypeaheadOption } from "@kenn-io/kit-ui";
+  import { Typeahead, type TypeaheadOption } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import Button from "../ui/Button.svelte";
   import type { ActivityBucket } from "../../api/generated/index";
   import { formatMoney, moneyFromMicrodollars } from "../../money.js";
 
@@ -963,7 +965,7 @@
     gap: 12px;
   }
 
-  .panel-actions :global(.kit-button.kit-button--sm) {
+  .panel-actions :global(.ui-button.ui-button--sm) {
     height: 22px;
     min-height: 22px;
     padding: 0 8px;
@@ -997,7 +999,7 @@
   .swatch {
     width: 8px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
   }
 
   .swatch.interactive,
@@ -1163,7 +1165,7 @@
   .tooltip-date {
     padding-bottom: 6px;
     border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .tooltip-metrics {
@@ -1186,7 +1188,7 @@
   .tooltip-metrics dd {
     margin: 0;
     font-family: var(--font-mono);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-align: right;
   }
 </style>

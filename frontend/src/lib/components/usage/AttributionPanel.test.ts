@@ -423,7 +423,7 @@ describe("AttributionPanel colors", () => {
     const component = mountPanel();
     await tick();
     const scaleGroup = () =>
-      document.querySelector<HTMLElement>('[role="group"][aria-label="Tile size scale"]');
+      document.querySelector<HTMLElement>('[role="radiogroup"][aria-label="Tile size scale"]');
     const tileWidths = () =>
       [...document.querySelectorAll("clipPath rect")].map((rect) => rect.getAttribute("width"));
     const linearWidths = tileWidths();
@@ -435,7 +435,7 @@ describe("AttributionPanel colors", () => {
     await tick();
 
     expect(usage.toggles.attribution.tileScale).toBe("log");
-    expect(log.getAttribute("aria-pressed")).toBe("true");
+    expect(log.getAttribute("aria-checked")).toBe("true");
     expect(tileWidths()).not.toEqual(linearWidths);
 
     usage.setAttributionView("list");

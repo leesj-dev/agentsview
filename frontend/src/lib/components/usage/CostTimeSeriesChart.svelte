@@ -1,10 +1,8 @@
 <script lang="ts">
   import { Area, Chart, Layer, Line, Rect, Text } from "layerchart";
-  import {
-    Button,
-    SegmentedControl,
-    type SegmentedControlOption,
-  } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import type { SegmentedControlOption } from "../ui/segmented-control.js";
+  import Button from "../ui/Button.svelte";
   import { seriesSwatchBackground, type SeriesStyle } from "@kenn-io/kit-ui/utils/palette";
   import { scaleLinear } from "d3-scale";
   import { curveLinear, curveMonotoneX } from "d3-shape";
@@ -898,9 +896,10 @@
     flex-direction: column;
   }
 
+  /* The title and the toggles share the card's top inset. */
   .chart-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
@@ -909,7 +908,7 @@
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -920,7 +919,7 @@
     gap: 12px;
   }
 
-  .chart-actions :global(.kit-button.kit-button--sm) {
+  .chart-actions :global(.ui-button.ui-button--sm) {
     height: 22px;
     min-height: 22px;
     padding: 0 8px;
@@ -950,7 +949,7 @@
   .legend-dot {
     width: 8px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     flex-shrink: 0;
   }
 
@@ -1043,7 +1042,7 @@
   .tooltip-date {
     padding-bottom: 6px;
     border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   /* Day total: same two-column layout as a series row, set off from the
@@ -1056,7 +1055,7 @@
     margin: 0;
     padding: 6px 0;
     border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .tooltip-total dd {
@@ -1095,7 +1094,7 @@
   .tooltip-swatch {
     width: 8px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     flex-shrink: 0;
   }
 
@@ -1108,7 +1107,7 @@
   .tooltip-row dd {
     margin: 0;
     font-family: var(--font-mono);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-align: right;
   }
 

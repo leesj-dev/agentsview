@@ -1,7 +1,9 @@
 <script lang="ts">
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import type { Granularity } from "../../stores/analytics.svelte.js";
   import { formatCount } from "../../utils/format.js";
   import { Bar, BarChart } from "layerchart";
-  import { Button } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { scaleUtc } from "d3-scale";
   import {
     utcDay,
@@ -454,68 +456,45 @@
     if (to > analytics.to) to = analytics.to;
     if (from <= to) commitDateRange(from, to);
   }
+
+  const metricOptions = $derived([
+    { value: "messages", label: m.analytics_metric_messages() },
+    { value: "sessions", label: m.analytics_metric_sessions() },
+  ]);
+  const granularityOptions = $derived([
+    { value: "day", label: m.analytics_granularity_day(), disabled: dayViewDisabled },
+    { value: "week", label: m.analytics_granularity_week() },
+    { value: "month", label: m.analytics_granularity_month() },
+  ]);
+  const scaleOptions = $derived([
+    { value: "absolute", label: m.analytics_activity_timeline_mode_absolute() },
+    { value: "percent", label: m.analytics_activity_timeline_mode_percent() },
+  ]);
 </script>
 
 <div class="timeline-container">
   <div class="timeline-header">
     <div class="controls">
-      <div class="metric-toggle">
-        <button
-          class="toggle-btn"
-          class:active={metric === "messages"}
-          onclick={() => (metric = "messages")}
-        >
-          {m.analytics_metric_messages()}
-        </button>
-        <button
-          class="toggle-btn"
-          class:active={metric === "sessions"}
-          onclick={() => (metric = "sessions")}
-        >
-          {m.analytics_metric_sessions()}
-        </button>
-      </div>
-      <div class="granularity-toggle">
-        <button
-          class="toggle-btn"
-          class:active={analytics.granularity === "day"}
-          disabled={dayViewDisabled}
-          onclick={() => analytics.setGranularity("day")}
-        >
-          {m.analytics_granularity_day()}
-        </button>
-        <button
-          class="toggle-btn"
-          class:active={analytics.granularity === "week"}
-          onclick={() => analytics.setGranularity("week")}
-        >
-          {m.analytics_granularity_week()}
-        </button>
-        <button
-          class="toggle-btn"
-          class:active={analytics.granularity === "month"}
-          onclick={() => analytics.setGranularity("month")}
-        >
-          {m.analytics_granularity_month()}
-        </button>
-      </div>
+      <SegmentedControl
+        class="metric-toggle"
+        options={metricOptions}
+        value={metric}
+        onchange={(next) => (metric = next as Metric)}
+      />
+      <SegmentedControl
+        class="granularity-toggle"
+        options={granularityOptions}
+        value={analytics.granularity}
+        ariaLabel={m.analytics_granularity_label()}
+        onchange={(next) => analytics.setGranularity(next as Granularity)}
+      />
       {#if metric === "messages"}
-        <div class="scale-toggle">
-          <button
-            class="toggle-btn"
-            class:active={scaleMode === "absolute"}
-            onclick={() => (scaleMode = "absolute")}
-          >
-            {m.analytics_activity_timeline_mode_absolute()}
-          </button>
-          <button
-            class="toggle-btn"
-            class:active={scaleMode === "percent"}
-            onclick={() => (scaleMode = "percent")}
-          >
-            {m.analytics_activity_timeline_mode_percent()}
-          </button>
-        </div>
+        <SegmentedControl
+          class="scale-toggle"
+          options={scaleOptions}
+          value={scaleMode}
+          onchange={(next) => (scaleMode = next as ScaleMode)}
+        />
       {/if}
       {#if selectedRange}
         <Button
@@ -696,47 +675,6 @@
     min-width: 0;
   }
 
-  /* Each choice group sits in its own inset track, like the shared
-     segmented control, so the three groups read as separate choices. */
-  .metric-toggle,
-  .granularity-toggle,
-  .scale-toggle {
-    display: flex;
-    gap: 2px;
-    padding: 2px;
-    border-radius: var(--radius-md);
-    background: var(--bg-inset);
-  }
-
-  .toggle-btn {
-    height: 22px;
-    padding: 0 8px;
-    border-radius: var(--radius-sm);
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: background 0.1s, color 0.1s;
-  }
-
-  .toggle-btn:hover {
-    background: var(--bg-surface-hover);
-    color: var(--text-secondary);
-  }
-
-  .toggle-btn:disabled {
-    opacity: var(--opacity-disabled);
-    cursor: not-allowed;
-  }
-
-  /* Shared selected-segment idiom (app.css): raised pill, medium weight. */
-  .toggle-btn.active {
-    background: var(--selected-strong-bg);
-    box-shadow: var(--selected-strong-edge);
-    color: var(--text-primary);
-    font-weight: var(--selected-strong-weight);
-  }
-
   .segment-legend {
     display: flex;
     align-items: center;
@@ -755,7 +693,7 @@
   .legend-swatch {
     width: 8px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
   }
 
   .legend-swatch.user {

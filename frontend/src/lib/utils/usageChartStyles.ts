@@ -19,8 +19,9 @@ function rankedIds(costs: ReadonlyMap<string, number>): string[] {
 }
 
 export interface UsageChartColorOptions {
-  /** Turns a palette color such as `var(--accent-blue)` into the current
-   * theme's hex so it can be calmed. Without it only hex colors are calmed. */
+  /** Turns a color variable such as `var(--usage-series-blue)` into the
+   * current theme's hex. Without it variables pass through, and only hex
+   * colors are calmed. */
   resolveColor?: (color: string) => string;
   /** False keeps the palette's exact colors, as high contrast mode needs. */
   calm?: boolean;
@@ -30,45 +31,46 @@ export interface UsageChartColorOptions {
 
 const MUTED = "var(--text-muted)";
 
-// Calmed light teal and green land at the same lightness only about 20
-// degrees of hue apart, so Usage paints teal from its own token
-// (--usage-series-teal in app.css), set apart in hue and lightness. Light
-// amber and orange sit only a few degrees apart and both turn brown once
-// the treemap deepens them for white labels, so Usage paints amber as a
-// yellower gold (--usage-series-amber). A resolver that does not know a
-// token keeps the shared color.
+// The agentsview palette paints Usage from Tailwind CSS 500 hues, one
+// --usage-series-* token (app.css) per project identity accent, so a
+// project keeps its hue family. The tokens are already mid-tone fills that
+// read in both themes, so they are not calmed. A resolver that does not
+// know a token gets the token itself.
 const USAGE_SERIES_TOKENS: Readonly<Record<string, string>> = {
-  "var(--accent-teal)": "var(--usage-series-teal)",
+  "var(--accent-azure)": "var(--usage-series-blue)",
+  "var(--accent-purple)": "var(--usage-series-violet)",
   "var(--accent-amber)": "var(--usage-series-amber)",
+  "var(--accent-teal)": "var(--usage-series-teal)",
+  "var(--accent-rose)": "var(--usage-series-rose)",
+  "var(--accent-green)": "var(--usage-series-green)",
+  "var(--accent-indigo)": "var(--usage-series-indigo)",
+  "var(--accent-orange)": "var(--usage-series-orange)",
+  "var(--accent-sky)": "var(--usage-series-sky)",
+  "var(--accent-pink)": "var(--usage-series-pink)",
+  "var(--accent-coral)": "var(--usage-series-red)",
+  "var(--accent-lime)": "var(--usage-series-lime)",
 };
 
-function resolveUsageColor(color: string, resolveColor?: (color: string) => string): string {
-  const token = USAGE_SERIES_TOKENS[color];
-  if (token && resolveColor) {
-    const resolved = resolveColor(token);
-    if (resolved && resolved !== token) return resolved;
-  }
-  return resolveColor?.(color) || color;
-}
-
-// Dark accents are light pastels, and calming their chroma made neighbouring
-// blues and violets blur together. Dark keeps their full chroma, steps them
-// down to mid-tone fills, and alternates two lightness steps by rank, so
-// adjacent stacked series always differ in lightness as well as hue.
+// Dark Matplotlib colors are calmed with full chroma, stepped down to
+// mid-tone fills, and alternate two lightness steps by rank, so adjacent
+// stacked series differ in lightness as well as hue.
 const DARK_LIGHTNESS = [0.94, 0.82] as const;
 
-function calmColor(color: string, rank: number, options: UsageChartColorOptions): string {
+function seriesColor(color: string, rank: number, options: UsageChartColorOptions): string {
   if (color === MUTED) return color;
-  const resolved = resolveUsageColor(color, options.resolveColor);
+  const token = USAGE_SERIES_TOKENS[color];
+  if (token) return options.resolveColor?.(token) || token;
+  const resolved = options.resolveColor?.(color) || color;
   const calmed = options.dark
     ? calmSeriesColor(resolved, 1, DARK_LIGHTNESS[rank % 2])
     : calmSeriesColor(resolved);
   return calmed === resolved ? color : calmed;
 }
 
-// Usage charts fill large areas, so their series colors are calmed one step.
-// The color-blind palette keeps its exact colors, which were chosen as a set
-// for color-vision separation.
+// Usage charts fill large areas, so Matplotlib colors are calmed one step and
+// the agentsview palette takes its Usage tokens. The color-blind palette
+// keeps its exact colors, which were chosen as a set for color-vision
+// separation, and high contrast keeps every palette's exact colors.
 function usageStyleMap(
   ids: readonly string[],
   palette: ChartPalette,
@@ -79,7 +81,7 @@ function usageStyleMap(
   return new Map(
     [...styles].map(([id, style], rank) => [
       id,
-      { ...style, color: calmColor(style.color, rank, options) },
+      { ...style, color: seriesColor(style.color, rank, options) },
     ]),
   );
 }

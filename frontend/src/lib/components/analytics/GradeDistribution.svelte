@@ -39,7 +39,7 @@
 <style>
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin-bottom: 10px;
   }
@@ -52,18 +52,18 @@
   .bar-label {
     width: 16px;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
   }
   .bar-track {
     flex: 1;
     height: 16px;
     background: var(--bg-inset);
-    border-radius: 3px;
+    border-radius: var(--ui-radius-mark);
     overflow: hidden;
   }
   .bar-fill {
     height: 100%;
-    border-radius: 3px;
+    border-radius: var(--ui-radius-mark);
     transition: width 0.3s ease;
   }
   .bar-count {

@@ -778,8 +778,8 @@ func TestAnalyticsHeatmap(t *testing.T) {
 		})
 	}
 
-	t.Run("ClampedRange", func(t *testing.T) {
-		// Request a range >366 days; entries should be clamped
+	t.Run("MultiYearRange_Unclamped", func(t *testing.T) {
+		// Request a range >366 days; entries should span the full requested range
 		params := map[string]string{
 			"from": "2022-01-01",
 			"to":   "2024-06-03",
@@ -788,14 +788,14 @@ func TestAnalyticsHeatmap(t *testing.T) {
 		assertStatus(t, w, http.StatusOK)
 
 		resp := decode[db.HeatmapResponse](t, w)
-		assert.LessOrEqual(t, len(resp.Entries), db.MaxHeatmapDays)
-		require.NotEmpty(t, resp.EntriesFrom)
-		assert.Greater(t, resp.EntriesFrom, "2022-01-01",
-			"EntriesFrom should be later than 2022-01-01")
+		require.Len(t, resp.Entries, 885)
+		assert.Equal(t, "2022-01-01", resp.EntriesFrom)
+		assert.Equal(t, "2022-01-01", resp.Entries[0].Date)
+		assert.Equal(t, "2024-06-03", resp.Entries[len(resp.Entries)-1].Date)
 	})
 
-	t.Run("ShortRange_NoClamping", func(t *testing.T) {
-		// A 3-day range should not be clamped
+	t.Run("ShortRange", func(t *testing.T) {
+		// A 3-day range starts at the requested from date
 		w := te.get(t, buildURLWithRange("heatmap", nil))
 		assertStatus(t, w, http.StatusOK)
 
@@ -803,9 +803,9 @@ func TestAnalyticsHeatmap(t *testing.T) {
 		assert.Equal(t, "2024-06-01", resp.EntriesFrom)
 	})
 
-	t.Run("Levels_FromClampedWindow", func(t *testing.T) {
-		// Seed a historical outlier far outside the clamped
-		// window. Levels should be based only on displayed data.
+	t.Run("Levels_IncludeHistoricalDataInRange", func(t *testing.T) {
+		// Seed a historical session more than a year before `to`.
+		// Both the entry and the quartile levels should include it.
 		oldDate := "2020-01-15T10:00:00Z"
 		te.seedSession(t, "old-outlier", "gamma", 500,
 			func(sess *db.Session) {
@@ -825,18 +825,19 @@ func TestAnalyticsHeatmap(t *testing.T) {
 		assertStatus(t, w, http.StatusOK)
 
 		resp := decode[db.HeatmapResponse](t, w)
+		assert.Equal(t, "2019-01-01", resp.EntriesFrom)
 
-		// The outlier at 2020-01-15 should be clamped out.
-		// Verify no entry has the outlier date.
-		for _, e := range resp.Entries {
-			assert.NotEqual(t, "2020-01-15", e.Date,
-				"outlier date should be outside clamped window")
+		var found *db.HeatmapEntry
+		for i := range resp.Entries {
+			if resp.Entries[i].Date == "2020-01-15" {
+				found = &resp.Entries[i]
+				break
+			}
 		}
-
-		// Levels should reflect the recent data (max ~30 msgs),
-		// not the 500-message outlier.
-		assert.Less(t, resp.Levels.L4, 500,
-			"L4 should be << 500 (outlier leaked into levels)")
+		require.NotNil(t, found, "historical date within range should be present")
+		assert.Equal(t, 500, found.Value)
+		assert.Equal(t, 500, resp.Levels.L4,
+			"L4 should reflect the full requested range including historical data")
 	})
 }
 

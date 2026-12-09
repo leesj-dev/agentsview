@@ -1006,8 +1006,8 @@ describe("UsagePage refresh behavior", () => {
     const firstMark = () =>
       document.querySelector<SVGElement>(".chart-svg .cost-seg, .chart-svg .lc-area-path");
     const firstDot = () => document.querySelector<HTMLElement>(".list-dot");
-    expect(firstMark()?.getAttribute("fill")).toBe("var(--accent-blue)");
-    expect(firstDot()?.style.background).toBe("var(--accent-blue)");
+    expect(firstMark()?.getAttribute("fill")).toBe("var(--usage-series-blue)");
+    expect(firstDot()?.style.background).toBe("var(--usage-series-blue)");
 
     const root = document.documentElement;
     const previousName = root.getAttribute("data-kit-theme");
@@ -1017,7 +1017,10 @@ describe("UsagePage refresh behavior", () => {
       root.style.setProperty("--accent-blue", "#3b82f6");
       root.setAttribute("data-kit-theme", "quiet");
       await flushEffects();
-      expect(firstMark()?.getAttribute("fill")).toBe("#4e85e0");
+      // The fork's agentsview palette paints from fixed --usage-series-*
+      // tokens that read in every theme, so accent and theme changes keep
+      // the same token.
+      expect(firstMark()?.getAttribute("fill")).toBe("var(--usage-series-blue)");
     } finally {
       if (previousColor) root.style.setProperty("--accent-blue", previousColor, previousPriority);
       else root.style.removeProperty("--accent-blue");

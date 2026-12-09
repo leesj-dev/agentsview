@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import type { TopSessionsMetric } from "../../stores/analytics.svelte.js";
   import { analytics } from "../../stores/analytics.svelte.js";
   import PanelStatus from "./PanelStatus.svelte";
   import { sessions } from "../../stores/sessions.svelte.js";
@@ -81,6 +83,12 @@
       (s) => getSessionStatus(s) === "unclean",
     ).length,
   );
+
+  const metricOptions = $derived([
+    { value: "messages", label: m.analytics_top_sessions_by_messages() },
+    { value: "duration", label: m.analytics_top_sessions_by_duration() },
+    { value: "output_tokens", label: m.analytics_top_sessions_by_output_tokens() },
+  ]);
 </script>
 
 <div class="top-sessions-container">
@@ -105,29 +113,12 @@
           })}
         </button>
       {/if}
-      <div class="metric-toggle">
-        <button
-          class="toggle-btn"
-          class:active={analytics.topMetric === "messages"}
-          onclick={() => analytics.setTopMetric("messages")}
-        >
-          {m.analytics_top_sessions_by_messages()}
-        </button>
-        <button
-          class="toggle-btn"
-          class:active={analytics.topMetric === "duration"}
-          onclick={() => analytics.setTopMetric("duration")}
-        >
-          {m.analytics_top_sessions_by_duration()}
-        </button>
-        <button
-          class="toggle-btn"
-          class:active={analytics.topMetric === "output_tokens"}
-          onclick={() => analytics.setTopMetric("output_tokens")}
-        >
-          {m.analytics_top_sessions_by_output_tokens()}
-        </button>
-      </div>
+      <SegmentedControl
+        class="metric-toggle"
+        options={metricOptions}
+        value={analytics.topMetric}
+        onchange={(next) => analytics.setTopMetric(next as TopSessionsMetric)}
+      />
     </div>
   </div>
 
@@ -191,14 +182,14 @@
 
   .top-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     margin-bottom: 8px;
   }
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -218,7 +209,7 @@
     font-size: 11px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    border-radius: 999px;
+    border-radius: var(--ui-radius-pill);
     /* Unclean endings are a warning, not an error: the warning tone the
        unclean dots carry, so the pill does not overstate them. */
     color: color-mix(in srgb, var(--accent-orange) 70%, var(--text-primary));
@@ -236,36 +227,6 @@
      above 4.5:1 on the tinted pill, resting and hovered. */
   :global(:root:not(.dark)) .status-count-pill {
     color: color-mix(in srgb, var(--accent-orange) 55%, var(--text-primary));
-  }
-
-  .metric-toggle {
-    display: flex;
-    gap: 2px;
-    padding: 2px;
-    border-radius: var(--radius-md);
-    background: var(--bg-inset);
-  }
-
-  .toggle-btn {
-    padding: 2px 8px;
-    font-size: 11px;
-    font-weight: 500;
-    border-radius: var(--radius-sm);
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: background 0.1s, color 0.1s;
-  }
-
-  /* Shared selected-segment idiom (app.css): raised pill, medium weight. */
-  .toggle-btn.active {
-    background: var(--selected-strong-bg);
-    box-shadow: var(--selected-strong-edge);
-    color: var(--text-primary);
-    font-weight: var(--selected-strong-weight);
-  }
-
-  .toggle-btn:hover:not(.active) {
-    color: var(--text-secondary);
   }
 
   /* Rows stay compact (no list gap, 3px padding, flush title and
@@ -299,7 +260,7 @@
     width: 18px;
     text-align: right;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }

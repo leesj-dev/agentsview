@@ -767,12 +767,12 @@
     width: 38%;
     height: 100%;
     background: var(--accent-blue);
-    border-radius: 999px;
+    border-radius: var(--ui-radius-pill);
     animation: query-progress 1s ease-in-out infinite;
   }
 
   .usage-content :global(.chart-panel) {
-    padding: 12px;
+    padding: var(--space-6);
     min-width: 0;
   }
 
@@ -805,7 +805,7 @@
   .bounded-scroll {
     flex: 1;
     min-height: 0;
-    padding: 12px;
+    padding: var(--space-6);
     overflow: auto;
     border-radius: inherit;
   }

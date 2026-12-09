@@ -318,7 +318,7 @@ describe("ActivityTimeline", () => {
 
     const targets = document.querySelectorAll<SVGGElement>('[role="button"]');
     expect(targets).toHaveLength(3);
-    expect(document.querySelectorAll("[tabindex]")).toHaveLength(3);
+    expect(document.querySelectorAll("svg [tabindex]")).toHaveLength(3);
     for (const target of targets) {
       expect(target.getAttribute("tabindex")).toBe("0");
       const hit = target.querySelector<SVGRectElement>("rect.bar-target")!;

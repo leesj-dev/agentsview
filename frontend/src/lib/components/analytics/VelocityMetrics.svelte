@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
   import { formatCount } from "../../utils/format.js";
   import { analytics } from "../../stores/analytics.svelte.js";
   import PanelStatus from "./PanelStatus.svelte";
@@ -35,26 +36,23 @@
         return [];
     }
   });
+
+  const tabOptions = $derived([
+    { value: "overall", label: m.analytics_velocity_overview() },
+    { value: "agent", label: m.analytics_by_agent() },
+    { value: "complexity", label: m.analytics_velocity_by_size() },
+  ]);
 </script>
 
 <div class="velocity-container">
   <div class="velocity-header">
     <h3 class="chart-title">{m.analytics_velocity_title()}</h3>
-    <div class="tab-toggle">
-      {#each (["overall", "agent", "complexity"] as const) as t}
-        <button
-          class="toggle-btn"
-          class:active={activeTab === t}
-          onclick={() => (activeTab = t)}
-        >
-          {t === "overall"
-            ? m.analytics_velocity_overview()
-            : t === "agent"
-              ? m.analytics_by_agent()
-              : m.analytics_velocity_by_size()}
-        </button>
-      {/each}
-    </div>
+    <SegmentedControl
+      class="tab-toggle"
+      options={tabOptions}
+      value={activeTab}
+      onchange={(next) => (activeTab = next as Tab)}
+    />
   </div>
 
   <PanelStatus
@@ -153,47 +151,15 @@
 
   .velocity-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     margin-bottom: 8px;
   }
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
-  }
-
-  .tab-toggle {
-    display: flex;
-    gap: 2px;
-    padding: 2px;
-    border-radius: var(--radius-md);
-    background: var(--bg-inset);
-  }
-
-  .toggle-btn {
-    height: 22px;
-    padding: 0 8px;
-    border-radius: var(--radius-sm);
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: background 0.1s, color 0.1s;
-  }
-
-  .toggle-btn:hover {
-    background: var(--bg-surface-hover);
-    color: var(--text-secondary);
-  }
-
-  /* Shared selected-segment idiom (app.css): raised pill, medium weight. */
-  .toggle-btn.active {
-    background: var(--selected-strong-bg);
-    box-shadow: var(--selected-strong-edge);
-    color: var(--text-primary);
-    font-weight: var(--selected-strong-weight);
   }
 
   .metrics-grid {
@@ -217,7 +183,7 @@
 
   .metric-value {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
   }

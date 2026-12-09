@@ -6,7 +6,8 @@
   import type { ActivitySessionRow } from "../../api/generated/index";
   import { router } from "../../stores/router.svelte.js";
   import { XIcon } from "../../icons.js";
-  import { Button, overlayScrollbars, TableHeaderCell } from "@kenn-io/kit-ui";
+  import { overlayScrollbars, TableHeaderCell } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { formatMoney } from "../../money.js";
   import type { ActivitySessionSort } from "../../api/activity-report.js";
 
@@ -279,7 +280,7 @@
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -301,11 +302,11 @@
     height: 20px;
     padding: 0 6px 0 8px;
     border: 1px solid var(--accent-blue);
-    border-radius: 999px;
+    border-radius: var(--ui-radius-pill);
     background: color-mix(in srgb, var(--accent-blue) 12%, transparent);
     color: var(--accent-blue);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     cursor: pointer;
     white-space: nowrap;
   }
@@ -351,7 +352,7 @@
     width: 38%;
     height: 100%;
     background: var(--accent-blue);
-    border-radius: 999px;
+    border-radius: var(--ui-radius-pill);
     animation: query-progress 1s ease-in-out infinite;
   }
 
@@ -454,9 +455,9 @@
   .subagent-badge {
     flex-shrink: 0;
     padding: 1px 5px;
-    border-radius: 999px;
+    border-radius: var(--ui-radius-pill);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     --badge-color: var(--accent-orange);
     color: var(--badge-color);
     background: color-mix(in srgb, var(--badge-color) 14%, transparent);

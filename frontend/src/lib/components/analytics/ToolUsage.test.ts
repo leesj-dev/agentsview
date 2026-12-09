@@ -185,10 +185,13 @@ describe("ToolUsage", () => {
     return document.querySelector(`[aria-label="${label}"]`);
   }
 
+  // Reads the tooltip the trigger names through aria-describedby, so a
+  // tooltip still closing from an earlier focus cannot answer for it.
   async function tooltipFor(element: Element): Promise<string | undefined> {
     element.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
     await tick();
-    const text = document.querySelector('[role="tooltip"]')?.textContent?.trim();
+    const id = element.closest(".ui-tooltip-trigger")?.getAttribute("aria-describedby");
+    const text = id ? document.getElementById(id)?.textContent?.trim() : undefined;
     element.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     await tick();
     return text;
@@ -343,7 +346,7 @@ describe("ToolUsage", () => {
     await tick();
     const cell = [...document.querySelectorAll(".tool-rate")][2]!;
     expect(cell.textContent?.trim()).toBe("Unavailable");
-    expect(await tooltipFor(cell.querySelector(".kit-tooltip-trigger")!)).toBe(
+    expect(await tooltipFor(cell.querySelector(".ui-tooltip-trigger")!)).toBe(
       "0/0 recovered sequences. Open: 2. Unknown: 1.",
     );
     await unmount(component);

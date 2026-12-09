@@ -83,6 +83,6 @@
   .state-notice__title {
     margin-right: 0.35em;
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 </style>

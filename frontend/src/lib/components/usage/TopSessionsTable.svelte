@@ -104,7 +104,7 @@
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin-bottom: 8px;
   }
@@ -138,7 +138,7 @@
     width: 18px;
     text-align: right;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     font-family: var(--font-mono);
   }
@@ -167,7 +167,7 @@
     font-size: 11px;
     font-weight: 500;
     padding: 1px 5px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-pill);
     background: var(--bg-inset);
     color: var(--text-muted);
   }

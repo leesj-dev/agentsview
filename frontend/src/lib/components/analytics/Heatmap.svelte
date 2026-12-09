@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { tick } from "svelte";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
   import { formatCount } from "../../utils/format.js";
   import { Chart, Layer, Rect, Text } from "layerchart";
   import { analytics } from "../../stores/analytics.svelte.js";
-  import { Table } from "@kenn-io/kit-ui";
+  import { overlayScrollbars, Table } from "@kenn-io/kit-ui";
   import PanelStatus from "./PanelStatus.svelte";
   import type { HeatmapMetric } from "../../stores/analytics.svelte.js";
   import { formatDateTime, getLocale, m } from "../../i18n/index.js";
@@ -11,6 +13,8 @@
   const MAX_CELL_SIZE = 16;
   const MAX_CELL_GAP = 2;
   const MAX_CELL_STEP = MAX_CELL_SIZE + MAX_CELL_GAP;
+  const MIN_CELL_STEP = 10;
+  const MAX_FIT_COLS = 53;
   const LABEL_WIDTH = 36;
   const HEADER_HEIGHT = 16;
   const DAY_LABELS = ["", "Mon", "", "Wed", "", "Fri", ""];
@@ -38,7 +42,8 @@
     y: number;
     text: string;
   } | null>(null);
-  let chartAreaWidth = $state(0);
+  let containerWidth = $state(0);
+  let scrollEl = $state<HTMLDivElement | null>(null);
 
   function dayLabel(date: string): string {
     return formatDateTime(`${date}T00:00:00`, {
@@ -81,6 +86,9 @@
     let currentCol: DayCell[] = [];
     let lastMonth = "";
     const monthLabels: { col: number; label: string }[] = [];
+    const spansMultipleYears =
+      entries[0]!.date.slice(0, 4) !==
+      entries[entries.length - 1]!.date.slice(0, 4);
 
     for (let i = 0; i < entries.length; i++) {
       const entry = entries[i]!;
@@ -99,10 +107,14 @@
         currentCol = [];
       }
 
-      const month = d.toLocaleString(getLocale(), { month: "short" });
-      if (month !== lastMonth && dow <= 3) {
-        monthLabels.push({ col: cols.length, label: month });
-        lastMonth = month;
+      const monthKey = entry.date.slice(0, 7);
+      if (monthKey !== lastMonth && dow <= 3) {
+        const label =
+          spansMultipleYears && d.getMonth() === 0
+            ? String(d.getFullYear())
+            : d.toLocaleString(getLocale(), { month: "short" });
+        monthLabels.push({ col: cols.length, label });
+        lastMonth = monthKey;
       }
 
       currentCol.push(cell);
@@ -117,53 +129,75 @@
   const activeDays = $derived(grid.cols.flat().filter((cell) => cell.value > 0));
 
   const cellStep = $derived.by(() => {
-    if (grid.cols.length === 0 || chartAreaWidth === 0) {
+    if (grid.cols.length === 0 || containerWidth === 0) {
       return MAX_CELL_STEP;
     }
+    const visibleCols = Math.min(grid.cols.length, MAX_FIT_COLS);
     return Math.min(
       MAX_CELL_STEP,
       Math.max(
-        1,
-        (chartAreaWidth - LABEL_WIDTH - 4) / grid.cols.length,
+        MIN_CELL_STEP,
+        (containerWidth - LABEL_WIDTH - 4) / visibleCols,
       ),
     );
   });
   const cellGap = $derived(Math.min(MAX_CELL_GAP, cellStep * 0.2));
   const cellSize = $derived(Math.max(1, cellStep - cellGap));
   const svgWidth = $derived(
-    grid.cols.length * cellStep + LABEL_WIDTH + 4,
+    grid.cols.length * cellStep + 4,
   );
   const svgHeight = $derived(
     7 * cellStep + HEADER_HEIGHT + 4,
   );
+
+  const rangeKey = $derived.by(() => {
+    const entries = analytics.heatmap?.entries;
+    if (!entries || entries.length === 0) return "";
+    return `${entries[0]!.date}:${entries[entries.length - 1]!.date}`;
+  });
+
+  let lastScrolledRangeKey = "";
+
+  $effect(() => {
+    const el = scrollEl;
+    const key = rangeKey;
+    const width = svgWidth;
+    const viewport = containerWidth;
+    if (!key) {
+      lastScrolledRangeKey = "";
+      return;
+    }
+    if (!el || width === 0) return;
+    if (key === lastScrolledRangeKey && viewport > 0) return;
+    let cancelled = false;
+    void tick().then(() => {
+      if (cancelled || el !== scrollEl) return;
+      el.scrollLeft = Math.max(0, el.scrollWidth - el.clientWidth);
+    });
+    if (viewport > 0) {
+      lastScrolledRangeKey = key;
+    }
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  const metricOptions = $derived([
+    { value: "messages", label: m.analytics_metric_messages() },
+    { value: "sessions", label: m.analytics_metric_sessions() },
+    { value: "output_tokens", label: m.analytics_metric_output_tokens() },
+  ]);
 </script>
 
 <div class="heatmap-container">
   <div class="heatmap-header">
     <h3 class="chart-title">{m.analytics_activity_title()}</h3>
-    <div class="metric-toggle">
-      <button
-        class="toggle-btn"
-        class:active={analytics.metric === "messages"}
-        onclick={() => analytics.setMetric("messages")}
-      >
-        {m.analytics_metric_messages()}
-      </button>
-      <button
-        class="toggle-btn"
-        class:active={analytics.metric === "sessions"}
-        onclick={() => analytics.setMetric("sessions")}
-      >
-        {m.analytics_metric_sessions()}
-      </button>
-      <button
-        class="toggle-btn"
-        class:active={analytics.metric === "output_tokens"}
-        onclick={() => analytics.setMetric("output_tokens")}
-      >
-        {m.analytics_metric_output_tokens()}
-      </button>
-    </div>
+    <SegmentedControl
+      class="metric-toggle"
+      options={metricOptions}
+      value={analytics.metric}
+      onchange={(next) => analytics.setMetric(next as HeatmapMetric)}
+    />
   </div>
 
   <PanelStatus
@@ -173,62 +207,73 @@
     onRetry={() => analytics.fetchHeatmap()}
   />
   {#if grid.cols.length > 0}
-    {#if analytics.heatmap?.entries_from && analytics.heatmap.entries_from > analytics.from}
-      <div class="clamp-note">{m.analytics_heatmap_showing_recent_year()}</div>
-    {/if}
     <!-- Clicking a day is a pointer shortcut; the date range picker can
          filter to the same day from the keyboard. Screen readers read the
          active days from the table below instead of a year of unlabelled
          squares. -->
-    <div class="heatmap-scroll" bind:clientWidth={chartAreaWidth} aria-hidden="true">
-      <Chart
-        width={svgWidth}
+    <div class="heatmap-body" bind:clientWidth={containerWidth} aria-hidden="true">
+      <svg
+        class="day-labels-svg"
+        width={LABEL_WIDTH}
         height={svgHeight}
-        padding={0}
+        aria-hidden="true"
       >
-        <Layer class="heatmap-svg">
-          {#each DAY_LABELS as label, i}
-            {#if label}
+        {#each DAY_LABELS as label, i}
+          {#if label}
+            <text
+              x={LABEL_WIDTH - 4}
+              y={i * cellStep + HEADER_HEIGHT + cellSize - 1}
+              class="day-label"
+              text-anchor="end"
+            >
+              {label}
+            </text>
+          {/if}
+        {/each}
+      </svg>
+      <div
+        class="heatmap-scroll"
+        bind:this={scrollEl}
+        onscroll={handleCellLeave}
+        {@attach overlayScrollbars({ axis: "x" })}
+      >
+        <Chart
+          width={svgWidth}
+          height={svgHeight}
+          padding={0}
+        >
+          <Layer class="heatmap-svg">
+            {#each grid.months as month}
               <Text
-                value={label}
-                x={LABEL_WIDTH - 4}
-                y={i * cellStep + HEADER_HEIGHT + cellSize - 1}
-                class="day-label"
-                textAnchor="end"
-              />
-            {/if}
-          {/each}
-
-          {#each grid.months as month}
-            <Text
-              value={month.label}
-              x={month.col * cellStep + LABEL_WIDTH}
-              y={HEADER_HEIGHT - 4}
-              class="month-label"
-            />
-          {/each}
-
-          {#each grid.cols as col, colIdx}
-            {#each col as cell}
-              <Rect
-                x={colIdx * cellStep + LABEL_WIDTH}
-                y={cell.dayOfWeek * cellStep + HEADER_HEIGHT}
-                width={cellSize}
-                height={cellSize}
-                rx={2}
-                fill={heatmapLevelColor(cell.level)}
-                class={`heatmap-cell${cell.value > 0 || analytics.selectedDate === cell.date ? " clickable" : ""}${analytics.selectedDate === cell.date ? " selected" : ""}`}
-                onmouseenter={(event) => handleCellHover(event, cell)}
-                onmouseleave={handleCellLeave}
-                onclick={() => {
-                  if (cell.value > 0 || analytics.selectedDate === cell.date)
-                    handleCellClick(cell);
-                }}
+                value={month.label}
+                x={month.col * cellStep}
+                y={HEADER_HEIGHT - 4}
+                class="month-label"
               />
             {/each}
-          {/each}
-        </Layer>
-      </Chart>
+
+            {#each grid.cols as col, colIdx}
+              {#each col as cell}
+                <Rect
+                  x={colIdx * cellStep}
+                  y={cell.dayOfWeek * cellStep + HEADER_HEIGHT}
+                  width={cellSize}
+                  height={cellSize}
+                  rx={2}
+                  fill={heatmapLevelColor(cell.level)}
+                  class={`heatmap-cell${cell.value > 0 || analytics.selectedDate === cell.date ? " clickable" : ""}${analytics.selectedDate === cell.date ? " selected" : ""}`}
+                  onmouseenter={(event) => handleCellHover(event, cell)}
+                  onmouseleave={handleCellLeave}
+                  onclick={() => {
+                    if (cell.value > 0 || analytics.selectedDate === cell.date)
+                      handleCellClick(cell);
+                  }}
+                />
+              {/each}
+            {/each}
+          </Layer>
+        </Chart>
+      </div>
     </div>
 
     <!-- A screen-reader copy of the chart data: never shown, so nothing to sort. -->
@@ -271,58 +316,39 @@
 
   .heatmap-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     margin-bottom: 8px;
   }
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
-  .metric-toggle {
+  .heatmap-body {
     display: flex;
-    gap: 2px;
-    padding: 2px;
-    border-radius: var(--radius-md);
-    background: var(--bg-inset);
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
   }
 
-  .toggle-btn {
-    height: 22px;
-    padding: 0 8px;
-    border-radius: var(--radius-sm);
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: background 0.1s, color 0.1s;
-  }
-
-  .toggle-btn:hover {
-    background: var(--bg-surface-hover);
-    color: var(--text-secondary);
-  }
-
-  /* Shared selected-segment idiom (app.css): raised pill, medium weight. */
-  .toggle-btn.active {
-    background: var(--selected-strong-bg);
-    box-shadow: var(--selected-strong-edge);
-    color: var(--text-primary);
-    font-weight: var(--selected-strong-weight);
+  .day-labels-svg {
+    flex-shrink: 0;
+    display: block;
   }
 
   .heatmap-scroll {
-    overflow: hidden;
-    padding-bottom: 4px;
+    flex: 0 1 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 8px;
     min-width: 0;
   }
 
   .heatmap-container :global(.heatmap-svg) {
     display: block;
-    margin: 0 auto;
   }
 
   .heatmap-container :global(.day-label),
@@ -362,12 +388,6 @@
     white-space: nowrap;
     pointer-events: none;
     z-index: var(--z-tooltip);
-  }
-
-  .clamp-note {
-    color: var(--text-muted);
-    font-size: 11px;
-    margin-bottom: 4px;
   }
 
   .empty {

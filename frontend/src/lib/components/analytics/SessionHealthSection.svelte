@@ -250,7 +250,7 @@
   }
   .section-title {
     font-size: 16px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--text-primary);
     margin: 0 0 2px;
   }
@@ -279,7 +279,7 @@
   .card-value {
     display: block;
     font-size: 24px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--text-primary);
   }
   .card-sub {
@@ -311,7 +311,7 @@
     overflow: auto;
   }
   .table-title {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin-bottom: 8px;
   }

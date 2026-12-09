@@ -5,6 +5,7 @@ import { analytics } from "../../stores/analytics.svelte.js";
 import Heatmap from "./Heatmap.svelte";
 
 const originalClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+const originalScrollWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollWidth");
 
 describe("Heatmap", () => {
   afterEach(() => {
@@ -16,6 +17,9 @@ describe("Heatmap", () => {
     vi.restoreAllMocks();
     if (originalClientWidth) {
       Object.defineProperty(HTMLElement.prototype, "clientWidth", originalClientWidth);
+    }
+    if (originalScrollWidth) {
+      Object.defineProperty(HTMLElement.prototype, "scrollWidth", originalScrollWidth);
     }
   });
 
@@ -112,6 +116,88 @@ describe("Heatmap", () => {
     cells[0]!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     cells[1]!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(select.mock.calls).toEqual([["2026-03-02"]]);
+
+    unmount(component);
+  });
+
+  it("scrolls multi-year ranges horizontally, defaults to the rightmost end, and preserves scroll across metric toggles", async () => {
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get: () => 600,
+    });
+    Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        const svg = this.querySelector<SVGSVGElement>("svg");
+        return svg ? Number(svg.getAttribute("width")) : 600;
+      },
+    });
+
+    const entries = Array.from({ length: 730 }, (_, index) => ({
+      date: new Date(Date.UTC(2024, 7, 21 + index)).toISOString().slice(0, 10),
+      value: index % 5,
+      level: index % 5,
+    }));
+    analytics.heatmap = {
+      metric: "messages",
+      entries_from: entries[0]!.date,
+      levels: { l1: 1, l2: 2, l3: 3, l4: 4 },
+      entries,
+    };
+
+    const component = mount(Heatmap, { target: document.body });
+    await tick();
+    await tick();
+
+    const scroller = document.querySelector<HTMLElement>(".heatmap-scroll");
+    const chart = scroller?.querySelector<SVGSVGElement>("svg");
+    const dayLabelsSvg = document.querySelector<SVGSVGElement>(".day-labels-svg");
+    expect(scroller).not.toBeNull();
+    expect(chart).not.toBeNull();
+    expect(dayLabelsSvg).not.toBeNull();
+    expect(scroller!.contains(dayLabelsSvg!)).toBe(false);
+
+    const chartWidth = Number(chart!.getAttribute("width"));
+    expect(chartWidth).toBeGreaterThan(scroller!.clientWidth);
+    expect(scroller!.scrollLeft).toBe(chartWidth - scroller!.clientWidth);
+    expect(document.body.textContent).not.toContain("Showing most recent year");
+
+    const monthLabels = [...scroller!.querySelectorAll(".month-label")].map(
+      (node) => node.textContent,
+    );
+    expect(monthLabels).toContain("2025");
+    expect(monthLabels).toContain("2026");
+
+    // Scrolling left and toggling the metric keeps the user's scroll position.
+    scroller!.scrollLeft = 120;
+    analytics.metric = "sessions";
+    analytics.heatmap = {
+      ...analytics.heatmap,
+      metric: "sessions",
+      entries: entries.map((entry) => ({ ...entry, value: entry.value + 1 })),
+    };
+    await tick();
+    expect(scroller!.scrollLeft).toBe(120);
+
+    // Changing the date range scrolls back to the rightmost end.
+    const longerEntries = Array.from({ length: 900 }, (_, index) => ({
+      date: new Date(Date.UTC(2024, 2, 1 + index)).toISOString().slice(0, 10),
+      value: index % 5,
+      level: index % 5,
+    }));
+    analytics.heatmap = {
+      metric: "sessions",
+      entries_from: longerEntries[0]!.date,
+      levels: { l1: 1, l2: 2, l3: 3, l4: 4 },
+      entries: longerEntries,
+    };
+    await tick();
+    await tick();
+    const updatedWidth = Number(
+      scroller!.querySelector<SVGSVGElement>("svg")!.getAttribute("width"),
+    );
+    expect(updatedWidth).toBeGreaterThan(chartWidth);
+    expect(scroller!.scrollLeft).toBe(updatedWidth - scroller!.clientWidth);
 
     unmount(component);
   });

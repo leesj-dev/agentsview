@@ -341,6 +341,6 @@
   .query-steps__swatch {
     width: 10px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
   }
 </style>

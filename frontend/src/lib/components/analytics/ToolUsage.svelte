@@ -1,7 +1,9 @@
 <script lang="ts">
   import { formatCount } from "../../utils/format.js";
   import { onDestroy, untrack } from "svelte";
-  import { Button, overlayScrollbars, Tooltip } from "@kenn-io/kit-ui";
+  import { overlayScrollbars } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import Tooltip from "../ui/Tooltip.svelte";
   import { AnalyticsService, type DbToolUsageAnalysis as ToolUsageAnalysis, type DbSignalSessionExample as SignalSessionExample } from "../../api/generated/index.js";
   import { agentLabel } from "../../utils/agents.js";
   import { LatestRead } from "../../utils/latest-read.js";
@@ -412,7 +414,7 @@
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -429,7 +431,7 @@
 
   .section-title {
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -462,7 +464,7 @@
   .tool-dot {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
   }
 
   .tool-kind { display: block; font-size: 11px; color: var(--text-muted); }
@@ -558,13 +560,13 @@
     flex: 1;
     height: 14px;
     background: var(--bg-inset);
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     overflow: hidden;
   }
 
   .bar-fill {
     height: 100%;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     min-width: 2px;
   }
 
@@ -608,7 +610,7 @@
     width: 100%;
     max-width: 32px;
     background: var(--accent-blue, #3b82f6);
-    border-radius: 2px 2px 0 0;
+    border-radius: var(--ui-radius-mark) var(--ui-radius-mark) 0 0;
     min-height: 2px;
   }
 

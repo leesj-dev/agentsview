@@ -1,9 +1,11 @@
 <script lang="ts">
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
   import LoadError from "../shared/LoadError.svelte";
   import { usage } from "../../stores/usage.svelte.js";
   import type { AttributionView, GroupBy } from "../../stores/usagePreferences.js";
   import { tick } from "svelte";
-  import { Button, overlayScrollbars } from "@kenn-io/kit-ui";
+  import { overlayScrollbars } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { seriesSwatchBackground, type SeriesStyle } from "@kenn-io/kit-ui/utils/palette";
   import { shortenId } from "../../utils/shortId.js";
   import Treemap from "./Treemap.svelte";
@@ -238,6 +240,19 @@
     sqrt: m.usage_tile_scale_sqrt,
     log: m.usage_tile_scale_log,
   };
+
+  const groupByOptions = $derived([
+    { value: "project", label: m.analytics_col_project() },
+    { value: "model", label: m.usage_model() },
+    { value: "agent", label: m.analytics_col_agent() },
+  ]);
+  const viewOptions = $derived([
+    { value: "treemap", label: m.usage_attribution_treemap() },
+    { value: "list", label: m.usage_attribution_list() },
+  ]);
+  const scaleOptions = $derived(
+    TREEMAP_SCALES.map((scale) => ({ value: scale, label: tileScaleNames[scale]() })),
+  );
 </script>
 
 {#snippet rowValue(row: Row)}
@@ -303,58 +318,28 @@
           </span>
         {/if}
       </div>
-      <div class="segment-toggle">
-        <button
-          class="toggle-btn"
-          class:active={groupBy === "project"}
-          onclick={() => handleGroupByChange("project")}
-        >
-          {m.analytics_col_project()}
-        </button>
-        <button
-          class="toggle-btn"
-          class:active={groupBy === "model"}
-          onclick={() => handleGroupByChange("model")}
-        >
-          {m.usage_model()}
-        </button>
-        <button
-          class="toggle-btn"
-          class:active={groupBy === "agent"}
-          onclick={() => handleGroupByChange("agent")}
-        >
-          {m.analytics_col_agent()}
-        </button>
-      </div>
-      <div class="segment-toggle">
-        <button
-          class="toggle-btn"
-          class:active={view === "treemap"}
-          onclick={() => handleViewChange("treemap")}
-        >
-          {m.usage_attribution_treemap()}
-        </button>
-        <button
-          class="toggle-btn"
-          class:active={view === "list"}
-          onclick={() => handleViewChange("list")}
-        >
-          {m.usage_attribution_list()}
-        </button>
-      </div>
+      <SegmentedControl
+        class="group-toggle"
+        options={groupByOptions}
+        value={groupBy}
+        ariaLabel={m.trends_group_by()}
+        onchange={(next) => handleGroupByChange(next as GroupBy)}
+      />
+      <SegmentedControl
+        class="view-toggle"
+        options={viewOptions}
+        value={view}
+        ariaLabel={m.usage_chart_style()}
+        onchange={(next) => handleViewChange(next as AttributionView)}
+      />
       {#if view === "treemap"}
-        <div class="segment-toggle" role="group" aria-label={m.usage_tile_scale_title()} title={m.usage_tile_scale_title()}>
-          {#each TREEMAP_SCALES as scale (scale)}
-            <button
-              class="toggle-btn"
-              class:active={tileScale === scale}
-              aria-pressed={tileScale === scale}
-              onclick={() => usage.setAttributionTileScale(scale)}
-            >
-              {tileScaleNames[scale]()}
-            </button>
-          {/each}
-        </div>
+        <SegmentedControl
+          class="scale-toggle"
+          options={scaleOptions}
+          value={tileScale}
+          ariaLabel={m.usage_tile_scale_title()}
+          onchange={(next) => usage.setAttributionTileScale(next as TreemapScale)}
+        />
       {/if}
     </div>
   </div>
@@ -458,20 +443,20 @@
     flex-direction: column;
   }
 
+  /* The title and the toggles share the card's top inset. */
   .panel-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     margin-bottom: 12px;
     flex-wrap: nowrap;
-    min-height: 32px;
     gap: 8px;
   }
 
   .chart-title {
     min-width: 0;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -492,41 +477,13 @@
     visibility: hidden;
   }
 
-  .segment-toggle {
-    display: flex;
-    gap: 2px;
-    padding: 2px;
-    border-radius: var(--radius-md);
-    background: var(--bg-inset);
-  }
-
-  .toggle-btn {
-    padding: 2px 8px;
-    font-size: 11px;
-    font-weight: 500;
-    border-radius: var(--radius-sm);
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: background 0.1s, color 0.1s;
-  }
-
-  /* Shared selected-segment idiom (app.css): raised pill, medium weight. */
-  .toggle-btn.active {
-    background: var(--selected-strong-bg);
-    box-shadow: var(--selected-strong-edge);
-    color: var(--text-primary);
-    font-weight: var(--selected-strong-weight);
-  }
-
-  .toggle-btn:hover:not(.active) {
-    color: var(--text-secondary);
-  }
-
   /* Treemap layout: main + side rail */
+  /* The rail is exactly as tall as the treemap (its 260px default), so
+     both columns start and end on the same lines. */
   .treemap-layout {
     display: grid;
     grid-template-columns: 2.4fr 1fr;
-    gap: 12px;
+    gap: var(--space-6);
     min-height: 260px;
   }
 
@@ -540,7 +497,7 @@
     display: flex;
     flex-direction: column;
     overflow-y: auto;
-    max-height: 280px;
+    max-height: 260px;
   }
 
   .rail-row {
@@ -548,7 +505,7 @@
     align-items: center;
     min-height: 24px;
     gap: 6px;
-    padding: 2px 4px;
+    padding: 2px 8px;
     line-height: 1.45;
     border-radius: var(--radius-sm);
     transition: background 0.1s;
@@ -578,7 +535,7 @@
     width: 14px;
     text-align: right;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     font-family: var(--font-mono);
   }
@@ -586,7 +543,7 @@
   .rail-dot {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
     flex-shrink: 0;
   }
 
@@ -597,14 +554,14 @@
     width: 10px;
     height: 10px;
     margin-inline: -2px;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
   }
 
   .list-dot.patterned {
     width: 12px;
     height: 12px;
     margin-inline: -2px;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
   }
 
   .rail-label {
@@ -675,7 +632,7 @@
   .list-rank {
     text-align: right;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-muted);
     font-family: var(--font-mono);
   }
@@ -684,7 +641,7 @@
     justify-self: center;
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
   }
 
   .list-label {
@@ -704,7 +661,7 @@
     max-width: 50cqi;
     height: 6px;
     background: var(--bg-inset);
-    border-radius: 3px;
+    border-radius: var(--ui-radius-mark);
     overflow: hidden;
   }
 
@@ -716,7 +673,7 @@
 
   .list-bar-fill {
     height: 100%;
-    border-radius: 3px;
+    border-radius: var(--ui-radius-mark);
     transition: width 0.3s ease;
   }
 

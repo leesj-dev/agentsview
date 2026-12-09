@@ -238,7 +238,7 @@
 
   .chart-title {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -345,14 +345,14 @@
     display: block;
     height: 10px;
     background: var(--bg-inset);
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     overflow: hidden;
   }
 
   .bar-fill {
     display: block;
     height: 100%;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     min-width: 2px;
     background: var(--accent-green, #10b981);
   }

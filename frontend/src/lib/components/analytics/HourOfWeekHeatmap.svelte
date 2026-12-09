@@ -379,7 +379,7 @@
 
   .how-container :global(.active-label) {
     fill: var(--accent-blue);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   /* Dim only the cell fill so keyboard focus and hover strokes stay at full

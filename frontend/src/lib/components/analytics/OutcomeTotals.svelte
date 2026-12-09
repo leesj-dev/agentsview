@@ -137,7 +137,7 @@
 
   .chart-title {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin: 0;
   }
@@ -163,7 +163,7 @@
 
   .outcome-value {
     font-size: 20px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     line-height: 1.2;
   }
@@ -186,7 +186,7 @@
   }
 
   .outcome-partial-title {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .outcome-partial-list {

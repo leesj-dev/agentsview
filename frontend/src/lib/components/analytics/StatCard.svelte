@@ -57,15 +57,15 @@
 </Card>
 
 <style>
-  /* Fixed line boxes keep every card 64px tall, with or without a
+  /* Fixed line boxes keep every card 78px tall, with or without a
      sublabel, so wrapped rows line up. Three classes outrank kit-ui's
      scoped padding and surface rules. */
   :global(.kit-card.stat-card.card) {
     flex: 1;
     min-width: 120px;
-    min-height: 64px;
+    min-height: 78px;
     box-sizing: border-box;
-    padding: 5px 10px;
+    padding: var(--space-5) var(--space-6);
     display: flex;
     flex-direction: column;
     gap: 1px;
@@ -73,7 +73,7 @@
 
   /* Room for a second sublabel line (12px). */
   :global(.kit-card.stat-card.sub-two-lines) {
-    min-height: 78px;
+    min-height: 92px;
   }
 
   :global(.stat-card > .kit-card__body) {
@@ -107,7 +107,7 @@
   .card-value {
     font-size: 18px;
     line-height: 22px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
@@ -150,8 +150,8 @@
   /* Sublabels sit one size step below labels, in muted ink, with a small
      gap so the detail reads as a note under the label rather than a
      second label. Context cards are quieter through their smaller value,
-     not a muted label. 22 + 1 + 14 + 1 + 2 + 12, padding, and borders
-     keep 64px. */
+     not a muted label. 22 + 1 + 14 + 1 + 2 + 12, 12px padding, and
+     borders keep 78px. */
   .card-sub {
     margin-top: 2px;
     font-size: 10px;
