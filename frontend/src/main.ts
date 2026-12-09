@@ -6,6 +6,8 @@ import "@kenn-io/kit-ui/theme.css";
 // kit-ui's theme store sets only when a theme name is selected.
 import "@kenn-io/kit-ui/themes.css";
 import "@kenn-io/kit-ui/mermaid.css";
+// The app's own values for kit-ui's tokens in the default look.
+import "./theme.css";
 import "./app.css";
 import { initI18n } from "./lib/i18n/index.js";
 import { installPerfFetchInstrumentation } from "./lib/stores/perf.svelte.js";

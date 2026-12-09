@@ -1,7 +1,7 @@
 import { hashColor } from "@kenn-io/kit-ui/utils/color-hash";
 
 export const PROJECT_PALETTE: readonly string[] = [
-  "var(--accent-blue)",
+  "var(--accent-azure)",
   "var(--accent-purple)",
   "var(--accent-amber)",
   "var(--accent-teal)",

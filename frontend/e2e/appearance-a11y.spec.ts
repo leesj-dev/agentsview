@@ -753,15 +753,15 @@ test.describe("Named kit-ui themes", () => {
     await sp.goto();
 
     expect(await kitTheme(page)).toBeNull();
-    expect(await rootToken(page, "--bg-primary")).toBe("#f0f0ee");
+    expect(await rootToken(page, "--bg-primary")).toBe("#fcfcfc");
 
     await page.getByRole("button", { name: "Toggle theme" }).click();
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
     expect(await kitTheme(page)).toBeNull();
-    expect(await rootToken(page, "--bg-primary")).toBe("#0c0d10");
-    expect(await rootToken(page, "--bg-surface")).toBe("#14151a");
+    expect(await rootToken(page, "--bg-primary")).toBe("#0e0e0e");
+    expect(await rootToken(page, "--bg-surface")).toBe("#121212");
     const sidebar = page.locator(".sidebar");
-    await expect(sidebar).toHaveCSS("background-color", "rgb(12, 13, 16)");
+    await expect(sidebar).toHaveCSS("background-color", "rgb(14, 14, 14)");
 
     // Dark transcript cards stay lifted at or above --bg-surface, while code
     // blocks sit recessed darker than their parent assistant cards.

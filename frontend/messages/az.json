@@ -2625,7 +2625,10 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{countLabel} bayt", "countPlural=other": "{countLabel} bayt" }
+      "match": {
+        "countPlural=one": "{countLabel} bayt",
+        "countPlural=other": "{countLabel} bayt"
+      }
     }
   ],
   "tool_sequences_result": "Nəticə",
@@ -3337,7 +3340,10 @@
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "mətn hissəsi", "countPlural=other": "mətn hissəsi" }
+      "match": {
+        "countPlural=one": "mətn hissəsi",
+        "countPlural=other": "mətn hissəsi"
+      }
     }
   ],
   "import_sync_remote_unavailable": "Brauzer sinxronizasiyası yerli instansiyada mövcuddur.",

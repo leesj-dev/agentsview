@@ -8,7 +8,9 @@
         "local savedNumber = saved: number",
         "local countNumber = count: number"
       ],
-      "match": { "*": "{countNumber} 件中 {savedNumber} 件を保存中…" }
+      "match": {
+        "*": "{countNumber} 件中 {savedNumber} 件を保存中…"
+      }
     }
   ],
   "data_candidate_worktree_prefix": "ワークツリープレフィックス",
@@ -511,7 +513,9 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "ユーザーメッセージ {countLabel} 件" }
+      "match": {
+        "countPlural=other": "ユーザーメッセージ {countLabel} 件"
+      }
     }
   ],
   "sidebar_row_automated": "自動実行",
@@ -1054,7 +1058,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件のプロジェクトを選択中" }
+      "match": {
+        "countPlural=other": "{countNumber} 件のプロジェクトを選択中"
+      }
     }
   ],
   "data_selection_clear": "クリア",
@@ -1067,7 +1073,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件のプロジェクトを選択中" }
+      "match": {
+        "countPlural=other": "{countNumber} 件のプロジェクトを選択中"
+      }
     }
   ],
   "data_batch_label": "一括",
@@ -1085,7 +1093,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 個のフォルダー" }
+      "match": {
+        "countPlural=other": "{countNumber} 個のフォルダー"
+      }
     }
   ],
   "data_batch_target_project": "選択したフォルダーの割り当て先",
@@ -1098,7 +1108,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件の修正を保存" }
+      "match": {
+        "countPlural=other": "{countNumber} 件の修正を保存"
+      }
     }
   ],
   "data_batch_partial_save": "{count} 件中 {saved} 件を保存しました。",
@@ -2661,7 +2673,10 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "+{countLabel} 件", "countPlural=other": "+{countLabel} 件" }
+      "match": {
+        "countPlural=one": "+{countLabel} 件",
+        "countPlural=other": "+{countLabel} 件"
+      }
     }
   ],
   "tool_sequences_calls_hidden_between": [
@@ -3111,7 +3126,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件のダイジェストを作成しました" }
+      "match": {
+        "countPlural=other": "{countNumber} 件のダイジェストを作成しました"
+      }
     }
   ],
   "friction_build_nothing": "完了済みの日にはすべてダイジェストがあります。",
@@ -3181,7 +3198,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件のセッションをスキャン" }
+      "match": {
+        "countPlural=other": "{countNumber} 件のセッションをスキャン"
+      }
     }
   ],
   "friction_headline_title": "要確認",
@@ -3196,7 +3215,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 回発生" }
+      "match": {
+        "countPlural=other": "{countNumber} 回発生"
+      }
     }
   ],
   "friction_pattern_sessions": [
@@ -3207,7 +3228,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件のセッション" }
+      "match": {
+        "countPlural=other": "{countNumber} 件のセッション"
+      }
     }
   ],
   "friction_pattern_first_seen": "初回検出 {date}",
@@ -3228,7 +3251,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 回の中断" }
+      "match": {
+        "countPlural=other": "{countNumber} 回の中断"
+      }
     }
   ],
   "friction_kind_correction": "修正指示",
@@ -3297,7 +3322,10 @@
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "テキスト区間", "countPlural=other": "テキスト区間" }
+      "match": {
+        "countPlural=one": "テキスト区間",
+        "countPlural=other": "テキスト区間"
+      }
     }
   ],
   "import_sync_remote_unavailable": "ブラウザーの同期はローカルインスタンスで利用できます。",

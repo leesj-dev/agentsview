@@ -10,8 +10,8 @@ import {
 
 describe("agentColor", () => {
   it("falls back to blue for unknown agents", () => {
-    expect(agentColor("unknown")).toBe("var(--accent-blue)");
-    expect(agentColor("")).toBe("var(--accent-blue)");
+    expect(agentColor("unknown")).toBe("var(--accent-azure)");
+    expect(agentColor("")).toBe("var(--accent-azure)");
   });
 });
 
@@ -26,13 +26,13 @@ describe("agentForeground", () => {
   });
 
   it("uses the accent foreground for unknown fallback agents", () => {
-    expect(agentForeground("unknown")).toBe("var(--accent-blue-foreground)");
-    expect(agentForeground("")).toBe("var(--accent-blue-foreground)");
+    expect(agentForeground("unknown")).toBe("var(--accent-azure-foreground)");
+    expect(agentForeground("")).toBe("var(--accent-azure-foreground)");
   });
 
   it("uses non-blue accent foregrounds for non-blue agent fills", () => {
-    expect(agentForeground("codex")).toBe("var(--accent-green-foreground)");
-    expect(agentForeground("opencode")).toBe("var(--accent-purple-foreground)");
+    expect(agentForeground("codex")).toBe("var(--accent-openai-foreground)");
+    expect(agentForeground("opencode")).toBe("var(--accent-slate-foreground)");
     expect(agentForeground("opencodereview")).toBe("var(--accent-indigo-foreground)");
   });
 });
@@ -40,13 +40,13 @@ describe("agentForeground", () => {
 describe("agentInk", () => {
   it("writes agent names in their accent's ink, falling back to the accent", () => {
     expect(agentInk("vibe")).toBe("var(--accent-orange-ink, var(--accent-orange))");
-    expect(agentInk("copilot")).toBe("var(--accent-amber-ink, var(--accent-amber))");
-    expect(agentInk("cursor")).toBe("var(--accent-black-ink, var(--accent-black))");
+    expect(agentInk("copilot")).toBe("var(--accent-orchid-ink, var(--accent-orchid))");
+    expect(agentInk("cursor")).toBe("var(--accent-carbon-ink, var(--accent-carbon))");
   });
 
   it("uses the blue ink for unknown agents", () => {
-    expect(agentInk("unknown")).toBe("var(--accent-blue-ink, var(--accent-blue))");
-    expect(agentInk("")).toBe("var(--accent-blue-ink, var(--accent-blue))");
+    expect(agentInk("unknown")).toBe("var(--accent-azure-ink, var(--accent-azure))");
+    expect(agentInk("")).toBe("var(--accent-azure-ink, var(--accent-azure))");
   });
 });
 

@@ -8,7 +8,9 @@
         "local savedNumber = saved: number",
         "local countNumber = count: number"
       ],
-      "match": { "*": "Saving {savedNumber} of {countNumber}…" }
+      "match": {
+        "*": "Saving {savedNumber} of {countNumber}…"
+      }
     }
   ],
   "data_candidate_worktree_prefix": "Worktree prefix",
@@ -2636,7 +2638,10 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{countLabel} byte", "countPlural=other": "{countLabel} bytes" }
+      "match": {
+        "countPlural=one": "{countLabel} byte",
+        "countPlural=other": "{countLabel} bytes"
+      }
     }
   ],
   "tool_sequences_result": "Result",
@@ -3348,7 +3353,10 @@
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "text section", "countPlural=other": "text sections" }
+      "match": {
+        "countPlural=one": "text section",
+        "countPlural=other": "text sections"
+      }
     }
   ],
   "import_sync_remote_unavailable": "Browser sync is available on the local instance.",

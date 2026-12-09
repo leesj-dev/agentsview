@@ -22,6 +22,15 @@ export function installFallbackResizeObserver(): void {
   });
 }
 
+/** jsdom lays nothing out, and its Range has no getBoundingClientRect at
+ * all. Report an empty box, as jsdom's Element.getBoundingClientRect does,
+ * so components that measure text width run in tests. */
+export function installFallbackRangeRects(): void {
+  const proto = globalThis.Range?.prototype;
+  if (!proto || typeof proto.getBoundingClientRect === "function") return;
+  proto.getBoundingClientRect = () => new DOMRect();
+}
+
 /** jsdom has no pointer capture; kit-ui's SplitResizeHandle captures the
  * pointer on drag start. Inert stubs keep drags dispatchable in tests —
  * events are delivered by plain dispatch on the handle, so capture-based
@@ -69,6 +78,7 @@ Object.defineProperty(globalThis, "localStorage", {
   writable: true,
 });
 installFallbackResizeObserver();
+installFallbackRangeRects();
 installFallbackPointerCapture();
 installFallbackMatchMedia();
 initI18n();

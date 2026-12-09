@@ -2977,7 +2977,10 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{countLabel} cita", "countPlural=other": "{countLabel} citas" }
+      "match": {
+        "countPlural=one": "{countLabel} cita",
+        "countPlural=other": "{countLabel} citas"
+      }
     }
   ],
   "tool_effectiveness_message_label": "Mensaje",
@@ -3374,7 +3377,10 @@
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "sección de texto", "countPlural=other": "secciones de texto" }
+      "match": {
+        "countPlural=one": "sección de texto",
+        "countPlural=other": "secciones de texto"
+      }
     }
   ],
   "import_sync_remote_unavailable": "La sincronización del navegador está disponible en la instancia local.",

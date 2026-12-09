@@ -1,0 +1,127 @@
+/*
+ * The app's look on top of kit-ui: a near-white page with white cards,
+ * near-black ink, hairline borders drawn as low-alpha black or white, a
+ * monochrome primary, the system UI face, and a 10px base radius. DESIGN.md
+ * names the reference this look follows.
+ *
+ * kit-ui components and the app read kit-ui's token names (--bg-*, --text-*,
+ * --border-*, --accent-*, --radius-*, --shadow-*), so this file restyles the
+ * default look by giving those names new values. Spacing and the type scale
+ * stay kit-ui's: the app keeps its density.
+ *
+ * Scope:
+ * - Only the default look changes. Every rule here skips :root[data-kit-theme],
+ *   so kit-ui's named themes keep their own palette.
+ * - Text, border, and accent inks also skip .high-contrast, which sets its
+ *   own stronger values for those tokens.
+ * - Tokens that kit-ui has no name for live under --ui-*. Bits UI components
+ *   in lib/components/ui read them.
+ *
+ * Choices kept for this app's density and contrast:
+ * - Borders are 5% and 10% alpha, because the dense tables
+ *   and filter chips need a visible control edge.
+ * - The accent is monochrome too: --accent-blue, which links, checked
+ *   controls, focus, and selection read, is neutral-900 in light and
+ *   neutral-50 in dark. Identity colors that must stay blue (the first
+ *   project color, unknown agents) read --accent-azure (app.css).
+ * - Weights collapse to 400 and 500: kit-ui's semibold and bold tokens
+ *   resolve to 500 in the default look.
+ */
+
+/* Tokens for app components, valid in every look. They derive from kit-ui
+   names so named themes recolor them too. */
+:root {
+  --ui-primary: var(--text-primary);
+  --ui-primary-foreground: var(--bg-surface);
+  --ui-hover: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  /* The prompt bubble in the transcript. */
+  /* The prompt bubble is a cool gray wash: zinc-500 at 8%, zinc-400 at 10% in dark. */
+  --ui-bubble: rgb(113 113 122 / 0.08); /* kit-ui-check-ignore: app token definition */
+  --ui-selected: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  /* Corner radius ladder, smallest first. Every step derives from kit-ui's
+     --radius-* so named themes reshape the app with them.
+     - mark: chart bars and tracks, legend swatches, text highlights.
+     - inline: inline code, key caps, checkboxes, tags under 20px tall.
+     - --radius-sm: small buttons and inputs, rows inside menus and lists.
+     - control: standard buttons, inputs, and triggers.
+     - panel: cards, sheets, toasts, and popovers.
+     - dialog: modal dialogs and the sign-in card.
+     - pill: count badges, status pills, and progress bars.
+     Status dots use var(--radius-dot, 50%), as kit-ui does. */
+  --ui-radius-mark: calc(var(--radius-sm) / 3);
+  --ui-radius-inline: calc(var(--radius-sm) - 2px);
+  --ui-radius-control: var(--radius-md);
+  --ui-radius-panel: var(--radius-lg);
+  --ui-radius-dialog: 20px;
+  --ui-radius-pill: 9999px;
+  --ui-shadow-popover: var(--shadow-lg);
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-duration-fast: 150ms;
+  --ui-duration: 200ms;
+}
+
+/* Default look, light: surfaces, depth, shape, face, weight. */
+:root:not([data-kit-theme]) {
+  --bg-primary: #fcfcfc; /* kit-ui-check-ignore: app token definition */
+  --bg-surface: #ffffff; /* kit-ui-check-ignore: app token definition */
+  --bg-surface-hover: #f2f2f2; /* kit-ui-check-ignore: app token definition */
+  --bg-inset: #f5f5f5; /* kit-ui-check-ignore: app token definition */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.04); /* kit-ui-check-ignore: app token definition */
+  --shadow-md: 0 2px 8px rgb(0 0 0 / 0.05); /* kit-ui-check-ignore: app token definition */
+  --shadow-lg:
+    0 8px 24px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.05); /* kit-ui-check-ignore: app token definition */
+  --overlay-bg: rgb(0 0 0 / 0.32); /* kit-ui-check-ignore: app token definition */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --transition-fast: 150ms;
+  --transition-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --press-transform: scale(0.98);
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+/* Default look, light: inks, rules, accent. */
+:root:not([data-kit-theme], .high-contrast) {
+  --text-primary: #262626; /* kit-ui-check-ignore: app token definition */
+  --text-secondary: #525252; /* kit-ui-check-ignore: app token definition */
+  --text-muted: #686868; /* kit-ui-check-ignore: app token definition */
+  --border-muted: rgb(0 0 0 / 0.05); /* kit-ui-check-ignore: app token definition */
+  --border-default: rgb(0 0 0 / 0.1); /* kit-ui-check-ignore: app token definition */
+  --accent-blue: #171717; /* kit-ui-check-ignore: app token definition */
+}
+
+/* Default look, dark. kit-ui's default dark sets the table header, raised
+   card, and selected row fills with a blue cast; this look is neutral. */
+:root.dark:not([data-kit-theme]) {
+  --ui-bubble: rgb(161 161 170 / 0.1); /* kit-ui-check-ignore: app token definition */
+  --bg-primary: #0e0e0e; /* kit-ui-check-ignore: app token definition */
+  --bg-surface: #121212; /* kit-ui-check-ignore: app token definition */
+  --bg-surface-hover: #1b1b1b; /* kit-ui-check-ignore: app token definition */
+  --bg-inset: #0a0a0a; /* kit-ui-check-ignore: app token definition */
+  --bg-raised: #171717; /* kit-ui-check-ignore: app token definition */
+  --bg-table-header: #151515; /* kit-ui-check-ignore: app token definition */
+  --bg-card-raised: #171717; /* kit-ui-check-ignore: app token definition */
+  --selected-list-bg: #1d1d1d; /* kit-ui-check-ignore: app token definition */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4); /* kit-ui-check-ignore: app token definition */
+  --shadow-md: 0 2px 8px rgb(0 0 0 / 0.45); /* kit-ui-check-ignore: app token definition */
+  --shadow-lg:
+    0 8px 24px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06); /* kit-ui-check-ignore: app token definition */
+  --overlay-bg: rgb(0 0 0 / 0.6); /* kit-ui-check-ignore: app token definition */
+}
+
+:root.dark:not([data-kit-theme], .high-contrast) {
+  --text-primary: #f5f5f5; /* kit-ui-check-ignore: app token definition */
+  --text-secondary: #b5b5b5; /* kit-ui-check-ignore: app token definition */
+  --text-muted: #8a8a8a; /* kit-ui-check-ignore: app token definition */
+  --border-muted: rgb(255 255 255 / 0.06); /* kit-ui-check-ignore: app token definition */
+  --border-default: rgb(255 255 255 / 0.11); /* kit-ui-check-ignore: app token definition */
+  --accent-blue: #fafafa; /* kit-ui-check-ignore: app token definition */
+}
+
+/* Floating surfaces take the panel radius, one step rounder than the
+   controls inside them, so the corners stay concentric. */
+.kit-popover-card {
+  border-radius: var(--ui-radius-panel);
+}

@@ -4,6 +4,24 @@ agentsview is a dense local-first product UI. The interface should use a small,
 consistent component vocabulary rather than one-off styling for each new
 control.
 
+## Visual Reference
+
+This fork's default look follows the design language of
+[Synara](https://github.com/Emanuele-web04/synara) (MIT): a near-white page
+with white cards, near-black ink, hairline borders drawn as low-alpha black or
+white, a monochrome primary, the system UI face, and a 10px base radius.
+`frontend/src/theme.css` writes those values into kit-ui's tokens for the
+default look only; kit-ui's named themes and high contrast keep their own.
+Spacing and the type scale stay kit-ui's, so the app keeps its density.
+
+Agents are identified by their brand mark rather than a colored name. The marks
+for OpenAI, Claude, Cursor, Grok, Pi, OpenCode, Droid, Devin, and Antigravity
+are ported from Synara's provider glyphs (`packages/profile-ui`, MIT, Copyright
+T3 Tools Inc.) into `frontend/src/lib/utils/agent-marks.ts`; every other agent
+uses kit-ui's `HarnessIcon`. Colored brands keep their colors and one-color
+brands draw in the text color. Agent accent colors for those openusage tracks
+follow openusage v0.7.16's `TotalSpendPalette` (MIT).
+
 ## Component Rules
 
 - Before adding any interactive frontend control, search
@@ -61,14 +79,25 @@ control.
 
 ## Current Shared Controls
 
-Most shared controls come from the `@kenn-io/kit-ui` library (imported as
-`import { ... } from "@kenn-io/kit-ui"`): Button, Chip, CopyButton, CopyCommand,
-CopyValue, EmptyState, FilterDropdown, FindBar, IconButton, KbdBadge, Modal,
-PageHeader, RangePicker, RefreshControl, SegmentedControl, Spinner, StatusBar,
-StatusDot, SettingsLayout/SettingsSection, Table/TableHeaderCell,
-TextInput/SearchInput, Tooltip, TopBar, and Typeahead. Shared components take
-pre-translated strings as props — call `m.*()` at the call site (or in a thin
-app wrapper) and pass the result.
+Buttons, icon buttons, dialogs, tooltips, menus, popovers, and segmented
+controls live in `frontend/src/lib/components/ui/` and are built on
+[Bits UI](https://bits-ui.com), which owns their focus, keyboard, dismissal,
+positioning, and ARIA behavior; the components only add the app's look.
+Import them by path (`import Button from "../ui/Button.svelte"`), not from
+kit-ui. They take the props of the kit-ui controls they replace: `Button`,
+`IconButton`, `Dialog` (kit-ui `Modal`), `Tooltip`, `Menu` with `MenuTrigger`,
+`MenuContent`, `MenuItem`, `MenuRadioGroup`, `MenuRadioItem`, and
+`MenuSeparator`, and `SegmentedControl`. `Menu` with an `anchor` point and no
+trigger is a context menu. `Popover` opens a panel from a button; use it
+instead of a `<details>` or hand-placed floating panel.
+
+Most other shared controls come from the `@kenn-io/kit-ui` library (imported
+as `import { ... } from "@kenn-io/kit-ui"`): Chip, CopyButton, CopyCommand, CopyValue, EmptyState,
+FilterDropdown, FindBar, KbdBadge, PageHeader, RangePicker, RefreshControl,
+Spinner, StatusBar, StatusDot, SettingsLayout/SettingsSection,
+Table/TableHeaderCell, TextInput/SearchInput, TopBar, and Typeahead. Shared components take pre-translated strings as
+props — call `m.*()` at the call site (or in a thin app wrapper) and pass the
+result.
 
 App-level glue that remains local:
 

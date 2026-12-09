@@ -8,7 +8,9 @@
         "local savedNumber = saved: number",
         "local countNumber = count: number"
       ],
-      "match": { "*": "{countNumber}개 중 {savedNumber}개 저장 중…" }
+      "match": {
+        "*": "{countNumber}개 중 {savedNumber}개 저장 중…"
+      }
     }
   ],
   "data_candidate_worktree_prefix": "워크트리 접두 경로",
@@ -496,7 +498,9 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "사용자 메시지 {countLabel}개" }
+      "match": {
+        "countPlural=other": "사용자 메시지 {countLabel}개"
+      }
     }
   ],
   "sidebar_row_automated": "자동화된 실행",
@@ -956,7 +960,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "프로젝트 {countNumber}개" }
+      "match": {
+        "countPlural=other": "프로젝트 {countNumber}개"
+      }
     }
   ],
   "data_summary_sessions": [
@@ -967,7 +973,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개"
+      }
     }
   ],
   "data_summary_machines": [
@@ -978,7 +986,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "머신 {countNumber}대" }
+      "match": {
+        "countPlural=other": "머신 {countNumber}대"
+      }
     }
   ],
   "data_summary_folder_suggestions": [
@@ -989,7 +999,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "폴더 제안 {countNumber}개" }
+      "match": {
+        "countPlural=other": "폴더 제안 {countNumber}개"
+      }
     }
   ],
   "data_summary_governed": [
@@ -1000,7 +1012,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "규칙이 적용된 세션 {countNumber}개" }
+      "match": {
+        "countPlural=other": "규칙이 적용된 세션 {countNumber}개"
+      }
     }
   ],
   "data_selection_hint": "프로젝트를 클릭한 다음 Shift-클릭하여 범위를 선택하세요.",
@@ -1012,7 +1026,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "프로젝트 {countNumber}개 선택됨" }
+      "match": {
+        "countPlural=other": "프로젝트 {countNumber}개 선택됨"
+      }
     }
   ],
   "data_selection_clear": "지우기",
@@ -1025,7 +1041,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "프로젝트 {countNumber}개 선택됨" }
+      "match": {
+        "countPlural=other": "프로젝트 {countNumber}개 선택됨"
+      }
     }
   ],
   "data_batch_label": "일괄",
@@ -1043,7 +1061,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "폴더 {countNumber}개" }
+      "match": {
+        "countPlural=other": "폴더 {countNumber}개"
+      }
     }
   ],
   "data_batch_target_project": "선택한 폴더를 매핑할 프로젝트",
@@ -1056,7 +1076,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "수정 {countNumber}개 저장" }
+      "match": {
+        "countPlural=other": "수정 {countNumber}개 저장"
+      }
     }
   ],
   "data_batch_partial_save": "{count}개 중 {saved}개를 저장했습니다.",
@@ -1078,7 +1100,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "활성화된 규칙 {countNumber}개가 이 프로젝트를 대상으로 함" }
+      "match": {
+        "countPlural=other": "활성화된 규칙 {countNumber}개가 이 프로젝트를 대상으로 함"
+      }
     }
   ],
   "data_recorded_original": "규칙의 원본 레이블로 기록됨",
@@ -1109,7 +1133,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개"
+      }
     }
   ],
   "data_reclassify_cwd_unavailable": "이 폴더는 사용할 수 없거나 파일 시스템 루트를 나타내므로 안전하게 매핑할 수 없습니다.",
@@ -1128,7 +1154,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개 일치" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개 일치"
+      }
     }
   ],
   "data_reclassify_sessions_changing": [
@@ -1139,7 +1167,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개 변경 예정" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개 변경 예정"
+      }
     }
   ],
   "data_reclassify_projects_affected": [
@@ -1150,7 +1180,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "프로젝트 {countNumber}개" }
+      "match": {
+        "countPlural=other": "프로젝트 {countNumber}개"
+      }
     }
   ],
   "data_reclassify_normalized_target": "{project}(으)로 저장됩니다",
@@ -1163,7 +1195,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개"
+      }
     }
   ],
   "data_reclassify_session_preview_count": [
@@ -3041,7 +3075,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "다이제스트 {countNumber}개를 생성했습니다" }
+      "match": {
+        "countPlural=other": "다이제스트 {countNumber}개를 생성했습니다"
+      }
     }
   ],
   "friction_build_nothing": "완료된 모든 날에 이미 다이제스트가 있습니다.",
@@ -3111,7 +3147,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개 검사" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개 검사"
+      }
     }
   ],
   "friction_headline_title": "확인 필요",
@@ -3126,7 +3164,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber}회 발생" }
+      "match": {
+        "countPlural=other": "{countNumber}회 발생"
+      }
     }
   ],
   "friction_pattern_sessions": [
@@ -3137,7 +3177,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개"
+      }
     }
   ],
   "friction_pattern_first_seen": "처음 발견 {date}",
@@ -3158,7 +3200,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "중단 {countNumber}회" }
+      "match": {
+        "countPlural=other": "중단 {countNumber}회"
+      }
     }
   ],
   "friction_kind_correction": "수정 지시",
@@ -3227,7 +3271,10 @@
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "텍스트 구간", "countPlural=other": "텍스트 구간" }
+      "match": {
+        "countPlural=one": "텍스트 구간",
+        "countPlural=other": "텍스트 구간"
+      }
     }
   ],
   "import_sync_remote_unavailable": "브라우저 동기화는 로컬 인스턴스에서 사용할 수 있습니다.",

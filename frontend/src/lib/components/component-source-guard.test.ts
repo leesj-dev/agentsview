@@ -71,6 +71,8 @@ describe("component source guardrails", () => {
     const offenders = svelteFiles(componentsRoot)
       .flatMap((path) => {
         const rel = relative(componentsRoot, path);
+        // The shared Bits UI select owns select chrome for every screen.
+        if (rel === "ui/Select.svelte") return [];
         const source = readFileSync(path, "utf8");
         return oneOffControlStyleOffenders(source).map((reason) => `${rel}: ${reason}`);
       })
