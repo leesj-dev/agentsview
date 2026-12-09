@@ -91,3 +91,6 @@ graphify-out/
 
 # gotestsum JSON events and rerun reports written by CI test targets
 /gotestsum/
+
+# Per-machine make settings such as DEPLOY_HOST
+local.mk
