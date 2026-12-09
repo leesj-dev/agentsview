@@ -3529,5 +3529,17 @@
   "settings_devices_field_token_keep_placeholder": "Mövcud tokeni saxlamaq üçün boş buraxın",
   "settings_devices_field_interval": "Sinxronizasiya intervalı",
   "settings_devices_field_interval_placeholder": "İstəyə bağlı, məs. 5m və ya 15m",
-  "settings_devices_interval_restart_note": "Planlı sinxronizasiya intervalı dəyişiklikləri demon yenidən başladıqdan sonra tətbiq olunur."
+  "settings_devices_interval_restart_note": "Planlı sinxronizasiya intervalı dəyişiklikləri demon yenidən başladıqdan sonra tətbiq olunur.",
+  "settings_import_title": "İdxal",
+  "settings_import_description": "ChatGPT, Claude.ai və Gemini məlumat ixracından söhbətləri əlavə edir.",
+  "settings_search_keywords_import": "idxal yüklə ixrac zip takeout chatgpt claude gemini",
+  "settings_import_hint_chatgpt": "ChatGPT-də Parametrlər → Məlumat nəzarəti → Məlumatı ixrac et bölməsini açın və e-poçtdakı .zip faylını seçin.",
+  "settings_import_hint_claude": "Claude.ai-də Parametrlər → Məxfilik → Məlumatı ixrac et bölməsini açın və .zip və ya conversations.json faylını seçin.",
+  "settings_import_hint_gemini": "Google Takeout-da Mənim fəaliyyətim seçin, yalnız Gemini Apps saxlayın və formatı JSON edin. Takeout ixracı bölübsə, bütün .zip hissələrini seçin.",
+  "settings_import_choose_file": "Fayl seçin",
+  "settings_import_choose_files": "Faylları seçin",
+  "settings_import_no_file": "Fayl seçilməyib",
+  "settings_import_files_selected": "{count} fayl seçilib",
+  "settings_import_choose_aria": "{source} ixracını seçin",
+  "settings_import_unavailable": "İdxal yazıla bilən lokal arxiv tələb edir."
 }

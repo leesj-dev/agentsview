@@ -3542,5 +3542,17 @@
   "settings_devices_field_token_keep_placeholder": "Leave blank to keep saved token",
   "settings_devices_field_interval": "Sync interval",
   "settings_devices_field_interval_placeholder": "Optional, e.g. 5m or 15m",
-  "settings_devices_interval_restart_note": "Changes to scheduled sync intervals take effect after a daemon restart."
+  "settings_devices_interval_restart_note": "Changes to scheduled sync intervals take effect after a daemon restart.",
+  "settings_import_title": "Import",
+  "settings_import_description": "Add conversations from ChatGPT, Claude.ai, and Gemini data exports.",
+  "settings_search_keywords_import": "import upload export zip takeout chatgpt claude gemini",
+  "settings_import_hint_chatgpt": "In ChatGPT, open Settings → Data controls → Export data, then choose the .zip from the email.",
+  "settings_import_hint_claude": "In Claude.ai, open Settings → Privacy → Export data, then choose the .zip or its conversations.json.",
+  "settings_import_hint_gemini": "In Google Takeout, select My Activity, keep only Gemini Apps, and set the format to JSON. Choose every .zip part if Takeout split the export.",
+  "settings_import_choose_file": "Choose file",
+  "settings_import_choose_files": "Choose files",
+  "settings_import_no_file": "No file chosen",
+  "settings_import_files_selected": "{count} files selected",
+  "settings_import_choose_aria": "Choose a {source} export",
+  "settings_import_unavailable": "Import needs a writable local archive."
 }

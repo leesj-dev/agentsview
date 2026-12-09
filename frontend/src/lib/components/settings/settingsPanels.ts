@@ -9,12 +9,14 @@ import {
   RefreshCwIcon,
   SparklesIcon,
   SettingsIcon,
+  UploadIcon,
 } from "../../icons.js";
 import GithubIcon from "../shared/GithubIcon.svelte";
 
 export type SettingsPanelId =
   | "appearance"
   | "general"
+  | "import"
   | "agent-directories"
   | "sync"
   | "tool-result-images"
@@ -80,6 +82,15 @@ export function settingsPanels(): SettingsPanelMeta[] {
         m.settings_date_ranges_title(),
         m.settings_terminal_title(),
       ].join(" "),
+    },
+    {
+      id: "import",
+      icon: UploadIcon,
+      label: m.settings_import_title(),
+      title: m.settings_import_title(),
+      description: m.settings_import_description(),
+      group: data,
+      keywords: m.settings_search_keywords_import(),
     },
     {
       id: "agent-directories",

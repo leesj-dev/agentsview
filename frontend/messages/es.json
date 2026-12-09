@@ -3567,5 +3567,17 @@
   "settings_devices_field_token_keep_placeholder": "Déjalo vacío para mantener el token",
   "settings_devices_field_interval": "Intervalo de sincronización",
   "settings_devices_field_interval_placeholder": "Opcional, p. ej. 5m o 15m",
-  "settings_devices_interval_restart_note": "Los cambios en el intervalo programado se aplican tras reiniciar el demonio."
+  "settings_devices_interval_restart_note": "Los cambios en el intervalo programado se aplican tras reiniciar el demonio.",
+  "settings_import_title": "Importar",
+  "settings_import_description": "Añade conversaciones desde las exportaciones de datos de ChatGPT, Claude.ai y Gemini.",
+  "settings_search_keywords_import": "importar subir exportar zip takeout chatgpt claude gemini",
+  "settings_import_hint_chatgpt": "En ChatGPT, abre Configuración → Controles de datos → Exportar datos y elige el .zip del correo.",
+  "settings_import_hint_claude": "En Claude.ai, abre Configuración → Privacidad → Exportar datos y elige el .zip o su conversations.json.",
+  "settings_import_hint_gemini": "En Google Takeout, selecciona Mi actividad, deja solo Gemini Apps y cambia el formato a JSON. Elige todas las partes .zip si Takeout dividió la exportación.",
+  "settings_import_choose_file": "Elegir archivo",
+  "settings_import_choose_files": "Elegir archivos",
+  "settings_import_no_file": "Ningún archivo elegido",
+  "settings_import_files_selected": "{count} archivos seleccionados",
+  "settings_import_choose_aria": "Elegir una exportación de {source}",
+  "settings_import_unavailable": "Importar requiere un archivo local con escritura."
 }

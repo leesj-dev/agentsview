@@ -3457,5 +3457,17 @@
   "settings_devices_field_token_keep_placeholder": "기존 토큰을 유지하려면 비워 두세요",
   "settings_devices_field_interval": "동기화 주기",
   "settings_devices_field_interval_placeholder": "선택 사항 (예: 5m, 15m)",
-  "settings_devices_interval_restart_note": "주기적 동기화 간격 변경은 데몬을 재시작한 뒤 적용됩니다."
+  "settings_devices_interval_restart_note": "주기적 동기화 간격 변경은 데몬을 재시작한 뒤 적용됩니다.",
+  "settings_import_title": "가져오기",
+  "settings_import_description": "ChatGPT, Claude.ai, Gemini의 데이터 export에서 대화를 가져옵니다.",
+  "settings_search_keywords_import": "가져오기 임포트 업로드 내보내기 export zip takeout chatgpt claude gemini",
+  "settings_import_hint_chatgpt": "ChatGPT의 설정 → 데이터 제어 → 데이터 내보내기로 받은 .zip을 고르세요.",
+  "settings_import_hint_claude": "Claude.ai의 설정 → 개인정보 → 데이터 내보내기로 받은 .zip이나 그 안의 conversations.json을 고르세요.",
+  "settings_import_hint_gemini": "Google Takeout에서 내 활동을 고르고 Gemini 앱만 남긴 뒤 형식을 JSON으로 바꾸세요. Takeout이 여러 .zip으로 나눴다면 모두 고르세요.",
+  "settings_import_choose_file": "파일 선택",
+  "settings_import_choose_files": "파일 선택",
+  "settings_import_no_file": "선택한 파일 없음",
+  "settings_import_files_selected": "파일 {count}개 선택됨",
+  "settings_import_choose_aria": "{source} export 파일 선택",
+  "settings_import_unavailable": "가져오기는 쓰기 가능한 로컬 아카이브에서만 할 수 있습니다."
 }

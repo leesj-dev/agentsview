@@ -3508,5 +3508,17 @@
   "settings_devices_field_token_keep_placeholder": "保存済みトークンを維持する場合は空欄",
   "settings_devices_field_interval": "同期間隔",
   "settings_devices_field_interval_placeholder": "任意（例: 5m, 15m）",
-  "settings_devices_interval_restart_note": "定期同期間隔の変更はデーモン再起動後に反映されます。"
+  "settings_devices_interval_restart_note": "定期同期間隔の変更はデーモン再起動後に反映されます。",
+  "settings_import_title": "インポート",
+  "settings_import_description": "ChatGPT、Claude.ai、Gemini のデータエクスポートから会話を追加します。",
+  "settings_search_keywords_import": "インポート アップロード エクスポート zip takeout chatgpt claude gemini",
+  "settings_import_hint_chatgpt": "ChatGPT の設定 → データコントロール → データをエクスポートで届いた .zip を選びます。",
+  "settings_import_hint_claude": "Claude.ai の設定 → プライバシー → データをエクスポートで届いた .zip か conversations.json を選びます。",
+  "settings_import_hint_gemini": "Google Takeout でマイアクティビティを選び、Gemini アプリだけを残して形式を JSON にします。分割された場合はすべての .zip を選びます。",
+  "settings_import_choose_file": "ファイルを選択",
+  "settings_import_choose_files": "ファイルを選択",
+  "settings_import_no_file": "ファイル未選択",
+  "settings_import_files_selected": "{count} 個のファイルを選択済み",
+  "settings_import_choose_aria": "{source} のエクスポートを選択",
+  "settings_import_unavailable": "インポートには書き込み可能なローカルアーカイブが必要です。"
 }

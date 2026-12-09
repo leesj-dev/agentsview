@@ -54,8 +54,11 @@ separate from the JSON import.
 
 ## Import from the web UI
 
-The web import dialog currently supports Claude.ai and ChatGPT. To import
-Gemini Apps exports, use the [CLI](#importing-via-the-cli).
+Open **Settings → Import** to upload a Claude.ai, ChatGPT, or Gemini Apps
+export. For Gemini Apps, choose JSON when requesting the export, then select
+all Google Takeout ZIP parts from the same export together.
+
+The header import dialog also supports Claude.ai and ChatGPT.
 
 To open the import dialog, click **More actions**, the `…` button in the
 header, and select **Import conversations**.
@@ -349,9 +352,8 @@ change without notice.
 
 ## Sync Gemini Apps chats
 
-Gemini Sync runs from the command line. The **Import conversations** dialog
-does not offer Gemini Sync or Gemini Takeout imports; to import Takeout files,
-use the [CLI](#importing-via-the-cli).
+Gemini Sync runs from the command line. For Takeout ZIP uploads, use
+[Settings → Import](#import-from-the-web-ui).
 
 1. Set up the Chrome extension by following
    [Sync Claude.ai chats](#sync-claudeai-chats). If you set it up before this

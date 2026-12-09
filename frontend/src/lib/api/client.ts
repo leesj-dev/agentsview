@@ -508,6 +508,18 @@ export async function importClaudeAI(file: File, cb?: ImportCallbacks): Promise<
   );
 }
 
+export async function importGeminiApps(files: File[], cb?: ImportCallbacks): Promise<ImportStats> {
+  return readImportResponse(
+    await ImportService.postApiV1ImportGeminiApps(
+      { file: files },
+      {
+        headers: { Accept: "text/event-stream" },
+      },
+    ),
+    cb,
+  );
+}
+
 export async function importChatGPT(file: File, cb?: ImportCallbacks): Promise<ImportStats> {
   return readImportResponse(
     await ImportService.postApiV1ImportChatgpt({ file }, undefined, {

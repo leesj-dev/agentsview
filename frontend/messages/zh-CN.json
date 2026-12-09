@@ -3457,5 +3457,17 @@
   "settings_devices_field_token_keep_placeholder": "留空以保留已保存的令牌",
   "settings_devices_field_interval": "同步间隔",
   "settings_devices_field_interval_placeholder": "可选，例如 5m 或 15m",
-  "settings_devices_interval_restart_note": "定时同步间隔的更改将在重启守护进程后生效。"
+  "settings_devices_interval_restart_note": "定时同步间隔的更改将在重启守护进程后生效。",
+  "settings_import_title": "导入",
+  "settings_import_description": "从 ChatGPT、Claude.ai 和 Gemini 的数据导出中添加对话。",
+  "settings_search_keywords_import": "导入 上传 导出 zip takeout chatgpt claude gemini",
+  "settings_import_hint_chatgpt": "在 ChatGPT 中打开 设置 → 数据控制 → 导出数据，然后选择邮件中的 .zip。",
+  "settings_import_hint_claude": "在 Claude.ai 中打开 设置 → 隐私 → 导出数据，然后选择 .zip 或其中的 conversations.json。",
+  "settings_import_hint_gemini": "在 Google Takeout 中选择“我的活动”，只保留 Gemini Apps，并将格式设为 JSON。如果导出被拆分，请选择所有 .zip。",
+  "settings_import_choose_file": "选择文件",
+  "settings_import_choose_files": "选择文件",
+  "settings_import_no_file": "未选择文件",
+  "settings_import_files_selected": "已选择 {count} 个文件",
+  "settings_import_choose_aria": "选择 {source} 导出文件",
+  "settings_import_unavailable": "导入需要可写的本地归档。"
 }

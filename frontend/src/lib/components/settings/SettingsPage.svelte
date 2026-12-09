@@ -17,6 +17,7 @@
   import { m } from "../../i18n/index.js";
   import AppearanceSettings from "./AppearanceSettings.svelte";
   import AgentDirSettings from "./AgentDirSettings.svelte";
+  import ImportSettings from "./ImportSettings.svelte";
   import SyncSettings from "./SyncSettings.svelte";
   import DateRangeSettings from "./DateRangeSettings.svelte";
   import TerminalSettings from "./TerminalSettings.svelte";
@@ -211,6 +212,8 @@
                   <DateRangeSettings />
                   <TerminalSettings bind:this={terminal} />
                 </div>
+              {:else if meta.id === "import"}
+                <ImportSettings />
               {:else if meta.id === "agent-directories"}
                 <AgentDirSettings />
               {:else if meta.id === "sync"}
