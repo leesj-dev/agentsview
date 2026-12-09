@@ -1,9 +1,18 @@
 package importer
 
 import (
+	"context"
+	"crypto/sha256"
+	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
+
+	"golang.org/x/text/unicode/norm"
+
+	"go.kenn.io/agentsview/internal/assets"
+	"go.kenn.io/agentsview/internal/ctxio"
 )
 
 // AssetIndex maps asset pointer prefixes to file paths on disk.
@@ -102,4 +111,116 @@ func (idx AssetIndex) Resolve(pointer string) (string, bool) {
 	}
 	path, ok := idx.entries[prefix]
 	return path, ok
+}
+
+// Gemini Apps can distribute attachments across multiple Takeout parts.
+type geminiAppsAssetResolver struct {
+	assetsDir string
+	index     geminiAppsAssetIndex
+}
+
+type geminiAppsAssetIndex struct {
+	exact, normalized, suffix map[string]string
+}
+
+var geminiAppsAssetSuffix = regexp.MustCompile(`(?i)-[0-9a-f]{16}$`)
+
+func (r *geminiAppsAssetResolver) resolve(ctx context.Context, dirs []string, name string) string {
+	if r.assetsDir == "" || ctx.Err() != nil || !filepath.IsLocal(name) ||
+		strings.ContainsAny(name, `/\`) || !isPassiveImage(name) {
+		return ""
+	}
+	if r.index.exact == nil {
+		r.index = indexGeminiAppsAssets(ctx, dirs)
+	}
+	path, ok := r.index.exact[name]
+	if !ok {
+		path, ok = r.index.normalized[norm.NFC.String(name)]
+	}
+	if !ok {
+		path = r.index.suffix[geminiAppsAssetKey(name)]
+	}
+	if path == "" {
+		return ""
+	}
+	ref, err := assets.CopyAsset(ctx, path, r.assetsDir)
+	if err != nil {
+		return ""
+	}
+	return ref
+}
+
+func indexGeminiAppsAssets(ctx context.Context, dirs []string) geminiAppsAssetIndex {
+	idx := geminiAppsAssetIndex{
+		exact: make(map[string]string), normalized: make(map[string]string), suffix: make(map[string]string),
+	}
+	digests := make(map[string][sha256.Size]byte)
+	add := func(entries map[string]string, key, path string) {
+		previous, exists := entries[key]
+		if !exists {
+			entries[key] = path
+		} else if previous != "" {
+			oldHash, oldOK := geminiAppsAssetDigest(ctx, digests, previous)
+			newHash, newOK := geminiAppsAssetDigest(ctx, digests, path)
+			if !oldOK || !newOK || oldHash != newHash {
+				entries[key] = "" // Ambiguous. Do not fall back to a weaker match.
+			}
+		}
+	}
+	for _, dir := range dirs {
+		files, err := os.ReadDir(dir)
+		if err != nil {
+			continue
+		}
+		for _, f := range files {
+			if ctx.Err() != nil {
+				return idx
+			}
+			name := f.Name()
+			if !f.Type().IsRegular() || !isPassiveImage(name) {
+				continue
+			}
+			path := filepath.Join(dir, name)
+			add(idx.exact, name, path)
+			add(idx.normalized, norm.NFC.String(name), path)
+			if key := geminiAppsAssetKey(name); key != "" {
+				add(idx.suffix, key, path)
+			}
+		}
+	}
+	return idx
+}
+
+func geminiAppsAssetDigest(ctx context.Context, digests map[string][sha256.Size]byte, path string) ([sha256.Size]byte, bool) {
+	if digest, ok := digests[path]; ok {
+		return digest, true
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return [sha256.Size]byte{}, false
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, ctxio.Reader{Context: ctx, Reader: f}); err != nil {
+		return [sha256.Size]byte{}, false
+	}
+	digest := [sha256.Size]byte(h.Sum(nil))
+	digests[path] = digest
+	return digest, true
+}
+
+func isPassiveImage(name string) bool {
+	_, ok := assets.MediaTypeForExt(strings.ToLower(filepath.Ext(name)))
+	return ok
+}
+
+// The export can mangle the filename prefix while retaining a stable suffix.
+// Keep the extension in the key so a fallback stays within the same format.
+func geminiAppsAssetKey(name string) string {
+	ext := filepath.Ext(name)
+	suffix := geminiAppsAssetSuffix.FindString(strings.TrimSuffix(name, ext))
+	if suffix == "" {
+		return ""
+	}
+	return strings.ToLower(suffix + ext)
 }

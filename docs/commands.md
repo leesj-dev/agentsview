@@ -2195,8 +2195,8 @@ once and keep Chrome open when running
 chats only through Sync, `grok-web` requires `--sync`.
 
 The `<path>` argument can be a `.zip` file, a Claude.ai `conversations.json`
-file, a Gemini Apps `MyActivity.html` file, or a directory containing the
-extracted export.
+file, a Gemini Apps `MyActivity.json` file, or a
+directory containing the extracted export.
 
 **Examples:**
 

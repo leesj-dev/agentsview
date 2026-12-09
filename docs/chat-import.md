@@ -33,21 +33,24 @@ chats use the separate opt-in
 
 1. Open [Google Takeout](https://takeout.google.com/).
 2. Under **My Activity**, select **Gemini Apps**.
-3. Create an export and download the `.zip` file.
+3. Choose JSON as the **My Activity** format, then create and download the export.
 
-Import the `.zip`, the extracted folder, or
-`Takeout/My Activity/Gemini Apps/MyActivity.html` itself. Each `Prompted`
-activity record becomes a session with your prompt and Gemini's response.
-Other activity, such as feedback, is reported as skipped. Mixed Takeout
-archives may contain other products' activity; AgentsView ignores it.
+Import the `.zip`, the extracted folder, or the `MyActivity.json` file in
+`Takeout/My Activity/Gemini Apps/`. JSON groups prompts and replies by
+conversation in chronological order. A prompt without a conversation link
+gets its own session.
+Other Gemini Apps activity, such as feedback, is reported as skipped.
 
-The parser reads the English rendering of the export. Takeout labels each
-timestamp with a time zone abbreviation, such as `PST` or `IST`. AgentsView
-uses your computer's time zone to resolve an abbreviation it shares, and also
-knows the US zones, `UTC`, `GMT`, and `GMT+5:30`-style offsets. If the import
-reports an unsupported zone, rerun it with `TZ` set to your Google account's
-time zone, for example `TZ=Asia/Kolkata agentsview source import ...`.
-Non-English exports are reported as unsupported before anything is imported.
+For a multi-part export, unzip every part into the same parent folder, then
+import that parent folder. Keep each part's `My Activity/Gemini Apps/`
+directory in place. The importer looks for `MyActivity.json` and its images
+across the extracted parts.
+
+Gemini Apps Takeout imports require JSON. HTML exports are not supported.
+
+If both formats are in the archive, AgentsView reads JSON. Sessions imported
+from HTML on a previous run and conversations saved by Chrome Sync remain
+separate from the JSON import.
 
 ## Import from the web UI
 
@@ -377,8 +380,9 @@ What Sync imports:
   Gemini shows.
 - Prompt and reply text only. Attachments, images, and Canvas content are not
   imported.
-- Takeout imports create separate one-prompt sessions, so a chat imported both
-  ways appears twice.
+- Takeout imports group turns by conversation link when available, under
+  separate session IDs from Chrome Sync. A chat imported both ways appears
+  twice.
 - Pinned chats were not available to check. If a pinned chat is missing after
   Sync, unpin it and run Sync again.
 
@@ -515,8 +519,8 @@ agentsview source import --type gemini-apps ~/Downloads/takeout.zip
 | `--replace` | Session ID whose archived messages the import may replace when the normal import refuses them; repeat for more sessions (`claude-ai` and `chatgpt` only). See [Replacing archived history](#replacing-archived-history). |
 
 The input path can be a `.zip` file, a `conversations.json` file (Claude.ai
-only), a Gemini Apps `MyActivity.html` file, or a directory containing the
-extracted export.
+only), a Gemini Apps `MyActivity.json` file, or a
+directory containing the extracted export.
 
 ## What gets imported
 
@@ -525,16 +529,22 @@ extracted export.
 AgentsView imports conversation turns as sessions. When a provider emits
 thinking or reasoning blocks or tool usage, those message types are preserved.
 Each Gemini Apps `Prompted` record becomes a user message with the prompt and,
-when the record has a response, an assistant message with the response's
-visible plain text. Inline code and preformatted text remain text without
-generated Markdown.
+when the record has responses, an assistant message for each visible response.
+Inline code and preformatted text remain plain text.
 
-### ChatGPT images
+### Exported images
 
 ChatGPT exports include both DALL-E generations and files you uploaded during
 conversations. AgentsView extracts these images from the `.zip` file, stores
 them locally in the data assets directory, and displays them inline in the
 message viewer as they appeared in the original conversation.
+
+Gemini Apps JSON Takeout imports display prompt images inline when the image
+files are beside `MyActivity.json` or in another `Gemini Apps` folder under
+the imported folder. Missing or ambiguous images and other attachments, such
+as PDFs, appear as filenames in the message. The first turn’s prompt supplies
+the session title. When the first turn has only attachments, the title uses
+the first filename.
 
 Supported formats: PNG, JPG, JPEG, WebP, and GIF.
 
@@ -584,10 +594,12 @@ You can safely re-import the same export file:
   the archive unchanged unless you explicitly replace the session with
   `--replace`. Trashed conversations are skipped, and user display names are
   preserved.
-- **Gemini Apps.** Existing sessions are matched by the canonical UTC timestamp
-  and its zero-based occurrence among records sharing that timestamp. Inserting
-  or reordering records with other timestamps does not change existing IDs.
-  Content changes update the same session, and unchanged records are skipped.
+- **Gemini Apps.** JSON sessions are matched by conversation ID when available.
+  Standalone prompts use the canonical UTC timestamp and its
+  zero-based occurrence among records sharing that timestamp. Content changes
+  update the same session, and unchanged records are skipped. Re-importing a
+  JSON export with its image files replaces previously imported image filename
+  lines with inline images.
 
 Claude.ai and ChatGPT import results list each conversation that could not be
 imported under `refusals`, with its AgentsView session ID

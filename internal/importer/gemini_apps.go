@@ -8,12 +8,11 @@ import (
 	"go.kenn.io/agentsview/internal/parser"
 )
 
-// ImportGeminiApps reads a Google Takeout Gemini Apps HTML export and upserts
-// each Prompted activity through the shared import persistence path.
+// ImportGeminiApps reads a Google Takeout export and upserts Gemini Apps sessions.
 func ImportGeminiApps(
 	ctx context.Context,
 	store db.Store,
-	root string,
+	root, assetsDir string,
 	cb *ImportCallbacks,
 	machine ...string,
 ) (stats ImportStats, retErr error) {
@@ -35,8 +34,9 @@ func ImportGeminiApps(
 		return stats, errors.New("gemini apps provider does not support exports")
 	}
 
+	resolver := geminiAppsAssetResolver{assetsDir: assetsDir}
 	parseSummary, err := exporter.ParseGeminiAppsExport(
-		root,
+		ctx, root, resolver.resolve,
 		func(result parser.ParseResult) error {
 			if err := ctx.Err(); err != nil {
 				return err

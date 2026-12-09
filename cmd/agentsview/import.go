@@ -95,7 +95,7 @@ func runImportDispatch(
 	case "chatgpt":
 		return runChatGPTImport(ctx, database, path, assetsDir, machine, replace)
 	case "gemini-apps":
-		return runGeminiAppsImport(ctx, database, path, machine)
+		return runGeminiAppsImport(ctx, database, path, assetsDir, machine)
 	default:
 		return importer.ImportStats{}, fmt.Errorf(
 			"%w: %s (use claude-ai, chatgpt, or gemini-apps)",
@@ -167,10 +167,10 @@ func runChatGPTImport(
 }
 
 func runGeminiAppsImport(
-	ctx context.Context, database *db.DB, path, machine string,
+	ctx context.Context, database *db.DB, path, assetsDir, machine string,
 ) (importer.ImportStats, error) {
 	return importer.ImportGeminiApps(
-		ctx, database, path,
+		ctx, database, path, assetsDir,
 		&importer.ImportCallbacks{
 			OnProgress: func(s importer.ImportStats) {
 				n := s.Imported + s.Updated + s.Skipped

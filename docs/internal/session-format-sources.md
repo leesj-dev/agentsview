@@ -2271,69 +2271,51 @@ fixtures retain this field; missing identities remain source-local.
 
 ## Gemini Apps (`gemini-apps`)
 
-- **Format:** Google Takeout `My Activity` HTML, normally
-  `Takeout/My Activity/Gemini Apps/MyActivity.html`. Each record is an
-  `outer-cell` whose `header-cell` holds the product name in
-  `<p class="mdl-typography--title">Gemini Apps<br></p>`. The body content
-  cell (`content-cell mdl-typography--body-1`) holds, as direct children
-  separated by `<br>`, the activity line (`Prompted&nbsp;<prompt>`, with
-  further prompt lines after it), the timestamp line, and then the response
-  HTML. An empty right-aligned content cell and a caption cell listing
-  products follow.
-- **Mapping:** each `Prompted` record becomes one session with a user message
-  for the prompt and, when the record has a response, one assistant message
-  with its visible plain text. Other activity lines count as skipped, and
-  cells from other products are ignored. Inline code stays inline text;
-  preformatted text keeps authored spaces, tabs, newlines, and backticks.
-  Session IDs use the canonical UTC timestamp plus a zero-based occurrence
-  index among `Prompted` records sharing that timestamp. Records with other
-  timestamps can be inserted or reordered without changing existing IDs; order
-  remains a tie-breaker only for exact timestamp collisions.
-- **Timestamps:** English rendering such as `Nov 9, 2026, 9:15:42 PM PST`, with
-  a plain or narrow no-break space before `AM`/`PM`. The zone is an
-  abbreviation for the account's zone when the export ran, so a summer
-  abbreviation can label a winter record. When the importing machine's zone
-  uses the same abbreviation in the record's year, its offset wins; this
-  resolves abbreviations such as `IST` and `CST` that name different zones in
-  different countries. Otherwise the fixed US and UTC/GMT names and complete
-  `GMT±H`, `GMT±HH`, `GMT±H:MM`, and `GMT±HH:MM` forms apply. Unknown
-  abbreviations, malformed zones, declared non-English documents, and
-  date-and-clock lines in other renderings fail the whole import before any
-  session is written, and the error tells the user to rerun with `TZ` set. The
-  zone comes from `timeutil.LocalLocation`, which honors `TZ` on every platform.
-  A record with more than one line matching the timestamp format is counted
-  as an error, because a prompt can contain such a line and the markup does not
-  mark which one is metadata.
+- **Format:** Google Takeout JSON under
+  `Takeout/My Activity/Gemini Apps/MyActivity.json`. The file contains a
+  newest-first array. Entries use a `Gemini Apps` header and an RFC 3339
+  `time` with fractional seconds. The `title` begins with `Prompted ` even for
+  non-English prompt text. Some prompts extend into `subtitles[].name`.
+  `details` holds conversation links in `url` and `name`, sometimes with
+  multiple links in one record. `safeHtmlItem[].html` contains zero or more
+  replies. `attachedFiles` and `imageFile` refer to files alongside the
+  export, including in sibling Takeout parts without a JSON file. Some entries
+  carry attachments with an empty title prompt. Filenames can end in a hyphen
+  followed by 16 hexadecimal digits and an extension. The observed export
+  includes filename prefixes that differ between the JSON reference and the
+  file on disk while keeping that suffix.
 - **Evidence:** `no-public-source`.
-- **Upstream:** Google publishes no schema for this HTML; public references were
-  searched 2026-08-01 and again 2026-11-12. Two independent parsers of real
-  exports agree on the cell layout:
-  [`google_takeout_parser` `_parse_activity_div`](https://github.com/purarue/google_takeout_parser/blob/aebb2dcade4b9156c59ea04a4ced6063dc209c82/google_takeout_parser/parse_html/activity.py#L271-L330)
-  and its recorded
-  [`My Activity` fixture](https://github.com/purarue/google_takeout_parser/blob/aebb2dcade4b9156c59ea04a4ced6063dc209c82/tests/testdata/HtmlTakeout/My%20Activity/Chrome/MyActivity.html)
-  show the header title paragraph and the body, right-aligned, and caption
-  content cells.
-  [`split-gemini-activities-by-chats` `parseContentCell`](https://github.com/spookyrunt/split-gemini-activities-by-chats/blob/2153a01d7fb00f3591a47a1b48d058793be0391d/main.go#L517-L589)
-  reads Gemini Apps records as prompt lines, a timestamp line, then response
-  nodes, and its
-  [timestamp pattern](https://github.com/spookyrunt/split-gemini-activities-by-chats/blob/2153a01d7fb00f3591a47a1b48d058793be0391d/main.go#L45)
-  expects zone abbreviations.
-  [`parse_html_dt`](https://github.com/purarue/google_takeout_parser/blob/aebb2dcade4b9156c59ea04a4ced6063dc209c82/google_takeout_parser/parse_html/html_time_utils.py#L43-L71)
-  documents that the abbreviation reflects the export-time offset. Issue
-  [#2947](https://github.com/kenn-io/agentsview/issues/2947) confirmed this
-  layout on real `Takeout/My Activity/Gemini Apps/MyActivity.html` exports
-  (2026-11-10 and 2026-11-22), including `\u00a0` after `Prompted`, `\u202f`
-  before `AM`/`PM`, and skipped non-prompt activities such as `Created`,
-  `Cleared`, and `Used`, that the earlier parser written against an assumed
-  `<h3>` header layout rejected. Activity labels other than `Prompted` and
-  translated vocabulary are not documented; the scrubbed fixture at
-  `internal/parser/testdata/gemini-apps/MyActivity.html` follows the layout
-  above.
+- **Upstream:** A recorded Google Takeout export checked 2026-12-08 supplies
+  the format evidence.
+- **JSON mapping:** Group prompts under the first valid
+  `https://gemini.google.com/app/<hexid>` link per record. Sort each
+  conversation by time and keep reply fragments in source order. Use the
+  longest subtitle that extends a non-empty title prompt. Render each visible
+  reply with the HTML text renderer. Count non-prompt activity as skipped.
+  HTML Takeout imports are not supported.
+- **JSON attachments:** Index passive images next to `MyActivity.json` and in
+  every `Gemini Apps` directory under the import root. Import the common
+  parent of all extracted parts to include their images. Match by exact
+  filename, then Unicode NFC filename, then 16-digit hexadecimal suffix with
+  the same extension. Multiple files at a matching level are ambiguous unless
+  their SHA-256 digests match. The importer copies matched images to the
+  shared content-addressed asset store, and the parser uses the same Markdown
+  image link as the ChatGPT export parser. Missing and ambiguous images and
+  other file types retain their `Attachment:` lines. The session name and
+  first-message preview use the first turn's typed prompt, or
+  `Attachment: <filename>` for its first attachment when there is no prompt.
+- **JSON identity:** Use `gemini-apps:takeout:<hexid>` for grouped
+  conversations. When the link is absent, use
+  `gemini-apps:takeout:prompt:<timestamp-occurrence-hash>`. The Takeout JSON
+  namespace separates these transcripts from historical HTML sessions and
+  Chrome Sync, where the same conversation can have a different set of turns
+  and reply drafts.
 - **Usage and cost:** Takeout activity records expose no authoritative token,
   cache, reasoning, credit, or monetary-cost fields to Agentsview.
-- **Agentsview:** `internal/parser/gemini_apps_takeout.go` and
-  `internal/importer/gemini_apps.go`; the CLI-only import path does not affect
-  Gemini CLI discovery or parsing.
+- **Agentsview:** `internal/parser/gemini_apps_takeout.go`,
+  `internal/parser/gemini_apps_takeout_json.go`, and
+  `internal/importer/gemini_apps.go`. The CLI and archive upload route both
+  use this importer. Gemini CLI discovery and parsing use a separate provider.
 - **Chrome Sync format:** gemini.google.com answers batchexecute POSTs to
   `/_/BardChatUi/data/batchexecute` with a `)]}'` prefix, length lines, and
   chunks whose `["wrb.fr", <rpc>, "<payload JSON>", ...]` entry carries the

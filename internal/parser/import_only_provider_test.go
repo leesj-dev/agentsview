@@ -67,10 +67,11 @@ func TestImportOnlyProviderContentCapabilitiesMatchParsedExports(t *testing.T) {
 			             {"type": "text", "text": "Because."}]}
 		]
 	}]`
-	geminiPath := filepath.Join(t.TempDir(), "activity.html")
-	require.NoError(t, os.WriteFile(geminiPath, []byte(geminiAppsPromptedDocument(
-		geminiAppsPromptedCellHTML("Jan 2, 2025, 3:04:05 PM GMT", "first prompt", "<p>answer</p>"),
-	)), 0o644))
+	geminiPath := filepath.Join(t.TempDir(), "MyActivity.json")
+	require.NoError(t, os.WriteFile(geminiPath, []byte(`[
+		{"header":"Gemini Apps","title":"Prompted first prompt","time":"2025-01-02T15:04:05Z",
+		 "safeHtmlItem":[{"html":"<p>answer</p>"}]}
+	]`), 0o644))
 
 	parse := map[AgentType]func(Provider, func(ParseResult) error) error{
 		AgentChatGPT: func(p Provider, fn func(ParseResult) error) error {
@@ -81,7 +82,7 @@ func TestImportOnlyProviderContentCapabilitiesMatchParsedExports(t *testing.T) {
 				strings.NewReader(claudeAIExport), fn)
 		},
 		AgentGeminiApps: func(p Provider, fn func(ParseResult) error) error {
-			_, err := p.(GeminiAppsExportParser).ParseGeminiAppsExport(geminiPath, fn)
+			_, err := p.(GeminiAppsExportParser).ParseGeminiAppsExport(t.Context(), geminiPath, nil, fn)
 			return err
 		},
 		// AgentsView reads no Grok web export; only Chrome Sync's parser fills
