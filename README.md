@@ -1,5 +1,12 @@
 # agentsview
 
+> **Fork note:** this is a personal fork of
+> [kenn-io/agentsview](https://github.com/kenn-io/agentsview). Its `main`
+> carries a monochrome UI redesign (the web UI and favicon use a black mark
+> instead of upstream's blue) on top of regular upstream merges. Fork workflow,
+> branches, and deployment are in [FORK.md](FORK.md); the rest of this README
+> describes upstream AgentsView.
+
 Browse, search, and track costs across your AI coding agents. Your session
 archive stays on your machine unless you choose a feature that shares it.
 
