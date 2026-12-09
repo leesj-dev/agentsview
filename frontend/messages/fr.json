@@ -58,8 +58,8 @@
   "nav_search_sessions_shortcut": "Rechercher des sessions ({shortcut})",
   "header_transcript_visibility": "Visibilité des blocs",
   "header_transcript_show_all": "Tout afficher",
-  "header_view_trigger": "Vue : {layout}",
-  "header_view_trigger_focused": "Vue : {layout} · Requêtes et réponses",
+  "header_view_trigger": "{layout}",
+  "header_view_trigger_focused": "{layout} · Requêtes et réponses",
   "header_view_trigger_label": "Vue de la transcription : {layout}",
   "header_view_trigger_label_focused": "Vue de la transcription : {layout}, requêtes et réponses",
   "header_view_menu_label": "Vue de la transcription",
@@ -3470,7 +3470,31 @@
   "settings_privacy_saving": "Enregistrement…",
   "settings_privacy_discard": "Annuler les modifications",
   "settings_privacy_restart_notice": "Les modifications enregistrées s’appliquent après le redémarrage d’AgentsView.",
+  "header_view_prefix": "Vue",
+  "header_view_trigger_focused_default_layout": "· Requêtes et réponses",
   "command_palette_semantic_copy_command": "Copier la commande",
+  "transcript_worked_for": [
+    {
+      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "A travaillé {duration} · {count} étape",
+        "countPlural=other": "A travaillé {duration} · {count} étapes"
+      }
+    }
+  ],
+  "message_show_more": "Afficher plus",
+  "message_show_less": "Afficher moins",
+  "transcript_worked_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} étape de travail",
+        "countPlural=other": "{count} étapes de travail"
+      }
+    }
+  ],
   "sidebar_row_user_message_count": [
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
@@ -3482,5 +3506,7 @@
       }
     }
   ],
+  "session_vitals_repository_copied": "Dépôt copié",
+  "session_vitals_worktree_copied": "Arbre de travail copié",
   "import_sync_copy_command": "Copier la commande"
 }

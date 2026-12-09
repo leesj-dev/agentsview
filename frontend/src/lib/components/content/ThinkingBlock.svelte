@@ -29,10 +29,10 @@
       overrideSeq = inSessionSearch.navigationRevision;
     }}
   >
+    <span class="thinking-label">{m.thinking_block_label()}</span>
     <span class="thinking-chevron" class:open={!collapsed}>
       <ChevronRightIcon size="12" aria-hidden="true" />
     </span>
-    <span class="thinking-label">{m.thinking_block_label()}</span>
     <SearchMatchCount {searchKey} />
   </button>
   {#if !collapsed}
@@ -44,47 +44,35 @@
 </div>
 
 <style>
-  /* Inside a tool group the group rail already marks the run, so a nested
-     thinking row drops its own rail but keeps the faint thinking band, so
-     it reads as a quiet step between tool rows rather than a link. */
-  :global(.tool-group-body) .thinking-block {
-    border-left: none;
-    background: var(--thinking-bg);
-  }
-
-  .thinking-block {
-    border-left: var(--role-thinking-bar-width) var(--role-thinking-bar-style) var(--role-thinking-accent);
-    background: var(--thinking-bg);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    margin: 0;
-  }
-
+  /* Reasoning is a work row like a tool call: a 24px "Thinking" line in
+     muted ink. Opened, the reasoning reads as quiet prose hung under the
+     label, with no card around it. */
   .thinking-header {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 10px;
+    min-height: 24px;
+    padding: 2px 0;
     width: 100%;
     text-align: left;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
-    font-style: italic;
-    /* Muted ink with a hint of the thinking hue: a quiet label, not a link. */
-    color: color-mix(in srgb, var(--role-thinking-ink) 40%, var(--text-muted));
-    letter-spacing: 0.01em;
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    transition: background 0.1s;
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+    transition: color var(--ui-duration-fast);
   }
 
-  .thinking-header:hover {
-    background: var(--bg-surface-hover);
+  .thinking-header:hover,
+  .thinking-header:focus-visible,
+  .thinking-header[aria-expanded="true"] {
+    color: var(--text-primary);
   }
 
   .thinking-chevron {
     display: inline-flex;
     align-items: center;
     transition: transform 0.15s;
-    color: var(--text-muted);
+    color: inherit;
   }
 
   .thinking-chevron.open {
@@ -92,13 +80,11 @@
   }
 
   .thinking-content {
-    padding: 8px 14px 12px;
+    margin: 4px 0;
     font-size: 13px;
-    font-style: italic;
-    color: var(--text-secondary);
+    color: var(--text-muted);
     white-space: pre-wrap;
     word-wrap: break-word;
-    line-height: 1.65;
-    border-top: 1px solid var(--border-muted);
+    line-height: 1.625;
   }
 </style>

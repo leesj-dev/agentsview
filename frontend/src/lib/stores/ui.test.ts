@@ -595,7 +595,15 @@ describe("UIStore", () => {
 
       expect(visible.has("system")).toBe(false);
       expect(visible.has("user")).toBe(true);
-      expect(visible.has("hook")).toBe(true);
+    });
+
+    it("hides hook output until the user turns it on", () => {
+      expect(parseBlockFilters(null).has("hook")).toBe(false);
+      // A payload stored before hooks were hidden by default does not list them.
+      expect(parseBlockFilters(JSON.stringify({ hidden: ["system"] })).has("hook")).toBe(false);
+
+      const shown = parseBlockFilters(serializeBlockFilters(new Set(ALL_BLOCK_TYPES)));
+      expect(shown.has("hook")).toBe(true);
     });
 
     it("restores the same hidden set it stored", () => {
@@ -608,9 +616,9 @@ describe("UIStore", () => {
       expect([...restored].sort()).toEqual(["assistant", "code", "system", "thinking", "user"]);
     });
 
-    it("shows every block when the stored payload is missing or unreadable", () => {
-      expect(parseBlockFilters(null).size).toBe(ALL_BLOCK_TYPES.length);
-      expect(parseBlockFilters("{not json").size).toBe(ALL_BLOCK_TYPES.length);
+    it("shows every block but hooks when the stored payload is missing or unreadable", () => {
+      expect(parseBlockFilters(null).size).toBe(ALL_BLOCK_TYPES.length - 1);
+      expect(parseBlockFilters("{not json").size).toBe(ALL_BLOCK_TYPES.length - 1);
     });
 
     it("should toggle a block type off and on", () => {

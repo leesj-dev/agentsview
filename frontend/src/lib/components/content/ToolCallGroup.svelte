@@ -13,16 +13,19 @@
   } from "../../utils/toolGroupVisibility.js";
   import { liveTick } from "../../stores/liveTick.svelte.js";
   import { sessionTiming } from "../../stores/sessionTiming.svelte.js";
-  import ToolBlock from "./ToolBlock.svelte";
+  import { untrack } from "svelte";
   import MessageLinkButton from "./MessageLinkButton.svelte";
+  import ToolBlock from "./ToolBlock.svelte";
   import ThinkingBlock from "./ThinkingBlock.svelte";
   import { collectSearchBlocks } from "../../search/block-text.js";
-  import { ui } from "../../stores/ui.svelte.js";
+  import { searchCollapsed } from "../../search/component-state.js";
   import { inSessionSearch } from "../../stores/inSessionSearch.svelte.js";
+  import { ui } from "../../stores/ui.svelte.js";
   import ParallelGroup from "./ParallelGroup.svelte";
+  import SearchMatchCount from "./SearchMatchCount.svelte";
   import { CopyButton } from "@kenn-io/kit-ui";
   import { displayToolName } from "../../utils/toolDisplay.js";
-  import { WrenchIcon } from "../../icons.js";
+  import { ChevronRightIcon, WrenchIcon } from "../../icons.js";
   import { m } from "../../i18n/index.js";
 
   interface Props {
@@ -31,6 +34,9 @@
     searchable?: boolean;
     sortNewestFirst?: boolean;
     divider?: { ordinal: number; label: string };
+    open?: boolean;
+    onToggle?: (open: boolean) => void;
+    alwaysExpanded?: boolean;
     /** Calls shown before the "show more" footer. The list owns it so a
      *  group scrolled out of the virtual window keeps its expansion. */
     shownCalls?: number;
@@ -39,15 +45,58 @@
   }
 
   let {
-    messages, timestamp, searchable = false, sortNewestFirst = false, divider,
+    messages,
+    timestamp,
+    searchable = false,
+    sortNewestFirst = false,
+    divider,
+    open,
+    onToggle,
+    alwaysExpanded = false,
     shownCalls = $bindable(TOOL_GROUP_PAGE_CALLS),
     revealLatest = false,
   }: Props = $props();
   let copied = $state(false);
+  let internalCollapsed = $state(true);
+  let overrideSeq = $state(-1);
 
   let totalCalls = $derived(messages.reduce((n, message) => n + messageToolCount(message), 0));
   let label = $derived(m.tool_call_group_call_count({ count: totalCalls }));
   let displayMessages = $derived(sortNewestFirst ? [...messages].reverse() : messages);
+  let matchCount = $derived(
+    searchable
+      ? messages.reduce((sum, message) => sum + inSessionSearch.countForOrdinal(message.ordinal), 0)
+      : 0,
+  );
+  let hasCurrentMatch = $derived(
+    searchable && messages.some((message) => inSessionSearch.currentOrdinal === message.ordinal),
+  );
+  let userCollapsed = $derived(open !== undefined ? !open : internalCollapsed);
+  let collapsed = $derived(
+    totalCalls <= 1 || alwaysExpanded || revealLatest
+      ? false
+      : searchCollapsed(
+          userCollapsed,
+          hasCurrentMatch,
+          inSessionSearch.navigationRevision,
+          overrideSeq,
+        ),
+  );
+
+  function toggleGroup() {
+    const sel = window.getSelection();
+    if (sel && sel.toString().length > 0) return;
+    const nextCollapsed = !collapsed;
+    overrideSeq = inSessionSearch.navigationRevision;
+    if (nextCollapsed && revealLatest) ui.setFollowLatest(false);
+    setOpen(!nextCollapsed);
+  }
+
+  function setOpen(nextOpen: boolean) {
+    if (onToggle) onToggle(nextOpen);
+    else internalCollapsed = !nextOpen;
+  }
+
   // Find needs every call rendered to reveal a match, and a jump or keyboard
   // step to a hidden message shows the group down to that message.
   let visibleMessages = $derived.by(() => {
@@ -69,7 +118,10 @@
   // The group opens for good rather than only while following, so it does
   // not shrink under the reader when they scroll up and following stops.
   $effect(() => {
-    if (revealLatest && shownCalls < totalCalls) shownCalls = totalCalls;
+    if (revealLatest) {
+      if (!sortNewestFirst && shownCalls < totalCalls) shownCalls = totalCalls;
+      if (userCollapsed) untrack(() => setOpen(true));
+    }
   });
 
   function showFewer() {
@@ -115,10 +167,28 @@
   }
 </script>
 
-<div class="tool-group">
+<!-- A single call is just its row; a summary line and branch only frame a run. -->
+<div class="tool-group" class:solo={totalCalls <= 1} class:collapsed>
+  {#if collapsed && divider}
+    <div class="read-progress-divider" role="separator" aria-label={m.read_progress_boundary()}>{divider.label}</div>
+  {/if}
+  {#if totalCalls > 1}
   <div class="tool-group-header">
-    <span class="tool-icon"><WrenchIcon size="12" strokeWidth="2" aria-hidden="true" /></span>
-    <span class="group-label">{label}</span>
+    <button
+      type="button"
+      class="tool-group-toggle"
+      aria-expanded={!collapsed}
+      onclick={toggleGroup}
+    >
+      <span class="tool-icon"><WrenchIcon size="12" strokeWidth="2" aria-hidden="true" /></span>
+      <span class="group-label">{label}</span>
+      <span class="group-chevron" class:open={!collapsed}>
+        <ChevronRightIcon size="12" strokeWidth="2.2" aria-hidden="true" />
+      </span>
+      {#if collapsed && matchCount > 0}
+        <SearchMatchCount count={matchCount} />
+      {/if}
+    </button>
     <CopyButton
       revealOnHover
       {copied}
@@ -130,6 +200,8 @@
     />
     <span class="group-timestamp">{formatTimestamp(timestamp, ui.alwaysShowYear)}</span>
   </div>
+  {/if}
+  {#if !collapsed}
   <div class="tool-group-body">
     {#each visibleMessages as message (message.ordinal)}
       {#if divider?.ordinal === message.ordinal}
@@ -183,6 +255,9 @@
       </div>
     {/each}
   </div>
+  {#if divider && !visibleMessages.some((message) => message.ordinal === divider?.ordinal)}
+    <div class="read-progress-divider" role="separator" aria-label={m.read_progress_boundary()}>{divider.label}</div>
+  {/if}
   {#if hiddenCalls > 0 || canShowFewer}
     <!-- Paging only changes what this group shows, so it does not reach the
          row's click handler and move the message selection. -->
@@ -203,33 +278,98 @@
       {/if}
     </div>
   {/if}
+  {/if}
 </div>
 
 <style>
-  .tool-group {
-    border-left: var(--role-tool-bar-width) var(--role-tool-bar-style) var(--role-tool-accent);
-    background: var(--tool-bg);
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    /* Same inline padding as a message card, so the header icon, tool rows,
-       and timestamp line up with the role header and prose above. Layouts
-       with other card padding override it in MessageList. */
-    padding: 6px 16px;
+  /* A run of calls on the page, no card: a summary line, then its rows
+     hanging from a rounded branch line. */
+  .tool-group { padding: 2px 0; }
+  .tool-group-header { display: flex; align-items: center; gap: 6px; min-height: 24px; }
+  .tool-group-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    text-align: left;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: text;
+    transition: color var(--ui-duration-fast);
   }
-  :global(:root:not(.dark)) .tool-icon { color: color-mix(in srgb, var(--role-tool-accent) 65%, var(--text-primary)); }
-  .tool-group-header { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
-  .tool-icon { display: flex; align-items: center; flex-shrink: 0; color: var(--role-tool-ink); }
-  .group-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
-  .group-timestamp { font-size: 12px; color: var(--text-muted); margin-left: auto; font-variant-numeric: tabular-nums; }
-  /* Each copy button shows only while its own row or member is hovered, so
-     a long group does not light up a column of icons at once. */
+  .tool-group-toggle:hover,
+  .tool-group-toggle:focus-visible,
+  .tool-group-toggle[aria-expanded="true"] {
+    color: var(--text-primary);
+  }
+  .tool-icon { display: flex; align-items: center; flex-shrink: 0; color: var(--text-muted); transition: color var(--ui-duration-fast); }
+  .tool-group-toggle:hover .tool-icon,
+  .tool-group-toggle:focus-visible .tool-icon,
+  .tool-group-toggle[aria-expanded="true"] .tool-icon { color: inherit; }
+  .group-label { font-size: 12.5px; font-weight: 500; color: inherit; }
+  .group-chevron {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--text-muted);
+    transition: transform 0.15s, color var(--ui-duration-fast);
+  }
+  .tool-group-toggle:hover .group-chevron,
+  .tool-group-toggle:focus-visible .group-chevron,
+  .tool-group-toggle[aria-expanded="true"] .group-chevron { color: inherit; }
+  .group-chevron.open { transform: rotate(90deg); }
+  @media (prefers-reduced-motion: reduce) {
+    .group-chevron { transition: none; }
+  }
+  .group-timestamp { font-size: 12px; color: var(--text-muted); margin-left: auto; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity var(--ui-duration-fast); }
+  .tool-group:hover .group-timestamp, .tool-group:focus-within .group-timestamp { opacity: 1; }
+  @media (hover: none) { .group-timestamp { opacity: 1; } }
   .tool-group:hover > .tool-group-header :global(.kit-copy-btn),
-  .group-member:hover .member-link :global(.message-link-btn) { opacity: 1; }
+  .tool-group-header:focus-within :global(.kit-copy-btn) { opacity: 1; }
   /* Consecutive tool rows touch and use the tighter row padding from
      ToolBlock, so a run of calls reads as one unit beside the prose. */
   .tool-group-body {
     display: flex; flex-direction: column; gap: 0;
-    --tool-row-pad-block: 3px;
+    padding-left: 16px;
+    --tool-row-pad-block: 2px;
     --tool-row-copy-trim: -1px;
+  }
+  .group-member { position: relative; }
+  .group-member:hover .member-link :global(.message-link-btn),
+  .group-member:focus-within .member-link :global(.message-link-btn) { opacity: 1; }
+  .solo .tool-group-body { padding-left: 0; }
+  .solo .group-member::before, .solo .group-member::after { content: none; }
+  /* Branch line: a rail down the run with a rounded elbow into each row's
+     middle (rows are 24px). */
+  .group-member::before,
+  .group-member:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: -9px;
+    pointer-events: none;
+  }
+  .group-member::before {
+    top: 0;
+    width: 8px;
+    height: 12px;
+    border-left: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+    border-bottom-left-radius: var(--radius-sm);
+  }
+  /* Clip the elbow's left edge where ::after already draws the vertical
+     rail, so translucent --border-default doesn't double-composite. */
+  .group-member:not(:last-child)::before {
+    clip-path: inset(0 0 0 1px);
+  }
+  .group-member:not(:last-child)::after {
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--border-default);
   }
   /* The link sits in the first row's action column, beside the input copy
      button, and takes the same trim so it does not set the row height. */
@@ -247,7 +387,7 @@
     margin: 4px 0 6px;
     color: var(--accent-blue);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
@@ -258,5 +398,5 @@
     flex: 1;
     background: color-mix(in srgb, var(--accent-blue) 35%, transparent);
   }
-  .tool-group-body :global(.tool-block) { margin: 0; border-left: none; border-radius: 0; }
+  .tool-group-body :global(.tool-block) { margin: 0; }
 </style>

@@ -102,7 +102,7 @@ describe("FindResultsList", () => {
     buttons[1]!.click();
     await tick();
     expect(inSessionSearch.currentOccurrence("1:text:0")).toBe(1);
-    expect(buttons[1]!.classList.contains("kit-button--info")).toBe(true);
+    expect(buttons[1]!.classList.contains("ui-button--info")).toBe(true);
   });
   it("activates the keyboard-selected row", async () => {
     await render([message(1, "needle needle")]);

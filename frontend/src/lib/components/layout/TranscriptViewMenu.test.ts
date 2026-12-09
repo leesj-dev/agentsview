@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { mount, tick, unmount } from "svelte";
 import { setLocale } from "../../i18n/index.js";
 import { ui } from "../../stores/ui.svelte.js";
@@ -52,10 +52,10 @@ describe("TranscriptViewMenu", () => {
 
   it("names the current layout on the trigger", async () => {
     await tick();
-    expect(triggerText()).toBe("View: Default");
+    expect(triggerText()).toBe("View");
     ui.setLayout("skim");
     await tick();
-    expect(triggerText()).toBe("View: Skim");
+    expect(triggerText()).toBe("View Skim");
   });
 
   it("lists every layout with a description and switches layout", async () => {
@@ -111,7 +111,7 @@ describe("TranscriptViewMenu", () => {
     await tick();
     expect(ui.isBlockVisible("tool")).toBe(false);
     expect(item("menuitemcheckbox", "Tool calls").getAttribute("aria-checked")).toBe("false");
-    expect(item("menuitemcheckbox", "Tool calls").querySelector(".kit-menu__icon svg")).toBeNull();
+    expect(item("menuitemcheckbox", "Tool calls").querySelector(".ui-menu__icon svg")).toBeNull();
     expect(item("menuitem", "Show all")).toBeDefined();
 
     item("menuitem", "Show all").click();
@@ -121,20 +121,18 @@ describe("TranscriptViewMenu", () => {
 
   it("names prompts-only mode on the trigger and marks hidden blocks", async () => {
     await tick();
-    expect(triggerText()).toBe("View: Default");
+    expect(triggerText()).toBe("View");
     expect(trigger().getAttribute("aria-label")).toBe("Transcript view: Default");
     ui.setTranscriptMode("focused");
     await tick();
-    expect(triggerText()).toBe("View: Default · Prompts and answers");
+    expect(triggerText()).toBe("View · Prompts and answers");
     expect(trigger().getAttribute("aria-label")).toBe(
       "Transcript view: Default, prompts and answers",
     );
     expect(trigger().classList.contains("filtered")).toBe(false);
-    expect(trigger().querySelector(".view-filter-dot.shown")).toBeNull();
     ui.toggleBlock("thinking");
     await tick();
     expect(trigger().classList.contains("filtered")).toBe(true);
-    expect(trigger().querySelector(".view-filter-dot.shown")).not.toBeNull();
   });
 
   it("names the content mode in the accessible name in other locales", async () => {
@@ -156,8 +154,7 @@ describe("TranscriptViewMenu", () => {
       (document.activeElement ?? document.body).dispatchEvent(
         new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
       );
-      await tick();
-      expect(document.querySelector('[role="menu"]')).toBeNull();
+      await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull());
       expect(sessions.activeSessionId).toBe("s1");
     } finally {
       unregister();

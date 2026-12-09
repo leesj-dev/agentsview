@@ -689,6 +689,11 @@ notifications and stop hook feedback count as part of the turn they interrupt
 rather than as new prompts, so a session waiting on background agents still
 collapses to its prompts and final answers.
 
+Under each prompt, a **Worked for** line sums up the work Focused mode folds
+away, such as "Worked for 3m 39s · 31 steps". Click it to show that turn's tool
+calls and intermediate messages in place, and click it again to fold them.
+Other turns stay folded.
+
 ![Focused transcript mode](/docs/assets/generated/screenshots/focused-transcript.png)
 
 To switch between Normal and Focused mode, open the **View** menu in the session
@@ -697,17 +702,14 @@ your prompts and final answers**. Your choice is saved in localStorage.
 
 ### Message display
 
-A colored left border identifies each message's role:
-
-- **Blue.** User messages.
-- **Purple.** Assistant messages.
-
-Each message header displays the role label, a timestamp, and a **copy button**
-that appears on hover. Click the copy button to copy the full message content to
+User prompts appear in a bubble on the right; assistant replies are plain text on
+the page. Under each message, a row with the timestamp, token figures, and a
+**copy button** appears on hover. Click the copy button to copy the full message content to
 your clipboard; a checkmark confirms the copy for 1.5 seconds.
 
 Inline `<teammate-message>` content and messages from teammate session ancestry
-carry a **Teammate** label, keeping peer-agent replies separate from user
+carry a **Teammate** label above the message, and subagent messages an
+**Agent** label, keeping peer-agent replies separate from user
 prompts and ordinary subagent output. In Antigravity CLI subagent sessions,
 delegation messages appear as expandable **Message from another session** cards
 that you can search within the session and toggle with the System filter.
@@ -722,14 +724,14 @@ cannot be forked from the browser.
 
 ### Thinking blocks
 
-Assistant thinking blocks appear as collapsible sections with a purple left
-border. To show or hide thinking blocks, use the
+Assistant thinking blocks appear as a collapsible **Thinking** row. To show or hide thinking blocks, use the
 [block-type filter](#block-type-filtering) in the header.
 
 ### Tool blocks
 
-Tool calls appear as collapsible amber-bordered sections containing the tool
-name, arguments, and output. When collapsed, the header displays the most useful
+Each tool call appears as one collapsible row with the tool name and a short
+preview; open it to see the arguments and output. A run of calls appears under a
+summary line such as "6 tool calls", with the calls hanging from a branch line. When collapsed, the header displays the most useful
 input field rather than the first line of rendered content: `TodoWrite` shows
 the in-progress (or last) todo with a `→` prefix; `TaskCreate` shows the
 subject; `TaskUpdate` shows `#<id> · <status> · <subject>`; `Skill` shows the
@@ -1517,9 +1519,9 @@ precedence.
 
 ![Chart color palette setting](/docs/assets/generated/screenshots/settings-chart-colors.png)
 
-Language, theme, high contrast, message colors, message layout, reading width,
-zoom, always show year, block visibility, and Date ranges preferences are stored
-in local storage for the current browser or desktop webview profile. Each
+Language, theme, high contrast, message layout, reading width, zoom, always
+show year, block visibility, and Date ranges preferences are stored in local
+storage for the current browser or desktop webview profile. Each
 profile keeps its own choices. The optional `zoom_level` setting supplies a
 default when no local zoom or text-size preference exists.
 
@@ -1607,34 +1609,6 @@ skill trend and Usage charts:
 This setting is server-wide rather than browser-local, so every client connected
 to the same server uses the same palette. You can change it even when the server
 reads from a read-only store such as PostgreSQL or ClickHouse.
-
-### Message colors
-
-**Message colors** in **Settings > Appearance** sets the color for each message
-type: user messages, assistant text, thinking blocks, tool calls, and code
-blocks. It helps readers who have trouble telling the default blue and purple
-apart.
-
-- **Color-blind safe.** Applies hues that stay distinct with common forms of
-  color blindness: blue for user messages and vermillion for assistant text. The
-  hues are the Okabe-Ito colors behind matplotlib's `seaborn-v0_8-colorblind`
-  style. Thinking and code use darker versions of its pink and yellow because
-  the originals are too faint on light themes. This preset also turns on line
-  patterns.
-- **Mark message types with line patterns.** Gives each type its own bar: solid
-  for user messages, double for assistant text, dotted for thinking, and dashed
-  for tool calls. Code blocks get a dashed frame when they have a custom color.
-  Types then differ by shape as well as color, and the patterns stay visible in
-  the Stream layout, which hides the role header.
-- Each type has a color picker, a hex field, and quick-pick swatches. One color
-  applies to light, dark, and high-contrast modes. The message background uses a
-  light tint of the color, and the label text mixes the color toward the theme's
-  text color.
-- When a color makes label text hard to read (below 4.5:1) or the color bar hard
-  to see (below 3:1) in any mode, the setting names the modes and the measured
-  ratio. The color still applies so you can decide.
-- **Reset.** Restores one type's theme color. **Reset to defaults** restores
-  every type and turns off patterns.
 
 ### Iframe embedding
 

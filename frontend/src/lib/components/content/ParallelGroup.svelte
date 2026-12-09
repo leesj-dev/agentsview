@@ -55,15 +55,11 @@
 </div>
 
 <style>
+  /* Calls made together: a summary line with the members hanging from a
+     rounded branch line, as in ToolCallGroup. */
   .parallel-group {
-    /* The members drop their own bars, so one calm grey rule encloses the
-       group; pattern mode dashes it and takes the tool accent. */
-    border-left: var(--role-tool-bar-width) var(--role-tool-bar-style) var(--role-tool-group-rail);
-    background: transparent;
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    margin: 4px 0;
+    margin: 2px 0;
     padding: 0;
-    overflow: hidden;
   }
   /* Same header voice as ToolCallGroup's "3 tool calls": a 12px semibold
      sans label with the count in muted ink beside it. */
@@ -71,12 +67,14 @@
     display: flex;
     align-items: baseline;
     gap: 6px;
-    padding: 3px 10px 3px;
+    min-height: 24px;
+    align-items: center;
+    padding: 0;
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: 12.5px;
     color: var(--text-muted);
   }
-  .pg-label { color: var(--text-secondary); font-weight: 600; }
+  .pg-label { color: var(--text-secondary); font-weight: 500; }
   .pg-count {
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
@@ -89,12 +87,34 @@
   }
   /* Members pack as tightly as tool-group rows (see ToolBlock). */
   .pg-members {
-    --tool-row-pad-block: 3px;
+    padding-left: 16px;
+    --tool-row-pad-block: 2px;
     --tool-row-copy-trim: -1px;
   }
-  .pg-members :global(.tool-block) { margin: 0; border-radius: 0; }
-  .pg-members :global(.tool-block + .tool-block) {
-    border-top: 1px solid color-mix(in srgb, var(--text-primary) 4%, transparent);
+  .pg-members > :global(*) { position: relative; margin: 0; }
+  .pg-members > :global(*::before),
+  .pg-members > :global(*:not(:last-child)::after) {
+    content: "";
+    position: absolute;
+    left: -9px;
+    pointer-events: none;
   }
-  .pg-members :global(.tool-block:last-child) { border-bottom-right-radius: var(--radius-sm); }
+  .pg-members > :global(*::before) {
+    top: 0;
+    width: 8px;
+    height: 12px;
+    border-left: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+    border-bottom-left-radius: var(--radius-sm);
+  }
+  /* Clip the elbow's left edge where ::after already draws the vertical
+     rail, so translucent --border-default doesn't double-composite. */
+  .pg-members > :global(*:not(:last-child)::before) {
+    clip-path: inset(0 0 0 1px);
+  }
+  .pg-members > :global(*:not(:last-child)::after) {
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--border-default);
+  }
 </style>

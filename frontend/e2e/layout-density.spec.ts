@@ -41,6 +41,10 @@ async function rowHeights(browser: Browser, layout: string) {
   }, layout);
   await serveTranscript(page, SESSION_ID, messages);
   await page.goto(`/sessions/${SESSION_ID}`);
+  const groupToggles = page.locator(".tool-group-toggle");
+  for (let i = 0; i < (await groupToggles.count()); i++) {
+    await groupToggles.nth(i).click();
+  }
   const grouped = page.locator(".tool-group-body .tool-header-row:not(.pg-members *)");
   const parallel = page.locator(".pg-members .tool-header-row");
   await expect(grouped).toHaveCount(3);
@@ -117,6 +121,9 @@ for (const layout of ["default", "compact", "stream", "skim"]) {
     await page.goto(`/sessions/${SESSION_ID}`);
     const group = page.locator(".tool-group").first();
     await expect(group).toBeVisible();
+    if (layout !== "skim") {
+      await group.locator(".tool-group-toggle").click();
+    }
     await group.hover();
     const link = group.getByRole("button", { name: "Copy link to message" }).first();
     await expect(link).toBeVisible();

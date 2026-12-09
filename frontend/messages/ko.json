@@ -58,8 +58,8 @@
   "nav_search_sessions_shortcut": "세션 검색 ({shortcut})",
   "header_transcript_visibility": "블록 표시 여부",
   "header_transcript_show_all": "모두 표시",
-  "header_view_trigger": "보기: {layout}",
-  "header_view_trigger_focused": "보기: {layout} · 프롬프트와 답변",
+  "header_view_trigger": "{layout}",
+  "header_view_trigger_focused": "{layout} · 프롬프트와 답변",
   "header_view_trigger_label": "대화 보기: {layout}",
   "header_view_trigger_label_focused": "대화 보기: {layout}, 프롬프트와 답변",
   "header_view_menu_label": "대화 보기",
@@ -3365,7 +3365,29 @@
   "settings_privacy_saving": "저장 중…",
   "settings_privacy_discard": "취소",
   "settings_privacy_restart_notice": "저장한 변경 사항은 AgentsView를 재시작한 뒤 적용됩니다.",
+  "header_view_prefix": "보기",
+  "header_view_trigger_focused_default_layout": "· 프롬프트와 답변",
   "command_palette_semantic_copy_command": "명령어 복사",
+  "transcript_worked_for": [
+    {
+      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=other": "{duration} 동안 작업 · {count}단계"
+      }
+    }
+  ],
+  "message_show_more": "더 보기",
+  "message_show_less": "접기",
+  "transcript_worked_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=other": "작업 {count}단계"
+      }
+    }
+  ],
   "sidebar_row_user_message_count": [
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
@@ -3375,5 +3397,7 @@
       }
     }
   ],
+  "session_vitals_repository_copied": "저장소 복사됨",
+  "session_vitals_worktree_copied": "작업 트리 복사됨",
   "import_sync_copy_command": "명령 복사"
 }

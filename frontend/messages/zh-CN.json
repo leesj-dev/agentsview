@@ -58,8 +58,8 @@
   "nav_search_sessions_shortcut": "搜索会话 ({shortcut})",
   "header_transcript_visibility": "Block 可见性",
   "header_transcript_show_all": "全部显示",
-  "header_view_trigger": "视图：{layout}",
-  "header_view_trigger_focused": "视图：{layout} · 提示和回答",
+  "header_view_trigger": "{layout}",
+  "header_view_trigger_focused": "{layout} · 提示和回答",
   "header_view_trigger_label": "对话视图：{layout}",
   "header_view_trigger_label_focused": "对话视图：{layout}，提示和回答",
   "header_view_menu_label": "对话视图",
@@ -3365,7 +3365,29 @@
   "settings_privacy_saving": "正在保存…",
   "settings_privacy_discard": "放弃",
   "settings_privacy_restart_notice": "保存的更改将在 AgentsView 重启后生效。",
+  "header_view_prefix": "视图",
+  "header_view_trigger_focused_default_layout": "· 提示和回答",
   "command_palette_semantic_copy_command": "复制命令",
+  "transcript_worked_for": [
+    {
+      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=other": "工作 {duration} · {count} 步"
+      }
+    }
+  ],
+  "message_show_more": "显示更多",
+  "message_show_less": "收起",
+  "transcript_worked_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=other": "{count} 步工作"
+      }
+    }
+  ],
   "sidebar_row_user_message_count": [
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
@@ -3375,5 +3397,7 @@
       }
     }
   ],
+  "session_vitals_repository_copied": "已复制存储库",
+  "session_vitals_worktree_copied": "已复制工作树",
   "import_sync_copy_command": "复制命令"
 }

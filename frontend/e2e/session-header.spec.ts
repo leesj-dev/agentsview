@@ -231,7 +231,8 @@ test("the View trigger shows its full label and keeps its width across layouts a
     await page.getByRole("menuitemradio", { name: new RegExp(`^${mode}`) }).click();
     for (const layout of ["Default", "Compact", "Stream", "Skim"]) {
       await layoutGroup.getByRole("menuitemradio", { name: new RegExp(`^${layout}`) }).click();
-      await expect(label).toContainText(layout);
+      // The default layout is left unnamed on the trigger.
+      await expect(label).toContainText(layout === "Default" ? "View" : layout);
       // The label is drawn in full: nothing clipped behind an ellipsis.
       const clip = await label.evaluate((el) => el.scrollWidth - el.clientWidth);
       expect(clip, `${mode} / ${layout}`).toBeLessThanOrEqual(0);

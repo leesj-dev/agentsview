@@ -92,6 +92,28 @@ export function isHookSuccessMessage(m: Message): boolean {
   );
 }
 
+// Section lines the Claude parser writes into a stop hook summary body
+// (claudeHookSuccessBody in internal/parser/claude_hook.go) when a stop hook
+// failed, blocked the assistant, or stopped the turn.
+const STOP_HOOK_PROBLEM_SECTION =
+  /(?:^|\n\n)(?:Hook errors:\n|Assistant blocked(?:\n\n|$)|Stop reason: )/;
+
+/**
+ * Reports whether a hook output row records a hook that was cancelled,
+ * failed, or blocked the assistant. These rows stay visible when the Hooks
+ * filter hides routine hook output, so a hook that changed the run is not
+ * hidden along with the ones that only succeeded.
+ */
+export function isHookProblemMessage(m: Message): boolean {
+  return isHookSuccessMessage(m) && isHookProblem(m.source_subtype!, m.content);
+}
+
+/** Reports whether a hook card's subtype and body record a hook problem. */
+export function isHookProblem(subtype: string, content: string): boolean {
+  if (subtype === "hook_cancelled") return true;
+  return subtype === "stop_hook_summary" && STOP_HOOK_PROBLEM_SECTION.test(content);
+}
+
 /**
  * Returns true if the message is system-injected and should be
  * hidden from the UI. Checks the backend is_system flag first,

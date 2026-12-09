@@ -15,7 +15,7 @@
 <style>
   .search-match-count {
     font-size: 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     white-space: nowrap;
     flex-shrink: 0;
     color: var(--accent-blue);

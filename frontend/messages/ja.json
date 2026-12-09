@@ -58,8 +58,8 @@
   "nav_search_sessions_shortcut": "セッションの検索 ({shortcut})",
   "header_transcript_visibility": "ブロックの可視性",
   "header_transcript_show_all": "すべて表示",
-  "header_view_trigger": "表示: {layout}",
-  "header_view_trigger_focused": "表示: {layout} · プロンプトと回答",
+  "header_view_trigger": "{layout}",
+  "header_view_trigger_focused": "{layout} · プロンプトと回答",
   "header_view_trigger_label": "トランスクリプト表示: {layout}",
   "header_view_trigger_label_focused": "トランスクリプト表示: {layout}、プロンプトと回答",
   "header_view_menu_label": "トランスクリプト表示",
@@ -3416,7 +3416,29 @@
   "settings_privacy_saving": "保存中…",
   "settings_privacy_discard": "破棄",
   "settings_privacy_restart_notice": "保存した変更は AgentsView の再起動後に適用されます。",
+  "header_view_prefix": "表示",
+  "header_view_trigger_focused_default_layout": "· プロンプトと回答",
   "command_palette_semantic_copy_command": "コピーコマンド",
+  "transcript_worked_for": [
+    {
+      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=other": "{duration} 作業 · {count} ステップ"
+      }
+    }
+  ],
+  "message_show_more": "さらに表示",
+  "message_show_less": "折りたたむ",
+  "transcript_worked_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=other": "作業 {count} ステップ"
+      }
+    }
+  ],
   "sidebar_row_user_message_count": [
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
@@ -3426,5 +3448,7 @@
       }
     }
   ],
+  "session_vitals_repository_copied": "リポジトリがコピーされました",
+  "session_vitals_worktree_copied": "ワークツリーがコピーされました",
   "import_sync_copy_command": "コマンドをコピー"
 }

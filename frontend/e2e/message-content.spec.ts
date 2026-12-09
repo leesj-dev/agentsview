@@ -64,7 +64,14 @@ test.describe("Mixed content rendering", () => {
     await expect(toolGroup).toBeVisible();
     await expect(toolGroup).toContainText(/tool calls?/i);
 
+    const toggle = toolGroup.locator(".tool-group-toggle");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+
     const toolGroupBody = page.locator(".tool-group-body");
+    await expect(toolGroupBody).not.toBeVisible();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(toolGroupBody).toBeVisible();
 
     // Should contain exactly 2 tool blocks inside the group
@@ -76,6 +83,8 @@ test.describe("Mixed content rendering", () => {
   test("tool block expands on click and text is selectable", async ({ page }) => {
     const sid = await selectSession(page);
     await expectSessionLoaded(page, sid, MIXED_CONTENT_DISPLAY_ROWS);
+
+    await page.locator(".tool-group-toggle").first().click();
 
     const toolBlock = page.locator(".tool-block").first();
     await expect(toolBlock).toBeVisible();
@@ -114,6 +123,7 @@ test.describe("Mixed content rendering", () => {
         await page.setViewportSize({ width, height: 900 });
         const sid = await selectSession(page);
         await expectSessionLoaded(page, sid, MIXED_CONTENT_DISPLAY_ROWS);
+        await page.locator(".tool-group-toggle").first().click();
         const pathTool = page
           .locator(".tool-block")
           .filter({
@@ -147,6 +157,8 @@ test.describe("Mixed content rendering", () => {
   test("text selection does not collapse tool block", async ({ page }) => {
     const sid = await selectSession(page);
     await expectSessionLoaded(page, sid, MIXED_CONTENT_DISPLAY_ROWS);
+
+    await page.locator(".tool-group-toggle").first().click();
 
     // Expand the tool block first
     const toolBlock = page.locator(".tool-block").first();
@@ -365,6 +377,7 @@ test.describe("retained tool images", () => {
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`/sessions/${sessionId}`);
+    await page.locator(".tool-group-toggle").click();
     await expect(page.locator(".tool-block")).toHaveCount(4);
 
     const retainedBlock = page

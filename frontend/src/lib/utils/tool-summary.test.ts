@@ -59,6 +59,30 @@ describe("summarizeToolCall", () => {
       ).toBe("$ ls -la");
     });
 
+    it("reads CommandLine and commandLine keys", () => {
+      expect(
+        summarizeToolCall(
+          call({
+            tool_name: "run_command",
+            category: "Bash",
+            input_json: JSON.stringify({
+              CommandLine: "git status",
+              WaitMsBeforeAsync: 5000,
+            }),
+          }),
+        ),
+      ).toBe("$ git status");
+      expect(
+        summarizeToolCall(
+          call({
+            tool_name: "run_command",
+            category: "Bash",
+            input_json: JSON.stringify({ commandLine: "git diff" }),
+          }),
+        ),
+      ).toBe("$ git diff");
+    });
+
     it("uses only the first line of a multiline command", () => {
       expect(
         summarizeToolCall(

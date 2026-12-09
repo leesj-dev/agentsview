@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { fileReferences } from "../../stores/file-references.svelte.js";
   import { m } from "../../i18n/index.js";
 </script>

@@ -70,6 +70,45 @@ afterEach(() => {
 });
 
 describe("ToolCallGroup", () => {
+  it("collapses multi-call groups by default and toggles open on click", async () => {
+    const messages = [makeToolMessage(7), makeToolMessage(9)];
+    const component = mount(ToolCallGroup, {
+      target: document.body,
+      props: { messages, timestamp: messages[0]!.timestamp },
+    });
+    await tick();
+
+    const toggle = document.querySelector<HTMLButtonElement>(".tool-group-toggle");
+    expect(toggle).not.toBeNull();
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector(".tool-group-body")).toBeNull();
+
+    toggle!.click();
+    await tick();
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(document.querySelector(".tool-group-body")).not.toBeNull();
+    expect(document.querySelectorAll(".group-member")).toHaveLength(2);
+
+    toggle!.click();
+    await tick();
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector(".tool-group-body")).toBeNull();
+    unmount(component);
+  });
+
+  it("keeps alwaysExpanded groups open", async () => {
+    const messages = [makeToolMessage(7), makeToolMessage(9)];
+    const component = mount(ToolCallGroup, {
+      target: document.body,
+      props: { messages, timestamp: messages[0]!.timestamp, alwaysExpanded: true },
+    });
+    await tick();
+
+    expect(document.querySelector(".tool-group-body")).not.toBeNull();
+    expect(document.querySelectorAll(".group-member")).toHaveLength(2);
+    unmount(component);
+  });
+
   it("copies links for each member and still copies the group", async () => {
     copyMock.mockClear();
     const messages = [makeToolMessage(7), makeToolMessage(9)];
@@ -78,6 +117,13 @@ describe("ToolCallGroup", () => {
       props: { messages, timestamp: messages[0]!.timestamp },
     });
     await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
+    await tick();
+    const firstRow = document.querySelector('[data-message-ordinal="7"] .tool-header-row')!;
+    const initialLink = firstRow.querySelector<HTMLButtonElement>(
+      'button[aria-label="Copy link to message"]',
+    )!;
+    expect(initialLink.querySelector("svg.lucide-link")).not.toBeNull();
     for (const ordinal of [7, 9]) {
       document
         .querySelector<HTMLButtonElement>(
@@ -89,10 +135,35 @@ describe("ToolCallGroup", () => {
         `${window.location.origin}/sessions/s1?msg=${ordinal}`,
       );
     }
+    expect(firstRow.querySelector('button[aria-label="Copied!"] svg.lucide-check')).not.toBeNull();
     document.querySelector<HTMLButtonElement>('[aria-label="Copy tool calls"]')!.click();
     await tick();
     expect(copyMock).toHaveBeenCalledTimes(3);
     expect(copyMock.mock.calls[2]![0]).not.toContain("?msg=");
+    unmount(component);
+  });
+
+  it("places the message link button in the parallel group's first call", async () => {
+    copyMock.mockClear();
+    const msg = makeToolMessage(11);
+    msg.tool_calls = [
+      { call_index: 0, category: "", tool_name: "Read" },
+      { call_index: 1, category: "", tool_name: "Grep" },
+    ];
+    const component = mount(ToolCallGroup, {
+      target: document.body,
+      props: { messages: [msg], timestamp: msg.timestamp },
+    });
+    await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
+    await tick();
+    const link = document.querySelector<HTMLButtonElement>(
+      '.pg-members .tool-header-row button[aria-label="Copy link to message"]',
+    );
+    expect(link).not.toBeNull();
+    link!.click();
+    await tick();
+    expect(copyMock).toHaveBeenCalledWith(`${window.location.origin}/sessions/s1?msg=11`);
     unmount(component);
   });
 
@@ -174,7 +245,8 @@ describe("ToolCallGroup", () => {
       if (label === "running") expect(actual).toMatch(/^running /);
       else if (label === "unknown") expect(actual).toBeUndefined();
       else expect(actual).toBe(label);
-      expect(document.querySelector(".group-label")?.textContent).toContain("1 tool call");
+      // A single call is just its row, without the group summary line.
+      expect(document.querySelector(".group-label")).toBeNull();
       unmount(component);
     },
   );
@@ -194,6 +266,13 @@ describe("ToolCallGroup", () => {
 
     await tick();
 
+    const collapsedDivider = document.querySelector(".read-progress-divider");
+    expect(collapsedDivider?.textContent).toContain("New messages");
+    expect(document.querySelector('[data-message-ordinal="2"]')).toBeNull();
+
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
+    await tick();
+
     const divider = document.querySelector(".read-progress-divider");
     expect(divider?.textContent).toContain("New messages");
     expect(document.querySelector('[data-message-ordinal="2"]')).not.toBeNull();
@@ -207,6 +286,8 @@ describe("ToolCallGroup", () => {
       target: document.body,
       props: { messages, timestamp: messages[0]!.timestamp },
     });
+    await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
     await tick();
     expect(shownOrdinals()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(document.querySelector(".group-label")?.textContent).toBe("12 tool calls");
@@ -234,6 +315,8 @@ describe("ToolCallGroup", () => {
       props: { messages, timestamp: messages[0]!.timestamp, sortNewestFirst: true },
     });
     await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
+    await tick();
     expect(shownOrdinals()).toEqual([9, 8, 7, 6, 5, 4, 3, 2]);
     unmount(component);
   });
@@ -244,6 +327,8 @@ describe("ToolCallGroup", () => {
       target: document.body,
       props: { messages, timestamp: messages[0]!.timestamp },
     });
+    await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
     await tick();
     // 3 + 3 + 3 = 9 calls shown: the third batch is not split at 8.
     expect(shownOrdinals()).toEqual([1, 2, 3]);
@@ -259,6 +344,8 @@ describe("ToolCallGroup", () => {
       props: { messages, timestamp: messages[0]!.timestamp },
     });
     await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
+    await tick();
     expect(shownOrdinals()).toHaveLength(8);
     expect(document.querySelector(".group-more")).toBeNull();
     unmount(component);
@@ -272,6 +359,8 @@ describe("ToolCallGroup", () => {
       props: { messages, timestamp: messages[0]!.timestamp },
     });
     await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
+    await tick();
     expect(shownOrdinals()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(footerButtons()).toEqual(["show 1 more call", "show all 12 calls", "show fewer"]);
     unmount(component);
@@ -283,6 +372,8 @@ describe("ToolCallGroup", () => {
       target: document.body,
       props: { messages, timestamp: messages[0]!.timestamp },
     });
+    await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
     await tick();
     for (const ordinal of [1, 2]) {
       const rows = document.querySelectorAll(
@@ -305,6 +396,8 @@ describe("ToolCallGroup", () => {
       props: { messages, timestamp: messages[0]!.timestamp },
     });
     await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
+    await tick();
     clickFooter("show 8 more calls");
     await tick();
     expect(shownOrdinals()).toHaveLength(16);
@@ -323,6 +416,8 @@ describe("ToolCallGroup", () => {
       props: { messages, timestamp: messages[0]!.timestamp },
     });
     await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
+    await tick();
     clickFooter("show fewer");
     await tick();
     expect(ui.selectedOrdinal).toBeNull();
@@ -337,6 +432,8 @@ describe("ToolCallGroup", () => {
       target: document.body,
       props: { messages, timestamp: messages[0]!.timestamp },
     });
+    await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
     await tick();
     clickFooter("show all 12 calls");
     await tick();
@@ -370,6 +467,9 @@ describe("ToolCallGroup", () => {
       props: { messages, timestamp: messages[0]!.timestamp },
     });
     await tick();
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
+    await tick();
+    rowClick.mockClear();
     clickFooter("show 4 more calls");
     await tick();
     expect(rowClick).not.toHaveBeenCalled();

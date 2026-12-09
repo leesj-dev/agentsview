@@ -7,7 +7,7 @@ import { ALL_BLOCK_TYPES } from "../stores/ui.svelte.js";
 import { projectSessionScope } from "../search/session-scope.js";
 import { hasVisibleSegments } from "./content-parser.js";
 import { buildDisplayItems } from "./display-items.js";
-import { isHookSuccessMessage, isSystemMessage } from "./messages.js";
+import { isHookProblemMessage, isHookSuccessMessage, isSystemMessage } from "./messages.js";
 import { filterDisplayItemsByTranscriptMode } from "./transcript-mode.js";
 
 const hookSubtypes = [
@@ -17,13 +17,16 @@ const hookSubtypes = [
   "stop_hook_summary",
 ];
 
-const hook = (subtype = "hook_success") =>
+const hook = (
+  subtype = "hook_success",
+  content = "Hook name: Example\n\nStdout:\n  中文 e\u0301 <script>literal</script>\n",
+) =>
   msg({
     ordinal: 2,
     is_system: true,
     source_type: subtype === "stop_hook_summary" ? "system" : "attachment",
     source_subtype: subtype,
-    content: "Hook name: Example\n\nStdout:\n  中文 e\u0301 <script>literal</script>\n",
+    content,
   });
 
 let component: ReturnType<typeof mount> | undefined;
@@ -84,6 +87,36 @@ describe("hook filters", () => {
   it("belongs to the Hooks filter independently of the role and system filters", () => {
     expect(hasVisibleSegments(hook(), (t) => t === "hook")).toBe(true);
     expect(hasVisibleSegments(hook(), (t) => t !== "hook")).toBe(false);
+  });
+
+  it.each([
+    ["a cancelled hook", hook("hook_cancelled", "Hook name: Example\n\nTimed out")],
+    ["stop hook errors", hook("stop_hook_summary", "Hook event: Stop\n\nHook errors:\nexit 2")],
+    ["a blocking stop hook", hook("stop_hook_summary", "Hook event: Stop\n\nAssistant blocked")],
+    ["a stop reason", hook("stop_hook_summary", "Hook event: Stop\n\nStop reason: checks failed")],
+  ])("keeps %s visible when the Hooks filter is off", (_, problem) => {
+    expect(isHookProblemMessage(problem)).toBe(true);
+    expect(hasVisibleSegments(problem, (t) => t !== "hook")).toBe(true);
+  });
+
+  it.each([
+    ["successful output", hook()],
+    ["additional context", hook("hook_additional_context", "Content:\nremember this")],
+    [
+      "a stop hook that let the assistant continue",
+      hook("stop_hook_summary", "Hook event: Stop\n\nAssistant allowed to continue"),
+    ],
+  ])("hides %s with the Hooks filter", (_, routine) => {
+    expect(isHookProblemMessage(routine)).toBe(false);
+    expect(hasVisibleSegments(routine, (t) => t !== "hook")).toBe(false);
+  });
+
+  it("marks a problem hook card as a warning", () => {
+    component = mount(SystemBoundaryCard, {
+      target: document.body,
+      props: { subtype: "hook_cancelled", content: "Timed out", timestamp: "" },
+    });
+    expect(document.querySelector(".system-boundary.warning")).not.toBeNull();
   });
 
   it("uses the same filter for projected transcript rows", () => {

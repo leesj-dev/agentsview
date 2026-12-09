@@ -12,7 +12,11 @@ import type { BlockType } from "../stores/ui.svelte.js";
 import { hasVisibleSegments } from "../utils/content-parser.js";
 import { buildDisplayItems, type DisplayItem } from "../utils/display-items.js";
 import { isSkillInvocationMessage, isSystemMessage } from "../utils/messages.js";
-import { filterDisplayItemsByTranscriptMode } from "../utils/transcript-mode.js";
+import {
+  filterDisplayItemsByTranscriptMode,
+  turnWorkByPrompt,
+  type TurnWork,
+} from "../utils/transcript-mode.js";
 import type { SearchBlockKind } from "./block-text.js";
 
 export interface SessionScopeInput {
@@ -27,6 +31,8 @@ export interface SessionScopeInput {
   keepAnswerBeforeTrailingTools?: boolean;
   /** Linked message to keep in the transcript even when filters hide it. */
   revealOrdinal?: number;
+  /** Focused mode: prompts, by ordinal, whose folded work is shown. */
+  expandedTurns?: ReadonlySet<number>;
 }
 
 export interface SessionScope {
@@ -36,6 +42,8 @@ export interface SessionScope {
   revealedOrdinal?: number;
   /** Display items normal mode renders under the same block filters. */
   normalItems: DisplayItem[];
+  /** Focused mode: the work folded under each prompt, by prompt ordinal. */
+  turnWork: Map<number, TurnWork>;
   /** Messages reachable through `items`, in transcript order and deduplicated. */
   messages: Message[];
   /** Whether an included message can contribute this block kind to search. */
@@ -129,20 +137,27 @@ export function projectSessionScope(input: SessionScopeInput): SessionScope {
     });
 
   const normalItems = hasBlockFilters ? visibleItems(filteredItems) : baseItems;
+  const focusedItems = (expandedTurns?: ReadonlySet<number>): DisplayItem[] =>
+    hasBlockFilters
+      ? visibleItems(
+          filterDisplayItemsByTranscriptMode(filteredItems, "focused", {
+            keepAnswerBeforeTrailingTools: input.keepAnswerBeforeTrailingTools,
+            isMessageVisible: messageVisible,
+            expandedTurns,
+          }),
+        )
+      : filterDisplayItemsByTranscriptMode(baseItems, "focused", {
+          keepAnswerBeforeTrailingTools: input.keepAnswerBeforeTrailingTools,
+          expandedTurns,
+        });
   let items: DisplayItem[];
+  let turnWork = new Map<number, TurnWork>();
   if (transcriptMode === "normal") {
     items = normalItems;
-  } else if (!hasBlockFilters) {
-    items = filterDisplayItemsByTranscriptMode(baseItems, "focused", {
-      keepAnswerBeforeTrailingTools: input.keepAnswerBeforeTrailingTools,
-    });
   } else {
-    items = visibleItems(
-      filterDisplayItemsByTranscriptMode(filteredItems, "focused", {
-        keepAnswerBeforeTrailingTools: input.keepAnswerBeforeTrailingTools,
-        isMessageVisible: messageVisible,
-      }),
-    );
+    const folded = focusedItems();
+    turnWork = turnWorkByPrompt(normalItems, folded);
+    items = input.expandedTurns?.size ? focusedItems(input.expandedTurns) : folded;
   }
 
   // A linked message the filters hide gets its own unfiltered row, so the link
@@ -186,6 +201,7 @@ export function projectSessionScope(input: SessionScopeInput): SessionScope {
     items,
     revealedOrdinal: revealBlocks ? revealed?.ordinal : undefined,
     normalItems,
+    turnWork,
     messages,
     // Skill expansions are never searchable, whether they render on their own
     // row or attached to the prompt that follows them.

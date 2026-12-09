@@ -12,7 +12,7 @@
     flex-shrink: 0;
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
     background: var(--kit-tone, var(--text-muted));
   }
 

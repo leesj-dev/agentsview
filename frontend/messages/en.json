@@ -58,8 +58,8 @@
   "nav_search_sessions_shortcut": "Search sessions ({shortcut})",
   "header_transcript_visibility": "Block Visibility",
   "header_transcript_show_all": "Show all",
-  "header_view_trigger": "View: {layout}",
-  "header_view_trigger_focused": "View: {layout} · Prompts and answers",
+  "header_view_trigger": "{layout}",
+  "header_view_trigger_focused": "{layout} · Prompts and answers",
   "header_view_trigger_label": "Transcript view: {layout}",
   "header_view_trigger_label_focused": "Transcript view: {layout}, prompts and answers",
   "header_view_menu_label": "Transcript view",
@@ -3447,7 +3447,31 @@
   "settings_privacy_saving": "Saving…",
   "settings_privacy_discard": "Discard",
   "settings_privacy_restart_notice": "Saved changes apply after AgentsView restarts.",
+  "header_view_prefix": "View",
+  "header_view_trigger_focused_default_layout": "· Prompts and answers",
   "command_palette_semantic_copy_command": "Copy command",
+  "transcript_worked_for": [
+    {
+      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Worked for {duration} · {count} step",
+        "countPlural=other": "Worked for {duration} · {count} steps"
+      }
+    }
+  ],
+  "message_show_more": "Show more",
+  "message_show_less": "Show less",
+  "transcript_worked_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} step of work",
+        "countPlural=other": "{count} steps of work"
+      }
+    }
+  ],
   "sidebar_row_user_message_count": [
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
@@ -3458,5 +3482,7 @@
       }
     }
   ],
+  "session_vitals_repository_copied": "Repository copied",
+  "session_vitals_worktree_copied": "Worktree copied",
   "import_sync_copy_command": "Copy command"
 }

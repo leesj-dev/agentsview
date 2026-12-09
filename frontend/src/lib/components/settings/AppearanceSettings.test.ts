@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import AppearanceSettings from "./AppearanceSettings.svelte";
 import { SettingsService } from "../../api/generated/index";
-import { messageColors } from "../../stores/messageColors.svelte.js";
 import { settings } from "../../stores/settings.svelte.js";
 import { sync } from "../../stores/sync.svelte.js";
 import { ui } from "../../stores/ui.svelte.js";
@@ -49,7 +48,6 @@ describe("AppearanceSettings", () => {
   });
 
   afterEach(() => {
-    messageColors.applyPreset("default");
     ui.setZoomLevel(100);
     ui.renderUnknownXmlBlocksAsPreformatted = false;
     ui.alwaysShowYear = false;
@@ -115,7 +113,7 @@ describe("AppearanceSettings", () => {
     ui.setZoomLevel(120);
     const { getByTitle, getByRole, getAllByRole, queryByText } = render(AppearanceSettings);
     expect(getByTitle("Zoom").textContent).toContain("120%");
-    expect(getByRole("button", { name: "Zoom 120%" })).toBeTruthy();
+    expect(getByRole("combobox", { name: "Zoom" }).textContent).toContain("120%");
     expect(queryByText("Text size")).toBeNull();
     expect(queryByText("Desktop zoom")).toBeNull();
     await fireEvent.click(getByTitle("Zoom"));
@@ -134,7 +132,7 @@ describe("AppearanceSettings", () => {
       "200%",
     ]);
     expect(getByRole("option", { name: "120%" }).getAttribute("aria-selected")).toBe("true");
-    await fireEvent.mouseDown(getByRole("option", { name: "150%" }));
+    await fireEvent.pointerUp(getByRole("option", { name: "150%" }));
     await waitFor(() => expect(getByTitle("Zoom").textContent).toContain("150%"));
     expect(ui.zoomLevel).toBe(150);
     expect(localStorage.getItem("agentsview-zoom-level")).toBe("150");
@@ -148,9 +146,9 @@ describe("AppearanceSettings", () => {
     settings.readOnly = true;
     const { getByRole, getByTitle } = render(AppearanceSettings);
 
-    expect((getByRole("button", { name: "Zoom 100%" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((getByRole("combobox", { name: "Zoom" }) as HTMLButtonElement).disabled).toBe(false);
     await fireEvent.click(getByTitle("Zoom"));
-    await fireEvent.mouseDown(getByRole("option", { name: "120%" }));
+    await fireEvent.pointerUp(getByRole("option", { name: "120%" }));
     await waitFor(() => expect(getByTitle("Zoom").textContent).toContain("120%"));
     expect(ui.zoomLevel).toBe(120);
     expect(settingsService.putApiV1Settings).not.toHaveBeenCalled();
@@ -177,7 +175,7 @@ describe("AppearanceSettings", () => {
     const paletteSave = settings.save({ chart_palette: "matplotlib" });
     const { getByRole, getByTitle } = render(AppearanceSettings);
     await fireEvent.click(getByTitle("Zoom"));
-    await fireEvent.mouseDown(getByRole("option", { name: "120%" }));
+    await fireEvent.pointerUp(getByRole("option", { name: "120%" }));
 
     await waitFor(() => expect(getByTitle("Zoom").textContent).toContain("120%"));
     expect(ui.zoomLevel).toBe(120);
@@ -188,17 +186,6 @@ describe("AppearanceSettings", () => {
     expect(settingsService.putApiV1Settings).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem("agentsview-zoom-level")).toBe("120");
     await waitFor(() => expect(settings.saving).toBe(false));
-  });
-
-  it("rejects an unlisted percentage and shows localized empty text", async () => {
-    const { getByTitle, getByRole, getByText, queryAllByRole } = render(AppearanceSettings);
-    await fireEvent.click(getByTitle("Zoom"));
-    const input = getByRole("combobox", { name: "Zoom" });
-    await fireEvent.input(input, { target: { value: "133" } });
-    expect(getByText("No matches")).toBeTruthy();
-    expect(queryAllByRole("option")).toHaveLength(0);
-    await fireEvent.keyDown(input, { key: "Enter" });
-    expect(ui.zoomLevel).toBe(100);
   });
 
   it("toggles the year display", async () => {
@@ -275,66 +262,5 @@ describe("AppearanceSettings", () => {
     await waitFor(() =>
       expect(getByRole("radio", { name: "Matplotlib" }).getAttribute("aria-checked")).toBe("true"),
     );
-  });
-
-  describe("message colors", () => {
-    it("applies the color-blind preset to every role and turns on patterns", async () => {
-      const { getByRole, getAllByRole } = render(AppearanceSettings);
-      const reset = getByRole("button", { name: "Reset to defaults" }) as HTMLButtonElement;
-      expect(reset.disabled).toBe(true);
-      // Chart colors has a "Color-blind safe" option too.
-      const preset = within(getByRole("radiogroup", { name: "Message color preset" }));
-
-      await fireEvent.click(preset.getByRole("radio", { name: "Color-blind safe" }));
-
-      const userField = within(getByRole("group", { name: "Color for User messages" }));
-      expect(userField.getByRole("textbox", { name: "Hex color" })).toHaveProperty(
-        "value",
-        "#0072b2",
-      );
-      expect(
-        getByRole("switch", { name: "Mark message types with line patterns as well as color" }),
-      ).toHaveProperty("checked", true);
-      expect(
-        preset.getByRole("radio", { name: "Color-blind safe" }).getAttribute("aria-checked"),
-      ).toBe("true");
-      expect(getAllByRole("button", { name: /^Reset color for / })).toHaveLength(5);
-      expect(reset.disabled).toBe(false);
-    });
-
-    it("warns which modes a hard-to-read color fails in", async () => {
-      const { getByRole, queryByText } = render(AppearanceSettings);
-      const group = within(getByRole("group", { name: "Color for User messages" }));
-      const hex = group.getByRole("textbox", { name: "Hex color" });
-
-      await fireEvent.input(hex, { target: { value: "#f0e442" } });
-      await fireEvent.change(hex, { target: { value: "#f0e442" } });
-
-      const warning = await waitFor(() => {
-        const node = queryByText(/color marker may be hard to see/);
-        expect(node).not.toBeNull();
-        return node!;
-      });
-      expect(warning.textContent).toContain("light mode and high-contrast light mode");
-      expect(warning.textContent).toContain("needs 3:1");
-      expect(hex.getAttribute("aria-invalid")).toBe("true");
-      expect(document.getElementById(hex.getAttribute("aria-describedby")!)?.textContent).toContain(
-        "hard to see",
-      );
-      expect(getByRole("radio", { name: "Custom" }).getAttribute("aria-checked")).toBe("true");
-    });
-
-    it("resets one role back to the theme color", async () => {
-      messageColors.setColor("tool", "#f0e442");
-      const { getByRole, queryByText } = render(AppearanceSettings);
-
-      await fireEvent.click(getByRole("button", { name: "Reset color for Tool calls" }));
-
-      const group = within(getByRole("group", { name: "Color for Tool calls" }));
-      // --accent-amber in the light theme.
-      expect(group.getByRole("textbox", { name: "Hex color" })).toHaveProperty("value", "#a64b08");
-      expect(queryByText(/hard to see|hard to read/)).toBeNull();
-      expect(messageColors.isDefault).toBe(true);
-    });
   });
 });

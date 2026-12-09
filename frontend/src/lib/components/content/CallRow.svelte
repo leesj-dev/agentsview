@@ -120,7 +120,7 @@
     align-items: center;
     padding: 4px 5px;
     font-size: 10px;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     position: relative;
   }
   .call.untimed {
@@ -174,7 +174,7 @@
   .call .cn {
     font-family: ui-monospace, monospace;
     font-size: 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   .call .ca {
     font-family: ui-monospace, monospace;
@@ -187,7 +187,7 @@
   .call .cbar-wrap {
     height: 9px;
     background: transparent;
-    border-radius: 1px;
+    border-radius: var(--ui-radius-mark);
     position: relative;
     overflow: hidden;
   }
@@ -196,7 +196,7 @@
     left: 0;
     top: 0;
     bottom: 0;
-    border-radius: 1px;
+    border-radius: var(--ui-radius-mark);
   }
   .call.slow .cbar-wrap {
     background: var(--slow-bg);
@@ -219,7 +219,7 @@
     display: inline-block;
     width: 4px;
     height: 4px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
     background: var(--slow-fg);
   }
   .call .cd.live {

@@ -197,7 +197,7 @@
   }
   .signal-panel-label {
     color: var(--text-secondary);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   .signal-row {
     display: flex;
@@ -217,7 +217,7 @@
   .score-text {
     color: var(--text-primary);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
   }
   .outcome {
@@ -236,7 +236,7 @@
   }
   .basis-heading {
     color: var(--text-secondary);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     margin-right: 2px;
   }
   /* Neutral, so the factors read as labels rather than links. */
@@ -245,7 +245,7 @@
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
     color: var(--text-secondary);
-    border-radius: 3px;
+    border-radius: var(--ui-radius-inline);
     font-size: 11px;
     cursor: help;
   }
@@ -255,7 +255,7 @@
       in srgb, var(--accent-amber) 18%, transparent
     );
     color: var(--accent-amber);
-    border-radius: 3px;
+    border-radius: var(--ui-radius-inline);
     font-size: 11px;
   }
   .compaction-chip.mid-task {
@@ -278,7 +278,7 @@
   }
   .penalties-heading {
     color: var(--text-secondary);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   .penalty {
     display: flex;
@@ -287,7 +287,7 @@
   }
   .penalty-value {
     color: var(--accent-red);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   .penalty-label {
     color: var(--text-secondary);

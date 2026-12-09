@@ -2,7 +2,7 @@
 <!-- ABOUTME: Each preview opens the image at full size in a dialog. -->
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import { Modal } from "@kenn-io/kit-ui";
+  import Dialog from "../ui/Dialog.svelte";
   import { m } from "../../i18n/index.js";
   import { assetImageSource, loadAssetImages } from "../../utils/markdown.js";
   import { ui } from "../../stores/ui.svelte.js";
@@ -63,7 +63,7 @@
 </div>
 {#if openSource !== null}
   <div {@attach attachToBody}>
-    <Modal ariaLabel={alt} closable={false} maxWidth="calc(100vw - 32px)" onclose={close}>
+    <Dialog ariaLabel={alt} closable={false} maxWidth="calc(100vw - 32px)" onclose={close}>
       <button
         type="button"
         class="tool-image-full"
@@ -73,7 +73,7 @@
       >
         <img src={openSource} {alt} />
       </button>
-    </Modal>
+    </Dialog>
   </div>
 {/if}
 

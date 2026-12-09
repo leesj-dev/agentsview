@@ -1,13 +1,11 @@
 <script lang="ts">
-  import {
-    Menu,
-    MenuContent,
-    MenuItem,
-    MenuRadioGroup,
-    MenuRadioItem,
-    MenuSeparator,
-    MenuTrigger,
-  } from "@kenn-io/kit-ui";
+  import Menu from "../ui/Menu.svelte";
+  import MenuContent from "../ui/MenuContent.svelte";
+  import MenuItem from "../ui/MenuItem.svelte";
+  import MenuRadioGroup from "../ui/MenuRadioGroup.svelte";
+  import MenuRadioItem from "../ui/MenuRadioItem.svelte";
+  import MenuSeparator from "../ui/MenuSeparator.svelte";
+  import MenuTrigger from "../ui/MenuTrigger.svelte";
   import { m } from "../../i18n/index.js";
   import { CheckIcon, ChevronDownIcon, LayoutListIcon } from "../../icons.js";
   import {
@@ -56,41 +54,45 @@
   );
   const filtered = $derived(ui.hasBlockFilters);
   const focused = $derived(ui.transcriptMode === "focused");
-  const labelFor = (layout: string, inFocus: boolean) =>
-    inFocus ? m.header_view_trigger_focused({ layout }) : m.header_view_trigger({ layout });
-  const triggerText = $derived(labelFor(layoutName, focused));
+  // The default layout is left unnamed so the trigger does not read as
+  // "every view setting is at its default": Reading width also starts at
+  // Default, and the trigger does not show it.
+  const labelFor = (layout: MessageLayout, name: string, inFocus: boolean) => {
+    if (layout === "default") return inFocus ? m.header_view_trigger_focused_default_layout() : "";
+    return inFocus ? m.header_view_trigger_focused({ layout: name }) : m.header_view_trigger({ layout: name });
+  };
+  // The prefix names the control in muted ink; the value carries the weight.
+  const triggerValue = $derived(labelFor(ui.messageLayout, layoutName, focused));
+  const triggerText = $derived(
+    triggerValue ? `${m.header_view_prefix()} ${triggerValue}` : m.header_view_prefix(),
+  );
 </script>
 
 <!-- A schematic of each layout, drawn as vectors so it stays sharp at any
-     display scale. Each one shows what sets the layout apart: Default has
-     roomy cards with role icons and a tool block, Compact stacks more,
-     tighter cards without icons, Stream drops the headers and cards around
-     open prose, and Skim reduces every message and tool call to one line. -->
+     display scale. Each one shows what sets the layout apart: Default puts
+     the prompt in a bubble on the right with open prose and branched tool
+     rows below, Compact packs the same tighter, Stream runs the prompt as a
+     full-width band over one column of prose, and Skim reduces every
+     message and tool call to one line. -->
 {#snippet preview(layout: MessageLayout)}
   <svg class="preview" viewBox="0 0 48 32" aria-hidden="true">
     {#if layout === "default"}
-      <rect class="card" x="2" y="2" width="44" height="10" />
-      <rect class="rail-user" x="2" y="2" width="1.5" height="10" />
-      <circle class="dot-user" cx="6.5" cy="5" r="1.5" />
-      <rect class="head-user" x="9.5" y="4.2" width="9" height="1.6" />
-      <rect class="text" x="5" y="8.2" width="34" height="1.6" />
-      <rect class="card" x="2" y="14" width="44" height="16" />
-      <rect class="rail" x="2" y="14" width="1.5" height="16" />
-      <circle class="dot" cx="6.5" cy="17" r="1.5" />
-      <rect class="head" x="9.5" y="16.2" width="11" height="1.6" />
-      <rect class="text" x="5" y="20.2" width="36" height="1.6" />
-      <rect class="tool" x="5" y="23.5" width="38" height="4.5" rx="0.5" />
-      <rect class="row" x="7" y="25" width="22" height="1.4" />
+      <rect class="bubble" x="22" y="3" width="23" height="6" rx="3" />
+      <rect class="text" x="3" y="13" width="38" height="1.6" />
+      <rect class="text" x="3" y="16.5" width="30" height="1.6" />
+      <path class="branch" d="M4.5 21v5.5a1.5 1.5 0 0 0 1.5 1.5h2M4.5 22.5a1.5 1.5 0 0 0 1.5 1.5h2" />
+      <rect class="row" x="10" y="23.3" width="14" height="1.4" />
+      <rect class="row" x="10" y="27.3" width="18" height="1.4" />
     {:else if layout === "compact"}
-      {#each [2, 9.5, 17, 24.5] as y, index (y)}
-        <rect class="card" x="2" y={y} width="44" height="6" />
-        <rect class={index === 0 ? "rail-user" : "rail"} x="2" y={y} width="1" height="6" />
-        <rect class={index === 0 ? "head-user" : "head"} x="4" y={y + 1.2} width="6" height="1.1" />
-        <rect class={index === 2 ? "row" : "text"} x="4" y={y + 3.5} width={[36, 40, 26, 32][index]} height="1.2" />
-      {/each}
+      <rect class="bubble" x="24" y="2" width="21" height="4.5" rx="2.25" />
+      <rect class="text" x="3" y="9" width="38" height="1.2" />
+      <rect class="text" x="3" y="11.6" width="32" height="1.2" />
+      <rect class="row" x="6" y="14.5" width="16" height="1.2" />
+      <rect class="bubble" x="28" y="18" width="17" height="4.5" rx="2.25" />
+      <rect class="text" x="3" y="25" width="36" height="1.2" />
+      <rect class="text" x="3" y="27.6" width="26" height="1.2" />
     {:else if layout === "stream"}
-      <rect class="user-wash" x="2" y="2" width="44" height="8" />
-      <rect class="rail-user" x="2" y="2" width="1" height="8" />
+      <rect class="bubble" x="2" y="2" width="44" height="8" rx="1.5" />
       <rect class="text" x="5" y="5.2" width="30" height="1.6" />
       <rect class="text" x="5" y="13.5" width="38" height="1.6" />
       <rect class="text" x="5" y="17.5" width="32" height="1.6" />
@@ -99,8 +101,8 @@
     {:else}
       {#each [2.5, 6.5, 10.5, 14.5, 18.5, 22.5, 26.5] as y, index (y)}
         {@const tool = index % 3 === 1}
-        <rect class={index === 0 ? "rail-user" : tool ? "row" : "rail"} x="3" y={y} width="1.5" height="3" />
-        <rect class={tool ? "row" : "text"} x="6.5" y={y + 0.8} width={[36, 22, 32, 38, 20, 34, 28][index]} height="1.4" />
+        {#if index === 0}<rect class="bubble" x="2" y={y - 0.5} width="44" height="3" />{/if}
+        <rect class={tool ? "row" : "text"} x={tool ? 7 : 4} y={y + 0.8} width={[36, 22, 32, 38, 20, 34, 28][index]} height="1.4" />
       {/each}
     {/if}
   </svg>
@@ -114,32 +116,29 @@
       ? m.header_view_trigger_label_focused({ layout: layoutName })
       : m.header_view_trigger_label({ layout: layoutName })}
   >
-    <!-- Hidden copies of the label for every layout in both modes share
-         one grid cell with the visible label, so the trigger is as wide as
-         its widest label in the current language. Switching layouts or
-         modes does not move its neighbors. -->
+    <!-- Hidden copies of the label for every layout in the current mode
+         share one grid cell with the visible label, so the trigger is as
+         wide as its widest label in the current language. Switching layouts
+         does not move its neighbors. Focus mode's longer labels are left
+         out: reserving them would cost the header about 200px all the time
+         to keep a rarely toggled mode from shifting the controls. -->
     <span class="view-trigger-label-box">
       {#each LAYOUTS as layout (layout.id)}
-        {#each [false, true] as inFocus (inFocus)}
-          <span class="view-trigger-sizer" aria-hidden="true">{labelFor(layout.name(), inFocus)}</span>
-        {/each}
+        <span class="view-trigger-sizer" aria-hidden="true">{[m.header_view_prefix(), labelFor(layout.id, layout.name(), focused)].filter(Boolean).join(" ")}</span>
       {/each}
-      <!-- The icon, dot, and chevron travel with the visible label, which
+      <!-- The icon and chevron travel with the visible label, which
            sits at the end of the reserved width: the quiet space falls on
            the title side, and the label stays beside the follow and sort
            controls. -->
       <span class="view-trigger-current">
         <LayoutListIcon size="14" strokeWidth="1.75" aria-hidden="true" />
-        <span class="view-trigger-text">{triggerText}</span>
-        <!-- Always laid out, so showing it does not change the trigger's
-             width. -->
-        <span class="view-filter-dot" class:shown={filtered} aria-hidden="true"></span>
+        <span class="view-trigger-text"><span class="view-trigger-prefix">{m.header_view_prefix()}</span>{#if triggerValue}{" "}<span class="view-trigger-value">{triggerValue}</span>{/if}</span>
         <ChevronDownIcon size="12" strokeWidth="2" aria-hidden="true" />
       </span>
     </span>
   </MenuTrigger>
   <MenuContent ariaLabel={m.header_view_menu_label()} class="view-menu">
-    <div class="view-heading" role="presentation">{m.header_view_layout_heading()}</div>
+    <div class="ui-menu__heading" role="presentation">{m.header_view_layout_heading()}</div>
     <MenuRadioGroup
       value={ui.messageLayout}
       onchange={(value) => ui.setLayout(value as MessageLayout)}
@@ -160,7 +159,7 @@
       {/each}
     </MenuRadioGroup>
     <MenuSeparator />
-    <div class="view-heading" role="presentation">{m.appearance_reading_width()}</div>
+    <div class="ui-menu__heading" role="presentation">{m.appearance_reading_width()}</div>
     <MenuRadioGroup
       value={ui.readingWidth}
       onchange={(value) => ui.setReadingWidth(value as ReadingWidth)}
@@ -175,7 +174,7 @@
       {/each}
     </MenuRadioGroup>
     <MenuSeparator />
-    <div class="view-heading" role="presentation">{m.header_view_mode_heading()}</div>
+    <div class="ui-menu__heading" role="presentation">{m.header_view_mode_heading()}</div>
     <MenuRadioGroup
       value={ui.transcriptMode}
       onchange={(value) => ui.setTranscriptMode(value as TranscriptMode)}
@@ -190,7 +189,7 @@
       {/each}
     </MenuRadioGroup>
     <MenuSeparator />
-    <div class="view-heading" role="presentation">{m.header_transcript_visibility()}</div>
+    <div class="ui-menu__heading" role="presentation">{m.header_transcript_visibility()}</div>
     {#each ALL_BLOCK_TYPES as block (block)}
       <MenuItem
         checked={ui.isBlockVisible(block)}
@@ -244,16 +243,26 @@
      reserved for the longest label, so it never reads as an empty field.
      Hover and the open menu draw a fill around the visible label instead.
      The selector outranks kit-ui's trigger rules. */
-  :global(:root .kit-menu__trigger.view-trigger),
-  :global(:root .kit-menu__trigger.view-trigger:hover),
-  :global(:root .kit-menu__trigger.view-trigger[aria-expanded="true"]) {
+  :global(:root .ui-menu__trigger.view-trigger),
+  :global(:root .ui-menu__trigger.view-trigger:hover),
+  :global(:root .ui-menu__trigger.view-trigger[aria-expanded="true"]) {
     background: transparent;
     border-color: transparent;
     box-shadow: none;
   }
 
-  :global(.kit-menu__trigger.view-trigger:not(:hover):not([aria-expanded="true"])) {
+  :global(.ui-menu__trigger.view-trigger:not(:hover):not([aria-expanded="true"])) {
     color: var(--text-secondary);
+  }
+
+  .view-trigger-prefix {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .view-trigger-value {
+    font-weight: 500;
+    color: var(--text-primary);
   }
 
   /* Hug the visible label so the fill does not span the reserved width. */
@@ -264,8 +273,8 @@
     transition: background var(--transition-fast, 0.1s), box-shadow var(--transition-fast, 0.1s);
   }
 
-  :global(.kit-menu__trigger.view-trigger:hover) .view-trigger-current,
-  :global(.kit-menu__trigger.view-trigger[aria-expanded="true"]) .view-trigger-current {
+  :global(.ui-menu__trigger.view-trigger:hover) .view-trigger-current,
+  :global(.ui-menu__trigger.view-trigger[aria-expanded="true"]) .view-trigger-current {
     background: var(--bg-surface-hover);
     box-shadow:
       0 0 0 4px var(--bg-surface-hover),
@@ -275,7 +284,7 @@
   /* The chosen layout and content mode are marked by the check and a
      medium-weight name. Rows keep the plain item styling of the Resume and
      More menus, so a row fill only ever means hover or keyboard focus. */
-  :global(.view-menu .kit-menu__radio-item[aria-checked="true"]) .option-name {
+  :global(.view-menu .ui-menu__radio-item[aria-checked="true"]) .option-name {
     font-weight: var(--selected-strong-weight);
   }
 
@@ -308,12 +317,11 @@
   }
 
   /* Each sizer reserves the icon before the label (14px and a 6px gap)
-     and the dot and chevron after it: two 6px gaps, the 6px dot, and the
-     12px chevron. */
+     and the chevron after it: a 6px gap and the 12px chevron. */
   .view-trigger-sizer {
     visibility: hidden;
     padding-left: 20px;
-    padding-right: 30px;
+    padding-right: 18px;
   }
 
   .view-trigger-current {
@@ -328,7 +336,7 @@
 
   /* Phones put the trigger in the top bar beside its actions, where the
      reserved label width pushed them off screen. There the trigger shows
-     only its icon, filter dot, and chevron; the tooltip and accessible
+     only its icon and chevron; the tooltip and accessible
      name still carry the label. Matches the 760px mobile layout query. */
   @media (max-width: 760px) {
     .view-trigger-sizer,
@@ -341,20 +349,6 @@
     flex-shrink: 0;
   }
 
-  /* Hidden block types get a small accent dot; amber is avoided because it
-     marks tool calls in the transcript. */
-  .view-filter-dot {
-    width: 6px;
-    height: 6px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: transparent;
-  }
-
-  .view-filter-dot.shown {
-    background: var(--accent-blue);
-  }
-
   /* The block toggles' icon slot matches the radio items' 12px check
      slot, so all three sections share one indent. Every section marks its
      selection with the same check. */
@@ -363,17 +357,8 @@
     --menu-icon-width: 12px;
   }
 
-  :global(.view-menu .kit-menu__radio-content) {
+  :global(.view-menu .ui-menu__radio-content) {
     flex: 1;
-  }
-
-  .view-heading {
-    padding: 6px 10px 2px;
-    font-size: var(--font-size-2xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
   }
 
   .option {
@@ -408,19 +393,12 @@
     height: 32px;
     flex-shrink: 0;
     border: 1px solid var(--border-muted);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     background: var(--bg-primary);
   }
 
-  .preview .card { fill: var(--text-primary); opacity: 0.05; }
+  .preview .bubble { fill: var(--text-primary); opacity: 0.1; }
   .preview .text { fill: var(--text-secondary); opacity: 0.55; }
-  .preview .head,
-  .preview .dot { fill: var(--accent-purple); opacity: 0.75; }
-  .preview .head-user,
-  .preview .dot-user { fill: var(--accent-blue); opacity: 0.85; }
-  .preview .row { fill: var(--accent-amber); opacity: 0.75; }
-  .preview .tool { fill: var(--text-primary); opacity: 0.07; }
-  .preview .rail { fill: var(--accent-purple); opacity: 0.6; }
-  .preview .rail-user { fill: var(--accent-blue); }
-  .preview .user-wash { fill: var(--accent-blue); opacity: 0.12; }
+  .preview .row { fill: var(--text-muted); opacity: 0.55; }
+  .preview .branch { fill: none; stroke: var(--text-muted); stroke-width: 0.6; opacity: 0.7; }
 </style>

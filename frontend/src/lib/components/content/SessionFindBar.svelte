@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { Button, FindBar, IconButton } from "@kenn-io/kit-ui";
+  import { FindBar } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
   import { inSessionSearch } from "../../stores/inSessionSearch.svelte.js";
   import { protectFindInput } from "../../search/find-input.js";
   import { WholeWordIcon } from "../../icons.js";
@@ -116,7 +118,7 @@
     min-width: 0;
     padding-inline-end: 4px;
     border: 1px solid var(--border-default);
-    border-radius: var(--radius-md, 6px);
+    border-radius: var(--radius-md);
     background: var(--bg-surface);
   }
   .find-field:focus-within { border-color: var(--accent-blue); }
@@ -124,7 +126,7 @@
   .find-input :global(.kit-find-bar--pinned),
   .find-input :global(.kit-find-bar--pinned:focus-within) {
     border: none;
-    border-radius: var(--radius-md, 6px);
+    border-radius: var(--radius-md);
     background: transparent;
   }
   .find-divider {

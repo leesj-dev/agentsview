@@ -64,10 +64,10 @@ const MAX_DIFF_LINES = 200;
 const INTERNAL_PARAMS = new Set(["agent__intent", "_i"]);
 
 /** Bash parameters shown in the body or the description field. */
-const BASH_BODY_PARAMS = new Set(["command", "cmd", "description"]);
+const BASH_BODY_PARAMS = new Set(["command", "cmd", "CommandLine", "commandLine", "description"]);
 
 /** Bash parameters that name a directory. */
-const BASH_PATH_PARAMS = new Set(["cwd", "workdir", "dir", "directory"]);
+const BASH_PATH_PARAMS = new Set(["cwd", "Cwd", "workdir", "dir", "directory"]);
 
 const SHELL_SAFE_ARG = /^[\w@%+=:,./-]+$/;
 
@@ -78,7 +78,7 @@ function shellQuote(arg: string): string {
 /** The shell command a Bash call ran, or null when it names none. An
  *  argument array is quoted so the result can be pasted into a shell. */
 export function bashCommandText(params: Params): string | null {
-  const cmd = params.command ?? params.cmd;
+  const cmd = params.command ?? params.cmd ?? params.CommandLine ?? params.commandLine;
   if (cmd == null || cmd === "") return null;
   if (Array.isArray(cmd)) return cmd.map((arg) => shellQuote(paramText(arg))).join(" ");
   return paramText(cmd);

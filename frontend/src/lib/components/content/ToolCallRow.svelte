@@ -258,7 +258,7 @@
     display: inline-block;
     margin-left: var(--space-3);
     padding: 0 5px;
-    border-radius: 3px;
+    border-radius: var(--ui-radius-inline);
     background: var(--bg-inset);
     color: var(--text-muted);
     font-family: var(--font-sans);

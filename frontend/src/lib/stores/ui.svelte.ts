@@ -92,6 +92,7 @@ export const ALL_BLOCK_TYPES: BlockType[] = [
 ];
 
 const BLOCK_FILTER_KEY = "agentsview-block-filters";
+const EMPTY_ORDINALS: ReadonlySet<number> = new Set();
 const TRANSCRIPT_MODE_KEY = "agentsview-transcript-mode";
 const ALWAYS_SHOW_YEAR_KEY = "agentsview-always-show-year";
 const UNKNOWN_XML_PREFORMATTED_KEY = "agentsview-unknown-xml-preformatted";
@@ -99,6 +100,13 @@ const VITALS_KEY = "agentsview-session-vitals";
 const VITALS_CALLS_EXPANDED_KEY = "agentsview-session-vitals-calls-expanded";
 const SIGNAL_PANEL_KEY = "agentsview-signal-panel";
 const FOLLOW_LATEST_KEY = "agentsview-follow-latest";
+
+// Block types hidden until the user turns them on. Routine hook output
+// repeats on every tool call, so it starts hidden; hooks that failed or
+// blocked stay visible regardless (see isHookProblemMessage). The stored
+// payload lists these under "shown" when the user turns them on, so a
+// payload written before a type became default-hidden still hides it.
+const DEFAULT_HIDDEN_BLOCK_TYPES: BlockType[] = ["hook"];
 
 /** Resolves the visible block types from a stored filter payload. */
 export function parseBlockFilters(raw: string | null): Set<BlockType> {
@@ -110,20 +118,24 @@ export function parseBlockFilters(raw: string | null): Set<BlockType> {
 export function serializeBlockFilters(visible: Set<BlockType>): string {
   return JSON.stringify({
     hidden: ALL_BLOCK_TYPES.filter((type) => !visible.has(type)),
+    shown: DEFAULT_HIDDEN_BLOCK_TYPES.filter((type) => visible.has(type)),
   });
 }
 
 function parseHiddenBlocks(raw: string | null): Set<BlockType> {
-  if (!raw) return new Set();
+  const hidden = new Set(DEFAULT_HIDDEN_BLOCK_TYPES);
+  if (!raw) return hidden;
   try {
     const parsed: unknown = JSON.parse(raw);
     if (isRecord(parsed) && Array.isArray(parsed.hidden)) {
-      return new Set(knownBlockTypes(parsed.hidden));
+      const shown = Array.isArray(parsed.shown) ? knownBlockTypes(parsed.shown) : [];
+      for (const type of shown) hidden.delete(type);
+      for (const type of knownBlockTypes(parsed.hidden)) hidden.add(type);
     }
   } catch {
     // ignore
   }
-  return new Set();
+  return hidden;
 }
 
 function knownBlockTypes(values: unknown[]): BlockType[] {
@@ -134,7 +146,7 @@ function readBlockFilters(): Set<BlockType> {
   try {
     return parseBlockFilters(localStorage?.getItem(BLOCK_FILTER_KEY) ?? null);
   } catch {
-    return new Set(ALL_BLOCK_TYPES);
+    return parseBlockFilters(null);
   }
 }
 
@@ -330,6 +342,9 @@ class UIStore {
   messageLayout: MessageLayout = $state(readStoredLayout());
   readingWidth: ReadingWidth = $state(readStoredReadingWidth());
   transcriptMode: TranscriptMode = $state(readStoredTranscriptMode());
+  /** Focused mode: the session whose turns `expandedTurnOrdinals` opens. */
+  private expandedTurnSession: string | null = $state(null);
+  private expandedTurnOrdinals: ReadonlySet<number> = $state.raw(new Set());
   sidebarWidth: number = $state(readStoredSidebarWidth());
   vitalsWidth: number = $state(readStoredVitalsWidth());
   activeModal: ModalType = $state(null);
@@ -628,6 +643,22 @@ class UIStore {
   setTranscriptMode(mode: TranscriptMode) {
     if (this.transcriptMode !== mode) this.linkedMessage = null;
     this.transcriptMode = mode;
+  }
+
+  /** Prompts, by ordinal, whose folded work focused mode shows in a session. */
+  expandedTurnsFor(sessionId: string | null): ReadonlySet<number> {
+    return sessionId !== null && sessionId === this.expandedTurnSession
+      ? this.expandedTurnOrdinals
+      : EMPTY_ORDINALS;
+  }
+
+  /** Shows or folds the work under one prompt in focused mode. */
+  toggleTurn(sessionId: string, promptOrdinal: number) {
+    const next = new Set(this.expandedTurnsFor(sessionId));
+    if (next.has(promptOrdinal)) next.delete(promptOrdinal);
+    else next.add(promptOrdinal);
+    this.expandedTurnSession = sessionId;
+    this.expandedTurnOrdinals = next;
   }
 
   toggleAlwaysShowYear() {

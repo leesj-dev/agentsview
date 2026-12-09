@@ -4,6 +4,7 @@ import { buildDisplayItems } from "./display-items.js";
 import {
   filterDisplayItemsByTranscriptMode,
   shouldAutoSwitchTranscriptModeToNormal,
+  turnWorkByPrompt,
 } from "./transcript-mode.js";
 
 let nextId = 1;
@@ -352,5 +353,48 @@ describe("shouldAutoSwitchTranscriptModeToNormal", () => {
     expect(shouldAutoSwitchTranscriptModeToNormal("focused", 1, focusedItems, normalItems)).toBe(
       false,
     );
+  });
+});
+
+describe("folded turn work", () => {
+  function turns() {
+    return buildDisplayItems([
+      { ...userMsg(0, "first"), timestamp: "2025-02-17T21:00:00Z" },
+      { ...toolMsg(1), timestamp: "2025-02-17T21:00:10Z" },
+      { ...assistantMsg(2, "progress note"), timestamp: "2025-02-17T21:00:20Z" },
+      { ...toolMsg(3, "Read", "file.ts"), timestamp: "2025-02-17T21:00:30Z" },
+      { ...assistantMsg(4, "first answer"), timestamp: "2025-02-17T21:01:30Z" },
+      { ...userMsg(5, "second"), timestamp: "2025-02-17T21:02:00Z" },
+      { ...assistantMsg(6, "second answer"), timestamp: "2025-02-17T21:02:05Z" },
+    ]);
+  }
+
+  const ordinalsOf = (items: ReturnType<typeof turns>) => items.flatMap((item) => item.ordinals);
+
+  it("shows an expanded turn's work in place and keeps other turns folded", () => {
+    const items = turns();
+    expect(ordinalsOf(filterDisplayItemsByTranscriptMode(items, "focused"))).toEqual([0, 4, 5, 6]);
+    expect(
+      ordinalsOf(
+        filterDisplayItemsByTranscriptMode(items, "focused", { expandedTurns: new Set([0]) }),
+      ),
+    ).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(
+      ordinalsOf(
+        filterDisplayItemsByTranscriptMode(items, "focused", { expandedTurns: new Set([5]) }),
+      ),
+    ).toEqual([0, 4, 5, 6]);
+  });
+
+  it("counts the folded steps and spans each turn from prompt to last row", () => {
+    const items = turns();
+    const work = turnWorkByPrompt(items, filterDisplayItemsByTranscriptMode(items, "focused"));
+    expect(work.get(0)).toEqual({
+      steps: 3,
+      startedAt: "2025-02-17T21:00:00Z",
+      endedAt: "2025-02-17T21:01:30Z",
+    });
+    // The second turn folds nothing, so it has no summary.
+    expect(work.has(5)).toBe(false);
   });
 });

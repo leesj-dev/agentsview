@@ -58,8 +58,8 @@
   "nav_search_sessions_shortcut": "Sessiyaları axtar ({shortcut})",
   "header_transcript_visibility": "Blokların görünməsi",
   "header_transcript_show_all": "Hamısını göstər",
-  "header_view_trigger": "Görünüş: {layout}",
-  "header_view_trigger_focused": "Görünüş: {layout} · Sorğular və cavablar",
+  "header_view_trigger": "{layout}",
+  "header_view_trigger_focused": "{layout} · Sorğular və cavablar",
   "header_view_trigger_label": "Transkript görünüşü: {layout}",
   "header_view_trigger_label_focused": "Transkript görünüşü: {layout}, sorğular və cavablar",
   "header_view_menu_label": "Transkript görünüşü",
@@ -3434,7 +3434,31 @@
   "settings_privacy_saving": "Saxlanılır…",
   "settings_privacy_discard": "Ləğv et",
   "settings_privacy_restart_notice": "Saxlanmış dəyişikliklər AgentsView yenidən başladıqdan sonra tətbiq olunur.",
+  "header_view_prefix": "Görünüş",
+  "header_view_trigger_focused_default_layout": "· Sorğular və cavablar",
   "command_palette_semantic_copy_command": "Əmri kopyala",
+  "transcript_worked_for": [
+    {
+      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{duration} işlədi · {count} addım",
+        "countPlural=other": "{duration} işlədi · {count} addım"
+      }
+    }
+  ],
+  "message_show_more": "Daha çox göstər",
+  "message_show_less": "Daha az göstər",
+  "transcript_worked_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} iş addımı",
+        "countPlural=other": "{count} iş addımı"
+      }
+    }
+  ],
   "sidebar_row_user_message_count": [
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
@@ -3445,5 +3469,7 @@
       }
     }
   ],
+  "session_vitals_repository_copied": "Repozitoriya kopyalandı",
+  "session_vitals_worktree_copied": "Worktree kopyalandı",
   "import_sync_copy_command": "Əmri kopyala"
 }

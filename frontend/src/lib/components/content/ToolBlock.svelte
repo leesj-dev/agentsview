@@ -18,7 +18,9 @@
   import { highlightToHtml } from "../../utils/syntax-highlight.js";
   import { ChevronRightIcon } from "../../icons.js";
   import { summarizeToolCall, summarizeToolCallPath } from "../../utils/tool-summary.js";
-  import { CopyButton, overlayScrollbars, SegmentedControl, type SegmentedControlOption } from "@kenn-io/kit-ui";
+  import { CopyButton, overlayScrollbars } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import type { SegmentedControlOption } from "../ui/segmented-control.js";
   import { loadAssetImages, renderMarkdown } from "../../utils/markdown.js";
   import {
     displayFormattedToolResult,
@@ -41,7 +43,7 @@
     isRunning?: boolean;
     /** Flatten outer spacing when inside a parallel group. */
     inGroup?: boolean;
-    /** Extra controls at the end of the header row, before the input copy
+    /** Extra controls at the end of the header row, after the input copy
      *  button; the tool group puts its message link here. */
     headerActions?: Snippet;
   }
@@ -220,7 +222,6 @@
         contentOverrideSeq = inSessionSearch.navigationRevision;
       }
     }}>
-      <span class="tool-chevron" class:open={!collapsed}><ChevronRightIcon size="12" strokeWidth="2.2" aria-hidden="true" /></span>
       {#if label}<span class="tool-label">{label}</span>{/if}
       <SearchMatchCount count={matchCount} />
       {#if structuredSummary}
@@ -228,17 +229,19 @@
           {#if summaryDiffStat}<span class="summary-path">{summaryDiffStat.path}</span> (<span class="stat-add">{summaryDiffStat.add}</span>{#if summaryDiffStat.del}{" "}<span class="stat-del">{summaryDiffStat.del}</span>{/if}){:else}{structuredSummary}{/if}{#if structuredSummaryTitle}<span class="kit-sr-only">{structuredSummaryTitle}</span>{/if}
         </span>
       {:else if collapsed && legacyPreview}<span class="tool-preview">{legacyPreview}</span>{/if}
+      <span class="tool-chevron" class:open={!collapsed}><ChevronRightIcon size="12" strokeWidth="2.2" aria-hidden="true" /></span>
       {#if durationLabel}<span class="tool-duration" class:slow={isSlow} class:running={isRunning}>{durationLabel}</span>{/if}
     </button>
-    {@render headerActions?.()}
     {#if inputCopySource}
       <CopyButton class="tool-copy input-copy" revealOnHover copied={inputCopied}
         ariaLabel={m.tool_block_copy_input()} copiedAriaLabel={m.tool_block_copied_input()}
         title={m.tool_block_copy_input()} copiedTitle={m.tool_block_copied_input()} onclick={handleInputCopy} />
     {/if}
+    {@render headerActions?.()}
   </div>
   {#if showImages}<ToolResultImages sources={imageSources} alt={imageAlt} />{/if}
   {#if !collapsed}
+    <div class="tool-details">
     {#if metaTags}
       <div class="tool-meta" class:diff-strip={isDiff && !!fallbackContent && !taskPrompt}>
         {#each metaTags as { label: metaLabel, value, displayValue }, tagIndex}
@@ -333,6 +336,7 @@
         </div>
       {/if}
     {/if}
+    </div>
   {/if}
   {#if subagentSessionId}<SubagentInline sessionId={subagentSessionId} />{/if}
 </div>
@@ -345,13 +349,18 @@
     color: var(--text-muted); font-size: 11px; white-space: nowrap; flex: 0 100 auto; min-width: 0;
     overflow: hidden; text-overflow: ellipsis; margin-inline: auto 8px;
   }
-  .tool-block {
-    border-left: var(--role-tool-bar-width) var(--role-tool-bar-style) var(--role-tool-accent);
-    background: var(--tool-bg);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    margin: 0;
+  /* A call is one quiet 24px work row in muted ink that brightens on hover.
+     Opening it hangs its details in a hairline card under the row; the
+     row itself never gains a fill or a frame. */
+  .tool-block { margin: 0; }
+  .tool-details {
+    margin: 6px 0 4px;
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    overflow: hidden;
   }
-  .tool-block.in-group { margin: 0; border-left: none; border-radius: 0; }
+  .tool-details > :first-child { border-top: none; }
   .tool-header-row, .output-header-row { display: flex; align-items: center; min-width: 0; }
   .output-header-row { border-top: 1px solid var(--border-muted); }
   /* Tool and parallel groups set --tool-row-pad-block and
@@ -359,25 +368,20 @@
      hover-only copy button is 26px tall, so the trim keeps it from
      setting the row height. */
   .tool-header {
-    display: flex; align-items: center; gap: 8px; padding: var(--tool-row-pad-block, 4px) 10px; width: 100%;
-    text-align: left; font-size: 12px; color: var(--text-secondary); min-width: 0;
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0; transition: background 0.1s;
+    display: flex; align-items: center; gap: 6px; min-height: 24px; padding: var(--tool-row-pad-block, 2px) 0; width: 100%;
+    text-align: left; font-size: 13px; color: var(--text-muted); min-width: 0;
+    border-radius: var(--radius-sm); transition: color var(--ui-duration-fast);
     user-select: text; flex: 1 1 auto;
   }
-  .tool-header:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
-  .tool-chevron { display: inline-flex; align-items: center; transition: transform 0.15s; flex-shrink: 0; color: var(--text-muted); }
+  .tool-header:hover, .tool-header:focus-visible, .tool-header[aria-expanded="true"] { color: var(--text-primary); }
+  .tool-chevron { display: inline-flex; align-items: center; transition: transform 0.15s; flex-shrink: 0; color: inherit; }
   .tool-chevron.open { transform: rotate(90deg); }
-  .tool-label { font-family: var(--font-mono); font-weight: 500; font-size: 11px; color: var(--role-tool-ink); white-space: nowrap; flex-shrink: 0; }
-  /* Light theme: the shared tool ink is an olive near 4.2:1 on the tool
-     wash; a deeper amber keeps the name warm and above 4.5:1. */
-  :global(:root:not(.dark)) .tool-label { color: color-mix(in srgb, var(--role-tool-accent) 65%, var(--text-primary)); }
-  /* Dark: at medium weight the shared ink reads as beige, so names take a
-     larger share of the tool amber, still below the full accent. */
-  :global(:root.dark) .tool-label { color: color-mix(in srgb, var(--role-tool-accent) 60%, var(--text-secondary)); }
+  /* The tool name and its target read as one plain sentence in the row's ink. */
+  .tool-label { font-weight: 500; color: inherit; white-space: nowrap; flex-shrink: 0; }
   .summary-path { color: var(--text-primary); }
   .stat-add { color: color-mix(in srgb, var(--accent-green) 75%, var(--text-primary)); }
   .stat-del { color: color-mix(in srgb, var(--accent-red) 75%, var(--text-primary)); }
-  .tool-preview { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .tool-preview { color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .tool-duration {
     /* Plain text by default; only slow and running durations get a fill. */
     font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); padding: 0 6px;
@@ -423,9 +427,10 @@
   }
   .formatted-output :global(img) { max-width: 100%; height: auto; }
   .formatted-output :global(p) { overflow-wrap: anywhere; }
-  .output-header:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
-  :global(.tool-copy.kit-copy-btn) { flex: 0 0 auto; margin-right: 8px; }
+  .output-header:hover { background: var(--ui-hover); color: var(--text-primary); }
+  :global(.tool-copy.kit-copy-btn) { flex: 0 0 auto; }
   .tool-header-row > :global(.tool-copy.kit-copy-btn) { margin-block: var(--tool-row-copy-trim, 0); }
+  .output-header-row > :global(.tool-copy.kit-copy-btn) { margin-right: 8px; }
   .tool-block:hover :global(.tool-copy.kit-copy-btn),
   .tool-header-row:focus-within :global(.tool-copy.kit-copy-btn),
   .output-header-row:focus-within :global(.tool-copy.kit-copy-btn) { opacity: 1; }

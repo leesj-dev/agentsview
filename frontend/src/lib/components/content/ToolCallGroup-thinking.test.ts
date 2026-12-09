@@ -72,8 +72,9 @@ async function mountGroup(structured: boolean, newestFirst: boolean) {
 }
 async function render(structured: boolean, newestFirst: boolean) {
   await mountGroup(structured, newestFirst);
-  // Thinking stays rendered by its filter; the search only expands the hit.
-  expect(document.querySelectorAll(".thinking-header")).toHaveLength(2);
+  // Multi-call tool groups start collapsed; search opens the group and matching thinking block.
+  expect(document.querySelector(".tool-group-toggle")?.getAttribute("aria-expanded")).toBe("false");
+  expect(document.querySelectorAll(".thinking-header")).toHaveLength(0);
   expect(document.querySelectorAll(".thinking-content")).toHaveLength(0);
   inSessionSearch.open();
   inSessionSearch.query = "needle";
@@ -100,13 +101,15 @@ describe("thinking inside tool groups", () => {
       expect(document.querySelectorAll(".thinking-content")).toHaveLength(1);
       inSessionSearch.close();
       await tick();
-      expect(document.querySelectorAll(".thinking-header")).toHaveLength(2);
+      expect(document.querySelectorAll(".thinking-header")).toHaveLength(0);
       expect(document.querySelectorAll(".thinking-content")).toHaveLength(0);
     },
   );
   it("keeps hidden thinking out of the group index and the DOM", async () => {
     ui.visibleBlocks = new Set(["user", "assistant", "tool"]);
     await mountGroup(true, false);
+    document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
+    await tick();
     expect(document.querySelector(".thinking-header")).toBeNull();
     inSessionSearch.open();
     inSessionSearch.query = "needle";

@@ -68,9 +68,8 @@
 
 <style>
   .skill-block {
-    border-left: 2px solid var(--accent-teal, #14b8a6);
-    background: var(--tool-bg);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-lg);
     margin: 0;
   }
 

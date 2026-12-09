@@ -367,15 +367,17 @@
                 {m.session_vitals_worktree()}
               </div>
               {#if session.cwd}
-                <CopyValue
-                  value={session.cwd}
-                  label={m.session_vitals_worktree()}
-                  ariaLabel={m.session_vitals_copy_worktree({ value: session.cwd })}
-                  mono={false}
-                  wrap
-                  copiedLabel={m.common_copied()}
-                  failedLabel={m.common_copy_failed()}
-                />
+                <div dir="ltr">
+                  <CopyValue
+                    value={session.cwd}
+                    label={m.session_vitals_worktree()}
+                    ariaLabel={m.session_vitals_copy_worktree({ value: session.cwd })}
+                    mono={false}
+                    wrap
+                    copiedLabel={m.common_copied()}
+                    failedLabel={m.common_copy_failed()}
+                  />
+                </div>
               {:else}
                 <div class="context-value">—</div>
               {/if}
@@ -833,7 +835,7 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 9px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     display: flex;
     justify-content: space-between;
     align-items: baseline;
@@ -995,7 +997,7 @@
   .stat-grid .val-link:focus-visible {
     outline: 1px solid currentColor;
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
   }
 
   .v-error {
@@ -1045,14 +1047,14 @@
   .agg-bar {
     height: 7px;
     background: var(--bg-inset, rgba(255, 255, 255, 0.04));
-    border-radius: 1px;
+    border-radius: var(--ui-radius-mark);
     position: relative;
     overflow: hidden;
   }
   .agg-fill {
     display: block;
     height: 100%;
-    border-radius: 1px;
+    border-radius: var(--ui-radius-mark);
   }
   .agg-val {
     min-width: 56px;
@@ -1083,7 +1085,7 @@
     min-width: 0;
     height: 8px;
     overflow: hidden;
-    border-radius: 1px;
+    border-radius: var(--ui-radius-mark);
     background: var(--bg-inset);
   }
   .activity-track > span {
@@ -1137,7 +1139,7 @@
   .lane-track {
     height: 12px;
     background: var(--bg-inset, rgba(255, 255, 255, 0.04));
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     position: relative;
   }
   /* `.lane-track.activity` lives in ActivityLane.svelte (Svelte scopes
@@ -1146,7 +1148,7 @@
     position: absolute;
     top: 1px;
     bottom: 1px;
-    border-radius: 1px;
+    border-radius: var(--ui-radius-mark);
     cursor: pointer;
     border: 0;
     padding: 0;
@@ -1183,7 +1185,7 @@
     display: inline-block;
     width: 8px;
     height: 8px;
-    border-radius: 1px;
+    border-radius: var(--ui-radius-mark);
     margin-right: 4px;
     vertical-align: -1px;
   }

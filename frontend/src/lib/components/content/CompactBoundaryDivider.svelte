@@ -62,7 +62,7 @@
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   .boundary-line {
     flex: 1;
@@ -91,16 +91,11 @@
   :global(.boundary-details) {
     margin: 4px 12px 6px;
     padding: 6px 10px;
-    background: color-mix(
-      in srgb, var(--accent-amber) 8%, transparent
-    );
-    border-left: 2px solid
-      color-mix(in srgb, var(--accent-amber) 50%, transparent);
+    border: 1px solid var(--border-muted);
     color: var(--text-secondary);
     font-size: 12px;
     line-height: 1.5;
-    border-radius: 0 var(--radius-sm, 4px)
-      var(--radius-sm, 4px) 0;
+    border-radius: var(--radius-lg);
   }
   /* Match the short preview's text in the shared toggle row. */
   .boundary-summary {
@@ -116,7 +111,7 @@
     line-height: 1.55;
     color: var(--text-primary);
     background: var(--bg-inset);
-    border-radius: var(--radius-sm, 4px);
+    border-radius: var(--radius-sm);
     overflow-x: auto;
   }
 </style>

@@ -351,6 +351,10 @@ describe("MessageList follow cancellation", () => {
       [...document.querySelectorAll<HTMLButtonElement>(".group-more button")].map((button) =>
         button.textContent!.trim(),
       );
+    async function openGroup() {
+      document.querySelector<HTMLButtonElement>(".tool-group-toggle")!.click();
+      await flushScrollUpdates();
+    }
     const clickFooter = (label: string) =>
       [...document.querySelectorAll<HTMLButtonElement>(".group-more button")]
         .find((button) => button.textContent!.trim() === label)!
@@ -369,6 +373,7 @@ describe("MessageList follow cancellation", () => {
     it("keeps an opened group open after the virtual row unmounts", async () => {
       component = mount(MessageList, { target: document.body });
       await flushScrollUpdates();
+      await openGroup();
       expect(shown()).toHaveLength(8);
       clickFooter("show all 12 calls");
       await flushScrollUpdates();
@@ -388,6 +393,9 @@ describe("MessageList follow cancellation", () => {
       ui.selectedOrdinal = 20;
       component = mount(MessageList, { target: document.body });
       await flushScrollUpdates();
+      await openGroup();
+      ui.selectOrdinal(20);
+      await flushScrollUpdates();
       expect(shown()).toContain(20);
       document.querySelector<HTMLElement>('[data-message-ordinal="20"] .tool-header')!.click();
       await flushScrollUpdates();
@@ -399,6 +407,8 @@ describe("MessageList follow cancellation", () => {
       ui.selectedOrdinal = 10;
       component = mount(MessageList, { target: document.body });
       await flushScrollUpdates();
+      await openGroup();
+      ui.selectOrdinal(10);
       clickFooter("show 4 more calls");
       await flushScrollUpdates();
       expect(ui.selectedOrdinal).toBe(10);
@@ -466,9 +476,13 @@ describe("MessageList follow cancellation", () => {
         { index: 0, key: "row-0", start: 0, end: 30 },
         { index: 1, key: "row-1", start: 30, end: 190 },
       ]);
+      messages.activeSessionToken = null;
       readProgress.baseline("s1", "previous", 10);
       readGeometry();
       component = mount(MessageList, { target: document.body });
+      await tick();
+      await openGroup();
+      messages.activeSessionToken = "current";
       await tick();
       await new Promise((resolve) => window.setTimeout(resolve, 20));
       // Ordinal 22 is the latest message and sits behind the footer.
@@ -482,11 +496,15 @@ describe("MessageList follow cancellation", () => {
         { index: 0, key: "row-0", start: 0, end: 30 },
         { index: 1, key: "row-1", start: 30, end: 190 },
       ]);
+      messages.activeSessionToken = null;
       readProgress.baseline("s1", "previous", 10);
       readGeometry(22);
       // The group is open, so its footer holds only "show fewer" and hides nothing.
-      ui.selectedOrdinal = 22;
       component = mount(MessageList, { target: document.body });
+      await tick();
+      await openGroup();
+      ui.selectOrdinal(22);
+      messages.activeSessionToken = "current";
       await tick();
       await new Promise((resolve) => window.setTimeout(resolve, 20));
       expect(shown()).toContain(22);

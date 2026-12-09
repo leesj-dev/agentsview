@@ -140,19 +140,21 @@ describe("MessageList search visibility", () => {
     await vi.advanceTimersByTimeAsync(200);
     await tick();
     expect(inSessionSearch.total).toBe(2);
-    const cards = document.querySelectorAll<HTMLDetailsElement>(".system-boundary details");
-    expect(cards[0]?.open).toBe(true);
-    expect(cards[1]?.open).toBe(false);
+    const cards = document.querySelectorAll<HTMLElement>(".system-boundary");
+    const isOpen = (card: HTMLElement | undefined) =>
+      card?.querySelector("button.system-boundary-row")?.getAttribute("aria-expanded") === "true";
+    expect(isOpen(cards[0])).toBe(true);
+    expect(isOpen(cards[1])).toBe(false);
     expect(cards[0]?.querySelector('[data-search-current="true"]')).not.toBeNull();
-    cards[1]?.querySelector("summary")?.click();
+    cards[1]?.querySelector<HTMLButtonElement>("button.system-boundary-row")?.click();
     await tick();
-    expect(cards[1]?.open).toBe(true);
+    expect(isOpen(cards[1])).toBe(true);
     inSessionSearch.next();
     await tick();
-    expect(cards[1]?.open).toBe(true);
+    expect(isOpen(cards[1])).toBe(true);
     inSessionSearch.next();
     await tick();
-    expect(cards[1]?.open).toBe(true);
+    expect(isOpen(cards[1])).toBe(true);
   });
 
   it("respects block filters and focused mode while searching without changing preferences", async () => {

@@ -48,18 +48,17 @@ test.describe("Reading width", () => {
     await page.setViewportSize(VIEWPORT);
   });
 
-  test("each choice sets the transcript and header column, and persists", async ({ page }) => {
+  test("each choice sets the transcript column, and persists", async ({ page }) => {
     await openSession(page);
     const base = await columnGeometry(page);
-    expect(base.card).toBeCloseTo(880, 0);
-    // The header's content starts on the card's left edge.
-    expect(base.headerLeft + base.headerPaddingLeft).toBeCloseTo(base.cardLeft, 0);
+    expect(base.card).toBeCloseTo(736, 0);
+    // The header spans the pane, so a long title keeps its room beside the actions.
+    expect(base.headerLeft + base.headerPaddingLeft).toBeLessThan(base.cardLeft);
 
     await chooseReadingWidth(page, "Wider");
     await openSession(page);
     const wider = await columnGeometry(page);
     expect(wider.card).toBeCloseTo(1120, 0);
-    expect(wider.headerLeft + wider.headerPaddingLeft).toBeCloseTo(wider.cardLeft, 0);
 
     await chooseReadingWidth(page, "Full");
     await openSession(page);
@@ -79,9 +78,9 @@ test.describe("Reading width", () => {
         .getByRole("radio", { name: "Full", exact: true }),
     ).toHaveAttribute("aria-checked", "true");
 
-    // Default restores the shared 880px column.
+    // Default restores the shared 736px column.
     await chooseReadingWidth(page, "Default");
     await openSession(page);
-    expect((await columnGeometry(page)).card).toBeCloseTo(880, 0);
+    expect((await columnGeometry(page)).card).toBeCloseTo(736, 0);
   });
 });

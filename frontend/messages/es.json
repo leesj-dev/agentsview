@@ -58,8 +58,8 @@
   "nav_search_sessions_shortcut": "Buscar sesiones ({shortcut})",
   "header_transcript_visibility": "Visibilidad de bloques",
   "header_transcript_show_all": "Mostrar todo",
-  "header_view_trigger": "Vista: {layout}",
-  "header_view_trigger_focused": "Vista: {layout} · Solicitudes y respuestas",
+  "header_view_trigger": "{layout}",
+  "header_view_trigger_focused": "{layout} · Solicitudes y respuestas",
   "header_view_trigger_label": "Vista de la transcripción: {layout}",
   "header_view_trigger_label_focused": "Vista de la transcripción: {layout}, solicitudes y respuestas",
   "header_view_menu_label": "Vista de la transcripción",
@@ -3471,7 +3471,31 @@
   "settings_privacy_saving": "Guardando…",
   "settings_privacy_discard": "Descartar",
   "settings_privacy_restart_notice": "Los cambios guardados se aplican cuando AgentsView se reinicia.",
+  "header_view_prefix": "Vista",
+  "header_view_trigger_focused_default_layout": "· Solicitudes y respuestas",
   "command_palette_semantic_copy_command": "Copiar el comando",
+  "transcript_worked_for": [
+    {
+      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Trabajó {duration} · {count} paso",
+        "countPlural=other": "Trabajó {duration} · {count} pasos"
+      }
+    }
+  ],
+  "message_show_more": "Mostrar más",
+  "message_show_less": "Mostrar menos",
+  "transcript_worked_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} paso de trabajo",
+        "countPlural=other": "{count} pasos de trabajo"
+      }
+    }
+  ],
   "sidebar_row_user_message_count": [
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
@@ -3483,5 +3507,7 @@
       }
     }
   ],
+  "session_vitals_repository_copied": "Repositorio copiado",
+  "session_vitals_worktree_copied": "Worktree copiado",
   "import_sync_copy_command": "Copiar comando"
 }

@@ -78,7 +78,7 @@
     grid-template-columns: 14px 1fr;
     margin: 3px 0;
     background: color-mix(in srgb, var(--text-primary) 3%, transparent);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     padding: 3px 0;
   }
   .cgroup .cg-rail {
@@ -93,7 +93,7 @@
     bottom: 0;
     width: 2px;
     background: var(--cat-mixed);
-    border-radius: 1px;
+    border-radius: var(--ui-radius-mark);
   }
   .cgroup .cg-members {
     display: flex;

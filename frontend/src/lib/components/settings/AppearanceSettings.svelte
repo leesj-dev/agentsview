@@ -1,17 +1,9 @@
 <script lang="ts">
-  import {
-    Button,
-    Checkbox,
-    ColorInput,
-    SegmentedControl,
-    Toggle,
-    Typeahead,
-    type ColorInputSwatch,
-    type ThemeMode,
-  } from "@kenn-io/kit-ui";
-  import { getLocale, m } from "../../i18n/index.js";
-  import { TriangleAlertIcon } from "../../icons.js";
-  import { messageColors } from "../../stores/messageColors.svelte.js";
+  import { Toggle, type ThemeMode } from "@kenn-io/kit-ui";
+  import Select from "../ui/Select.svelte";
+  import Checkbox from "../ui/Checkbox.svelte";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import { m } from "../../i18n/index.js";
   import { settings } from "../../stores/settings.svelte.js";
   import {
     ui,
@@ -25,17 +17,6 @@
     isChartPalette,
     type ChartPalette,
   } from "../../utils/chartPalette.js";
-  import {
-    colorIssues,
-    COLORBLIND_COLORS,
-    defaultRoleColor,
-    MESSAGE_ROLES,
-    type ColorIssue,
-    type ContrastMode,
-    type MessageColorPreset,
-    type MessageRole,
-  } from "../../utils/messageColors.js";
-  import MessageColorPreview from "./MessageColorPreview.svelte";
 
   const THEME_OPTIONS: { value: ThemeMode; label: string }[] = $derived([
     { value: "system", label: m.appearance_match_device() },
@@ -82,66 +63,9 @@
     hook: m.header_transcript_blocks_hook(),
   });
 
-  const ROLE_LABELS: Record<MessageRole, string> = $derived({
-    user: m.header_transcript_blocks_user(),
-    assistant: m.header_transcript_blocks_assistant(),
-    thinking: m.header_transcript_blocks_thinking(),
-    tool: m.header_transcript_blocks_tool(),
-    code: m.header_transcript_blocks_code(),
-  });
-
-  const MODE_LABELS: Record<ContrastMode, string> = $derived({
-    light: m.appearance_message_colors_mode_light(),
-    dark: m.appearance_message_colors_mode_dark(),
-    "high-contrast-light": m.appearance_message_colors_mode_high_contrast_light(),
-    "high-contrast-dark": m.appearance_message_colors_mode_high_contrast_dark(),
-  });
-
-  const COLOR_SWATCHES: ColorInputSwatch[] = $derived([
-    { value: COLORBLIND_COLORS.user, label: m.appearance_message_colors_swatch_blue() },
-    { value: COLORBLIND_COLORS.assistant, label: m.appearance_message_colors_swatch_vermillion() },
-    { value: COLORBLIND_COLORS.tool, label: m.appearance_message_colors_swatch_bluish_green() },
-    { value: COLORBLIND_COLORS.thinking, label: m.appearance_message_colors_swatch_reddish_purple() },
-    { value: COLORBLIND_COLORS.code, label: m.appearance_message_colors_swatch_dark_yellow() },
-    { value: "#7f7f7f", label: m.appearance_message_colors_swatch_gray() },
-  ]);
-
-  const PRESET_OPTIONS = $derived([
-    { value: "default", label: m.appearance_message_colors_preset_default() },
-    { value: "colorblind", label: m.appearance_message_colors_preset_colorblind() },
-    ...(messageColors.preset === "custom"
-      ? [{ value: "custom", label: m.appearance_message_colors_preset_custom() }]
-      : []),
-  ]);
-
-  const currentMode: ContrastMode = $derived(
-    ui.highContrast
-      ? ui.theme === "dark" ? "high-contrast-dark" : "high-contrast-light"
-      : ui.theme,
-  );
-
-  function roleColor(role: MessageRole): string {
-    return messageColors.colors[role] ?? defaultRoleColor(role, currentMode);
-  }
-
-  function issueText(issue: ColorIssue): string {
-    const params = {
-      modes: new Intl.ListFormat(getLocale(), { type: "conjunction" }).format(
-        issue.modes.map((mode) => MODE_LABELS[mode]),
-      ),
-      ratio: new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(issue.ratio),
-      required: new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(
-        issue.required,
-      ),
-    };
-    return issue.kind === "text"
-      ? m.appearance_message_colors_warning_text(params)
-      : m.appearance_message_colors_warning_marker(params);
-  }
-
   const ZOOM_OPTIONS = $derived(
     ZOOM_STEPS.map((step) => ({
-      name: String(step),
+      value: String(step),
       label: `${step}%`,
     })),
   );
@@ -216,15 +140,11 @@
 
   <div class="setting-row">
     <span class="setting-label">{m.appearance_zoom()}</span>
-    <Typeahead
+    <Select
       options={ZOOM_OPTIONS}
       value={String(ui.zoomLevel)}
-      fallbackLabel="100%"
-      triggerPrefix={m.appearance_zoom()}
-      placeholder={m.appearance_zoom()}
-      title={m.appearance_zoom()}
-      emptyLabel={m.filter_dropdown_no_matches()}
-      onselect={(value) => ui.setZoomLevel(Number(value))}
+      label={m.appearance_zoom()}
+      onchange={(value) => ui.setZoomLevel(Number(value))}
     />
   </div>
 
@@ -239,82 +159,6 @@
     >
       {ui.renderUnknownXmlBlocksAsPreformatted ? m.appearance_on() : m.appearance_off()}
     </Toggle>
-  </div>
-
-  <div class="setting-row column message-colors">
-    <span class="setting-label">{m.appearance_message_colors()}</span>
-    <p class="setting-hint">{m.appearance_message_colors_description()}</p>
-    <div class="message-color-actions">
-      <SegmentedControl
-        options={PRESET_OPTIONS}
-        value={messageColors.preset}
-        ariaLabel={m.appearance_message_colors_preset()}
-        onchange={(value) => {
-          if (value === "default" || value === "colorblind") {
-            messageColors.applyPreset(value as MessageColorPreset);
-          }
-        }}
-      />
-      <Button
-        disabled={messageColors.isDefault}
-        onclick={() => messageColors.applyPreset("default")}
-      >
-        {m.appearance_message_colors_reset_all()}
-      </Button>
-    </div>
-    <div class="setting-row">
-      <span class="setting-label">{m.appearance_message_colors_patterns()}</span>
-      <Toggle
-        checked={messageColors.patterns}
-        onchange={() => messageColors.setPatterns(!messageColors.patterns)}
-        ariaLabel={m.appearance_message_colors_patterns()}
-      >
-        {messageColors.patterns ? m.appearance_on() : m.appearance_off()}
-      </Toggle>
-    </div>
-    <div class="role-colors">
-      {#each MESSAGE_ROLES as role (role)}
-        {@const custom = messageColors.colors[role]}
-        {@const issues = custom ? colorIssues(role, custom) : []}
-        {@const warningId = `message-color-warning-${role}`}
-        <div class="role-color" data-role={role}>
-          <span class="role-color-name">{ROLE_LABELS[role]}</span>
-          <div class="role-color-controls">
-          <ColorInput
-            size="sm"
-            value={roleColor(role)}
-            swatches={COLOR_SWATCHES}
-            ariaLabel={m.appearance_message_colors_role_label({ role: ROLE_LABELS[role] })}
-            pickerLabel={m.appearance_message_colors_picker()}
-            hexLabel={m.appearance_message_colors_hex()}
-            invalid={issues.length > 0}
-            ariaDescribedby={issues.length > 0 ? warningId : undefined}
-            onchange={(value) => messageColors.setColor(role, value)}
-          />
-          {#if custom}
-            <Button
-              size="sm"
-              ariaLabel={m.appearance_message_colors_reset_role_label({ role: ROLE_LABELS[role] })}
-              onclick={() => messageColors.resetColor(role)}
-            >
-              {m.appearance_message_colors_reset_role()}
-            </Button>
-          {/if}
-          </div>
-          {#if issues.length > 0}
-            <div id={warningId} class="color-warning">
-              {#each issues as issue (issue.kind)}
-                <p>
-                  <TriangleAlertIcon size="12" strokeWidth="2" aria-hidden="true" />
-                  {issueText(issue)}
-                </p>
-              {/each}
-            </div>
-          {/if}
-        </div>
-      {/each}
-    </div>
-    <MessageColorPreview />
   </div>
 
   <div class="setting-row column">
@@ -366,7 +210,7 @@
 
   .setting-row.column > .setting-label {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 
@@ -377,88 +221,11 @@
     white-space: nowrap;
   }
 
-  .setting-hint {
-    font-size: 12px;
-    line-height: 1.6;
-    color: var(--text-secondary);
-    max-width: 64ch;
-  }
-
-  .message-colors {
-    gap: var(--space-5);
-  }
-
-  .message-color-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
-  }
-
-  .role-colors {
-    display: grid;
-    grid-template-columns: var(--setting-label-width) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-4) 12px;
-    width: 100%;
-  }
-
-  .role-color {
-    display: contents;
-  }
-
-  .role-color-name {
-    font-size: 12px;
-    color: var(--text-primary);
-  }
-
-  /* The zoom value reads at the same strength as the neighboring controls. */
-  .setting-row :global(.kit-typeahead__value-text) {
-    color: var(--text-primary);
-  }
-
-  /* Presets match the hex field's rhythm instead of a dense strip. */
-  .role-colors :global(.kit-color-input--sm .kit-color-input__swatch) {
-    width: 20px;
-    height: 20px;
-  }
-
-  .role-colors :global(.kit-color-input__swatches) {
-    gap: 6px;
-  }
-
-  .role-color-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
-  }
-
-  .color-warning {
-    grid-column: 2;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    font-size: 12px;
-    color: var(--text-primary);
-  }
-
-  .color-warning p {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-  }
-
-  .color-warning :global(svg) {
-    flex-shrink: 0;
-    margin-top: 2px;
-    color: var(--accent-amber);
-  }
-
+  /* Two columns, so each block type lines up under the one above. */
   .block-toggles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: var(--space-4) var(--space-8);
   }
 
   @media (max-width: 640px) {
@@ -471,11 +238,11 @@
       align-self: flex-start;
     }
 
-    .option-row :global(.kit-segmented) {
+    .option-row :global(.ui-segmented) {
       width: 100%;
     }
 
-    .option-row :global(.kit-segmented__btn) {
+    .option-row :global(.ui-segmented__btn) {
       flex: 1;
       min-width: 0;
       padding-inline: 6px;

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { errorTelemetry } from "../../utils/error-telemetry.js";
-  import { Button, Card } from "@kenn-io/kit-ui";
+  import { Card } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { RecallService } from "../../api/generated/index.js";
   import type {
     RecallEntry,
@@ -157,7 +158,7 @@
     /* Same type as the other Vitals section headings (SessionVitals .v-h). */
     color: var(--text-muted);
     font-size: 10.5px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
@@ -224,7 +225,7 @@
     margin: 0;
     color: var(--text-primary);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     line-height: 1.35;
   }
 

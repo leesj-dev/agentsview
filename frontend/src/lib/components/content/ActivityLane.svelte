@@ -120,7 +120,7 @@
   .lane-track {
     height: 12px;
     background: var(--bg-inset, rgba(255, 255, 255, 0.04));
-    border-radius: 2px;
+    border-radius: var(--ui-radius-mark);
     position: relative;
   }
   .lane-track.activity {
@@ -131,7 +131,7 @@
     position: absolute;
     bottom: 0;
     background: var(--accent-blue, #4a7ba8);
-    border-radius: 1px 1px 0 0;
+    border-radius: var(--ui-radius-mark) var(--ui-radius-mark) 0 0;
     border: 0;
     padding: 0;
     cursor: pointer;

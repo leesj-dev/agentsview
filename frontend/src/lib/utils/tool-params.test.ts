@@ -179,6 +179,28 @@ describe("extractToolParamMeta", () => {
     expect(extractToolParamMeta("Bash", { command: "ls -la" })).toBeNull();
   });
 
+  it("excludes CommandLine and commandLine from Bash fields and shortens Cwd", () => {
+    const cwd =
+      "/home/example/projects/a-very-long-directory-name/with-more-nesting/another-long-segment/frontend";
+    expect(
+      extractToolParamMeta(
+        "run_command",
+        {
+          CommandLine: "git status",
+          WaitMsBeforeAsync: 5000,
+          toolSummary: "Check repo status",
+          Cwd: cwd,
+        },
+        "Bash",
+      ),
+    ).toEqual([
+      { label: "WaitMsBeforeAsync", value: "5000" },
+      { label: "toolSummary", value: "Check repo status" },
+      { label: "Cwd", value: cwd, displayValue: "another-long-segment/frontend" },
+    ]);
+    expect(extractToolParamMeta("run_command", { commandLine: "git diff" }, "Bash")).toBeNull();
+  });
+
   it("extracts Skill name", () => {
     const meta = extractToolParamMeta("Skill", {
       skill: "commit",
@@ -623,6 +645,21 @@ describe("generateFallbackContent - Bash", () => {
     });
     expect(result).toBe("ls -la /tmp");
   });
+
+  it("uses CommandLine and commandLine params for run_command", () => {
+    expect(
+      generateFallbackContent("run_command", {
+        CommandLine: "git status",
+        WaitMsBeforeAsync: 5000,
+        toolSummary: "Check status",
+      }),
+    ).toBe("git status");
+    expect(
+      generateFallbackContent("Bash", {
+        commandLine: "git diff",
+      }),
+    ).toBe("git diff");
+  });
 });
 
 describe("generateFallbackContent - generic no-truncation", () => {
@@ -701,6 +738,13 @@ describe("toolCopyText", () => {
       "python - <<'PY'\nprint(1)\nPY",
     ],
     ["a codex exec_command cmd", "exec_command", "Bash", { cmd: "ls", workdir: "/repo" }, "ls"],
+    [
+      "an Antigravity run_command CommandLine",
+      "run_command",
+      "Bash",
+      { CommandLine: "git status", WaitMsBeforeAsync: 5000 },
+      "git status",
+    ],
     [
       "an edit's diff",
       "apply_patch",

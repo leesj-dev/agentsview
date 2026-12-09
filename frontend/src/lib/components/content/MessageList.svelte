@@ -3,7 +3,8 @@
   import { errorTelemetry } from "../../utils/error-telemetry.js";
   import { onDestroy, tick, untrack } from "svelte";
   import { SvelteMap, SvelteSet } from "svelte/reactivity";
-  import { Button, EmptyState, overlayScrollbars } from "@kenn-io/kit-ui";
+  import { EmptyState, overlayScrollbars } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   // kit-ui-check-ignore: MessageList uses the local TanStack wrapper for pinned-message scroll reconciliation and per-session measurement cache resets; kit-ui VirtualList does not expose those controls yet.
   import type { Virtualizer } from "@tanstack/virtual-core";
   import { messages } from "../../stores/messages.svelte.js";
@@ -14,6 +15,7 @@
   import { CircleQuestionMarkIcon, MessageSquareIcon } from "../../icons.js";
   import { cancelScrollReconcile, createVirtualizer } from "../../virtual/createVirtualizer.svelte.js";
   import MessageContent from "./MessageContent.svelte";
+  import TurnWorkRow from "./TurnWorkRow.svelte";
   import CompactBoundaryDivider from "./CompactBoundaryDivider.svelte";
   import EmptyMessagesRow from "./EmptyMessagesRow.svelte";
   import SystemBoundaryCard from "../system/SystemBoundaryCard.svelte";
@@ -88,6 +90,7 @@
         sessions.activeSession?.agent,
       ),
       revealOrdinal,
+      expandedTurns: ui.expandedTurnsFor(messages.sessionId),
     }),
   );
 
@@ -241,8 +244,6 @@
         continue;
       }
 
-      // A closed empty row stands for all its members; an open one has a
-      // card per member, so only cards on screen count as read.
       const groupOrdinals = item.kind === "empty-group" && !emptyGroupOpen(item)
         ? item.ordinals
         : visibleToolGroupOrdinals(row.index, item.ordinals);
@@ -309,6 +310,8 @@
       `.virtual-row[data-index="${rowIndex}"]`,
     );
     if (!row) return [];
+    // A collapsed group summary stands for every tool call it hides.
+    if (row.querySelector(".tool-group.collapsed")) return memberOrdinals;
     const rootRect = containerRef.getBoundingClientRect();
     const ordinals: number[] = [];
     const rendered = new Set<number>();
@@ -632,6 +635,25 @@
     return item.ordinals.some((ordinal) => openEmptyOrdinals.has(ordinal));
   }
 
+  // Ordinals of grouped tool calls whose collapsed row is open. Ordinals are
+  // per session, so a session change closes every group.
+  const openToolOrdinals = new SvelteSet<number>();
+  $effect(() => {
+    void messages.sessionId;
+    untrack(() => openToolOrdinals.clear());
+  });
+
+  function setToolGroupOpen(ordinals: number[], open: boolean) {
+    for (const ordinal of ordinals) {
+      if (open) openToolOrdinals.add(ordinal);
+      else openToolOrdinals.delete(ordinal);
+    }
+  }
+
+  function toolGroupOpen(item: DisplayItem): boolean {
+    return item.ordinals.some((ordinal) => openToolOrdinals.has(ordinal));
+  }
+
   // A click on a card inside an open empty row or a tool group selects that
   // card's message, so opening a call a jump revealed keeps it selected.
   function clickedMemberOrdinal(
@@ -797,12 +819,20 @@
       if (!isCurrent() || !targetHolds()) return endScrollOwnership(reqId);
     }
 
-    // A message inside a collapsed empty row has no card until the row opens.
-    const emptyGroup = displayItemsAsc.find(
-      (item) => item.kind === "empty-group" && item.ordinals.includes(ordinal),
+    // A message inside a collapsed empty or tool-group row has no member node
+    // until the row opens.
+    const collapsedGroup = displayItemsAsc.find(
+      (item) =>
+        ((item.kind === "empty-group" && !emptyGroupOpen(item)) ||
+          (item.kind === "tool-group" && !toolGroupOpen(item) && effectiveLayout !== "skim")) &&
+        item.ordinals.includes(ordinal),
     );
-    if (emptyGroup && !emptyGroupOpen(emptyGroup)) {
-      setEmptyGroupOpen(emptyGroup.ordinals, true);
+    if (collapsedGroup) {
+      if (collapsedGroup.kind === "empty-group") {
+        setEmptyGroupOpen(collapsedGroup.ordinals, true);
+      } else {
+        setToolGroupOpen(collapsedGroup.ordinals, true);
+      }
       // Let the opened row render and be measured before the jump scrolls
       // into it. A row that grows above the scroll position makes the
       // virtualizer shift the scroll by the growth, past the target card.
@@ -1146,12 +1176,15 @@
                     ?? TOOL_GROUP_PAGE_CALLS,
                   (calls) => setToolGroupShownCalls(item, calls)
                 }
-                revealLatest={ui.followLatest && !ui.sortNewestFirst &&
-                  row.index === displayItemsAsc.length - 1}
+                revealLatest={ui.followLatest &&
+                  row.index === getLatestDisplayIndex(displayItemsAsc.length, ui.sortNewestFirst)}
                 messages={item.messages}
                 timestamp={item.timestamp}
                 searchable={true}
                 sortNewestFirst={ui.sortNewestFirst}
+                open={toolGroupOpen(item)}
+                onToggle={(open) => setToolGroupOpen(item.ordinals, open)}
+                alwaysExpanded={effectiveLayout === "skim"}
                 divider={readProgressDivider !== null && item.ordinals.includes(readProgressDivider.ordinal)
                   ? readProgressDivider
                   : undefined}
@@ -1178,6 +1211,15 @@
                 searchOrdinal={item.message.ordinal}
                 revealed={item.message.ordinal === sessionScope.revealedOrdinal}
               />
+              {@const work = sessionScope.turnWork.get(item.message.ordinal)}
+              {#if work && messages.sessionId}
+                {@const sessionId = messages.sessionId}
+                <TurnWorkRow
+                  {work}
+                  expanded={ui.expandedTurnsFor(sessionId).has(item.message.ordinal)}
+                  ontoggle={() => ui.toggleTurn(sessionId, item.message.ordinal)}
+                />
+              {/if}
             {/if}
           </div>
         {/if}
@@ -1205,7 +1247,7 @@
   }
 
   .virtual-row {
-    padding: 5px 12px;
+    padding: 7px 12px;
     overflow-anchor: none;
   }
 
@@ -1217,12 +1259,6 @@
     margin-inline: auto;
   }
 
-  .virtual-row.selected > :global(*) {
-    outline: 1px solid color-mix(in srgb, var(--accent-blue) 65%, transparent);
-    outline-offset: -1px;
-    border-radius: var(--radius-md, 6px);
-  }
-
   .read-progress-divider {
     display: flex;
     align-items: center;
@@ -1230,7 +1266,7 @@
     margin-bottom: 8px;
     color: var(--accent-blue);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
@@ -1254,46 +1290,24 @@
     padding: 2px 12px;
   }
 
-  .layout-compact :global(.message) {
-    padding: 6px 12px;
-    border-radius: 0;
-  }
-
-  /* Pattern mode keeps the full bar width, which the line patterns need. */
-  :global(:root:not([data-message-role-patterns])) .layout-compact :global(.message) {
-    border-left-width: 2px;
-    border-radius: 0;
-  }
-
-  .layout-compact :global(.tool-group) {
-    padding-inline: 12px;
-  }
 
   /* Compact packs tool rows 2px tighter than the 24px Default rows (see
      ToolBlock); the copy trim grows to match so the 26px hover button
      still does not set the row height. */
   .layout-compact :global(.tool-group-body),
   .layout-compact :global(.pg-members) {
-    --tool-row-pad-block: 2px;
+    --tool-row-pad-block: 1px;
     --tool-row-copy-trim: -2px;
   }
 
+  .layout-compact :global(.tool-group-body .tool-header),
+  .layout-compact :global(.pg-members .tool-header),
+  .layout-compact :global(.tool-group-body .thinking-header) {
+    min-height: 22px;
+  }
+
   .layout-compact :global(.message-header) {
-    margin-bottom: 4px;
-    gap: 6px;
-  }
-
-  .layout-compact :global(.role-icon) {
-    width: 16px;
-    height: 16px;
-    font-size: 9px;
-  }
-
-  .layout-compact :global(.role-label) {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-weight: 700;
+    margin-bottom: 0;
   }
 
   /* Token and turn summaries match the timestamp: 11px, the smallest size
@@ -1326,36 +1340,29 @@
   }
 
   .layout-stream :global(.message) {
-    border-radius: 0;
     padding: 16px 24px;
   }
 
-  /* Stream hides the role header, so the role rail is the only role
-     marker: both roles keep the same thin rule as every other layout, and
-     pattern mode keeps its patterned bars. */
-  :global(:root:not([data-message-role-patterns])) .layout-stream :global(.message) {
-    border-left-width: 2px;
-    border-left-style: solid;
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-  }
-
-  /* Light takes the Default user card tint, so the prompt reads the same
-     across layouts instead of a stronger gray-blue over the page. */
+  /* Stream reads as one column of prose: the prompt is a full-width band
+     instead of a bubble, with no role header beside it. */
   .layout-stream :global(.message.is-user) {
-    background: var(--user-bg) !important;
+    align-items: stretch;
+    border-radius: var(--radius-lg);
+    background: var(--ui-bubble);
   }
 
-  :global(:root.dark) .layout-stream :global(.message.is-user) {
-    background: color-mix(
-      in srgb,
-      var(--role-user-accent) 9%,
-      transparent
-    ) !important;
+  .layout-stream :global(.message.is-user .message-body) {
+    max-width: none;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
   }
 
-  .layout-stream :global(.message:not(.is-user)) {
-    background: transparent !important;
+  /* Stream and Skim float the actions beside the first line, so their
+     messages flow as blocks instead of the Default column. */
+  .layout-stream :global(.message),
+  .layout-skim :global(.message) {
+    display: block;
   }
 
   .layout-stream :global(.message-header),
@@ -1378,6 +1385,10 @@
     padding-inline: 24px;
   }
 
+  .layout-stream :global(.turn-work) {
+    margin-inline: 24px;
+  }
+
   .layout-stream :global(.text-content) {
     font-size: 14px;
     line-height: 1.75;
@@ -1396,10 +1407,25 @@
      neighboring cards; the run reads as one continuous stack. */
   .layout-skim :global(.message) {
     border-radius: 0;
+    padding-inline: 16px;
+  }
+
+  /* A prompt is a tinted band, so prompts stand out while scanning. */
+  .layout-skim :global(.message.is-user) {
+    align-items: stretch;
+    background: var(--ui-bubble);
+  }
+
+  .layout-skim :global(.message.is-user .message-body) {
+    max-width: none;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
   }
 
   .layout-skim :global(.tool-block) {
-    border-left: none;
+    margin: 0;
+    border: none;
     border-radius: 0;
   }
 
@@ -1421,7 +1447,7 @@
      padding). Rows inside a message bleed through the message's 16px
      padding to its bar, so both kinds share one indent and one fill. */
   .layout-skim .virtual-row > :global(:not(.message) .tool-header) {
-    padding-inline-start: calc(var(--role-assistant-bar-width) + 16px);
+    padding-inline-start: 16px;
   }
 
   .layout-skim :global(.message .tool-block),
@@ -1441,7 +1467,7 @@
   /* A standalone Thinking row puts its label on the same edge as the tool
      names, with its chevron in the gutter before it. */
   .layout-skim .virtual-row > :global(:not(.message) .thinking-header) {
-    padding-inline-start: calc(var(--role-assistant-bar-width) + 16px - 16px);
+    padding-inline-start: 0;
   }
 
   /* Skim is read by scanning tool names down the left. They keep the

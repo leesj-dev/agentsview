@@ -7,7 +7,8 @@
 </script>
 
 <script lang="ts">
-  import { Button, Disclosure, EmptyState, StatusDot, overlayScrollbars } from "@kenn-io/kit-ui";
+  import { Disclosure, EmptyState, StatusDot, overlayScrollbars } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { m } from "../../i18n/index.js";
   import { ArchiveIcon, CheckIcon, CopyIcon, GlobeIcon } from "../../icons.js";
   import { copyToClipboard } from "../../utils/clipboard.js";
@@ -208,8 +209,8 @@
     container: empty-archive / inline-size;
   }
 
-  h2 { margin: 0; font-size: var(--font-size-lg); font-weight: 600; }
-  h3 { margin: 0; font-size: var(--font-size-sm); font-weight: 600; }
+  h2 { margin: 0; font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+  h3 { margin: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
   .empty-archive-lead, .empty-archive-muted {
     color: var(--text-muted);
     font-size: var(--font-size-sm);
@@ -220,7 +221,7 @@
 
   .empty-archive-sheet, .empty-archive-actions {
     border: 1px solid var(--border-muted);
-    border-radius: 8px;
+    border-radius: var(--ui-radius-panel);
     overflow: hidden;
     background: var(--bg-surface);
   }
@@ -265,7 +266,7 @@
     align-self: start;
     margin-top: calc((1lh - 6px) / 2);
   }
-  .empty-archive-agent { font-weight: 600; }
+  .empty-archive-agent { font-weight: var(--font-weight-semibold); }
   .empty-archive-detected code, .empty-archive-folders code {
     color: var(--text-muted);
     font-size: var(--font-size-xs);
@@ -289,7 +290,7 @@
   .empty-archive-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); }
   .empty-archive-row + .empty-archive-row { border-top: 1px solid var(--border-muted); }
   .empty-archive-row > :global(svg) { flex: none; color: var(--text-muted); }
-  .empty-archive-copy { flex: 1; min-width: 0; font-size: var(--font-size-sm); font-weight: 600; }
+  .empty-archive-copy { flex: 1; min-width: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
   .empty-archive-copy p { margin: var(--space-1) 0 0; color: var(--text-muted); font-weight: 400; }
 
   .empty-archive-sheet + .empty-archive-section-title { margin-top: var(--space-5); }

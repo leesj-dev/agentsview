@@ -58,8 +58,8 @@
   "nav_search_sessions_shortcut": "搜尋對話 ({shortcut})",
   "header_transcript_visibility": "Block 可見性",
   "header_transcript_show_all": "全部顯示",
-  "header_view_trigger": "檢視：{layout}",
-  "header_view_trigger_focused": "檢視：{layout} · 提示和回答",
+  "header_view_trigger": "{layout}",
+  "header_view_trigger_focused": "{layout} · 提示和回答",
   "header_view_trigger_label": "對話檢視：{layout}",
   "header_view_trigger_label_focused": "對話檢視：{layout}，提示和回答",
   "header_view_menu_label": "對話檢視",
@@ -3365,7 +3365,29 @@
   "settings_privacy_saving": "正在儲存…",
   "settings_privacy_discard": "捨棄",
   "settings_privacy_restart_notice": "儲存的變更會在 AgentsView 重新啟動後生效。",
+  "header_view_prefix": "檢視",
+  "header_view_trigger_focused_default_layout": "· 提示和回答",
   "command_palette_semantic_copy_command": "複製指令",
+  "transcript_worked_for": [
+    {
+      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=other": "工作 {duration} · {count} 步"
+      }
+    }
+  ],
+  "message_show_more": "顯示更多",
+  "message_show_less": "收合",
+  "transcript_worked_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=other": "{count} 步工作"
+      }
+    }
+  ],
   "sidebar_row_user_message_count": [
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
@@ -3375,5 +3397,7 @@
       }
     }
   ],
+  "session_vitals_repository_copied": "已複製儲存庫",
+  "session_vitals_worktree_copied": "已複製工作樹",
   "import_sync_copy_command": "複製指令"
 }

@@ -6,6 +6,7 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   import { isSkillInvocationMessage } from "../../utils/messages.js";
   import { formatTimestamp, formatTokenUsage } from "../../utils/format.js";
   import { formatDuration } from "../../utils/duration.js";
+  import { formatModelName } from "../../utils/model.js";
   import { copyToClipboard } from "../../utils/clipboard.js";
   import { formatMessageForCopy } from "../../utils/copy-message.js";
   import { sessionAncestryMatches } from "../../utils/session-ancestry.js";
@@ -24,7 +25,8 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   import MermaidBlock from "./MermaidBlock.svelte";
   import SkillBlock from "./SkillBlock.svelte";
   import XmlFoldBlock from "./XmlFoldBlock.svelte";
-  import { Button, CopyButton } from "@kenn-io/kit-ui";
+  import { CopyButton } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { ui, type BlockType } from "../../stores/ui.svelte.js";
   import { pins } from "../../stores/pins.svelte.js";
   import { sessions } from "../../stores/sessions.svelte.js";
@@ -84,6 +86,7 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   let activeSearchOrdinal = $derived(isSubagentContext ? undefined : searchOrdinal);
   let hasSearchQuery = $derived(activeSearchOrdinal !== undefined && inSessionSearch.isActive);
   let isUser = $derived(message.role === "user");
+
   let mainModel = $derived(!isSubagentContext && messagesStore.sessionId === message.session_id
     ? messagesStore.displayMainModel : "");
   // Compare and show group names, so two gateway keys for one model do not
@@ -115,18 +118,29 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   // A skill expansion is stored on role "user" but nobody typed it, so it
   // drops the user label, icon, and colors.
   let isSkillInvocation = $derived(isSkillInvocationMessage(message));
+
+  // A long prompt shows its first lines, fading out, with a toggle for the
+  // rest. Find always sees the whole prompt.
+  let promptEl = $state<HTMLElement>();
+  let promptExpanded = $state(false);
+  let promptOverflows = $state(false);
+  let canClampPrompt = $derived(isUser && !isSkillInvocation && !compact);
+  let promptClamped = $derived(canClampPrompt && !promptExpanded && !hasSearchQuery);
+  $effect(() => {
+    const el = promptEl;
+    if (!el || !promptClamped) return;
+    const measure = () => { promptOverflows = el.scrollHeight - el.clientHeight > 1; };
+    measure();
+    const observer = new ResizeObserver(measure);
+    for (const child of el.children) observer.observe(child);
+    observer.observe(el);
+    return () => observer.disconnect();
+  });
   let roleLabel = $derived.by(() => {
     if (!isUser) return m.message_content_role_assistant();
     if (isSubagentContext || sessionKind === "subagent") return m.message_content_role_agent();
     if (sessionKind === "teammate" || hasInlineTeammateMessage) return m.message_content_role_teammate();
     return m.message_content_role_user();
-  });
-  let roleIcon = $derived.by(() => {
-    if (isSkillInvocation) return "S";
-    if (!isUser) return "A";
-    if (isSubagentContext || sessionKind === "subagent") return "S";
-    if (sessionKind === "teammate" || hasInlineTeammateMessage) return "T";
-    return "U";
   });
   /** Code fences expanded from their filtered placeholder, keyed by segment index. */
   let expandedCodeBlocks = $state(new Set<number>());
@@ -154,13 +168,14 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
 
   function blockVisible(type: BlockType): boolean { return revealed || ui.isBlockVisible(type); }
   let showText = $derived(blockVisible(isSkillInvocation ? "system" : isUser ? "user" : "assistant"));
-  let accentColor = $derived(isSkillInvocation ? "var(--accent-teal)" : isUser ? "var(--role-user-accent)" : "var(--role-assistant-accent)");
-  let accentForeground = $derived(isSkillInvocation ? "var(--accent-teal-foreground)" : isUser ? "var(--role-user-accent-foreground)" : "var(--role-assistant-accent-foreground)");
-  let roleInk = $derived(isSkillInvocation ? "var(--accent-teal-ink)" : isUser ? "var(--role-user-ink)" : "var(--role-assistant-ink)");
-  let roleBg = $derived(isUser && !isSkillInvocation ? "var(--user-bg)" : "var(--assistant-bg)");
-  // Every layout draws the role rail at full strength, so the user/assistant
-  // distinction reads the same in Default, Compact, Stream, and Skim.
-  let railColor = $derived(isSkillInvocation ? "var(--accent-teal)" : isUser ? "var(--role-user-accent)" : "var(--role-assistant-accent)");
+  // The plain user and assistant labels are implied by the layout (a
+  // bubble for the prompt, open prose for the reply); other speakers and
+  // skill expansions still name themselves.
+  let speakerLabel = $derived(
+    isSkillInvocation || roleLabel === m.message_content_role_user() || roleLabel === m.message_content_role_assistant()
+      ? ""
+      : roleLabel,
+  );
   let pinned = $derived(pins.isPinned(message.id));
   let pinFeedback = $state("");
   let pinFailed = $state(false);
@@ -253,20 +268,22 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   }
 </script>
 
-<div class="message" class:is-user={isUser && !isSkillInvocation} class:compact style:border-left-color={railColor} style:background={roleBg}>
+<div class="message" class:is-user={isUser && !isSkillInvocation} class:is-skill={isSkillInvocation} class:compact>
+  {#if speakerLabel}<div class="speaker-label" aria-hidden="true">{speakerLabel}</div>{/if}
   <div class="message-header">
-    <span class="role-icon" style:background={accentColor} style:color={accentForeground}>{roleIcon}</span>
-    {#if !isSkillInvocation}<span class="role-label" style:color={roleInk}>{roleLabel}</span>{/if}
+    <!-- Screen readers hear who speaks; the layout shows it. -->
+    {#if !isSkillInvocation}<span class="role-label kit-sr-only">{roleLabel}</span>{/if}
+    <span class="timestamp">{formatTimestamp(message.timestamp, ui.alwaysShowYear)}</span>
     <CopyButton revealOnHover {copied} ariaLabel={m.message_content_copy_message()}
       copiedAriaLabel={m.message_content_copied_message()} title={m.message_content_copy_message()}
       copiedTitle={m.message_content_copied()} onclick={handleCopy} />
+    <MessageLinkButton sessionId={message.session_id} ordinal={message.ordinal} />
     {#if allowMutations}
     <button type="button" class="pin-btn" class:pinned
       title={pinned ? m.message_content_unpin_message() : m.message_content_pin_message()} onclick={handleTogglePin}>
       <PinIcon size="14" strokeWidth="1.8" aria-hidden="true" />
     </button>
     {/if}
-    <MessageLinkButton sessionId={message.session_id} ordinal={message.ordinal} />
     {#if canForkFromMessage}
       <button type="button" class="pin-btn fork-btn" title={m.session_breadcrumb_resume_session()}
         aria-label={m.session_breadcrumb_resume_session()} onclick={handleForkFromHere}>
@@ -275,12 +292,13 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
     {/if}
     {#if pinFeedback}<span class="pin-feedback" role={pinFailed ? "alert" : undefined}>{pinFeedback}</span>{/if}
     {#if forkFeedback}<span class="fork-feedback">{forkFeedback}</span>{/if}
+    {#if tokenSummary || turnSummary || offMainModel}
     <div class="header-meta">
       {#if tokenSummary}<span class="message-tokens">{tokenSummary}</span>{/if}
       {#if turnSummary}<span class="turn-summary" class:slow={turnSummary.slow} class:running={turnSummary.running}>{turnSummary.text}</span>{/if}
-      <span class="timestamp">{formatTimestamp(message.timestamp, ui.alwaysShowYear)}</span>
-      {#if offMainModel}<span class="message-model" title={offMainModel}>{offMainModel}</span>{/if}
+      {#if offMainModel}<span class="message-model" title={offMainModel}>{formatModelName(offMainModel)}</span>{/if}
     </div>
+    {/if}
   </div>
   <div class="message-body">
     {#if attachedSkill && blockVisible("system")}
@@ -288,6 +306,8 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
         <SkillBlock content={attachedSkill.content} name={attachedSkill.label} />
       </div>
     {/if}
+    <div class="message-segments" class:clamped={promptClamped} class:faded={promptClamped && promptOverflows}
+      bind:this={promptEl}>
     {#each segments as segment, segmentIndex}
       {@const searchKey = activeSearchOrdinal === undefined || segment.type === "tool" || segment.type === "xml-fold"
         ? undefined : blockKey(activeSearchOrdinal, segment.type, segmentIndex)}
@@ -365,6 +385,13 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
         {/if}
       {/if}
     {/each}
+    </div>
+    {#if canClampPrompt && (promptOverflows || promptExpanded)}
+      <button type="button" class="prompt-more" aria-expanded={promptExpanded}
+        onclick={(event) => { event.stopPropagation(); promptExpanded = !promptExpanded; }}>
+        {promptExpanded ? m.message_show_less() : m.message_show_more()}
+      </button>
+    {/if}
     <DocbankMatches sessionId={message.session_id} ordinal={message.ordinal} />
     {#if blockVisible("tool")}
       {@const turn = sessionTiming.index.turnByMessage.get(message.id)}
@@ -393,36 +420,78 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
 </div>
 
 <style>
+  /* The reply is open prose on the page; the prompt is a bubble on the
+     right, after the reference design. No cards, rails, or role badges. */
   .message {
-    border-left: var(--role-assistant-bar-width) var(--role-assistant-bar-style);
-    padding: 10px 16px 12px; border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0;
+    /* Prose size and leading, shared by the prompt clamp below. */
+    --prose-size: 14px;
+    --prose-leading: 1.65;
   }
-  .message.is-user { border-left: var(--role-user-bar-width) var(--role-user-bar-style); }
-  /* One rail per block: the card's role rail already marks this message,
-     so a tool row inside it drops its own amber rule and reads as a quiet
-     inset. Pattern mode keeps the dashed tool rail, which tells roles
-     apart by line shape. */
-  :global(:root:not([data-message-role-patterns])) .message :global(.tool-block:not(.in-group)) {
-    border-left: none;
+  .message.is-user { align-items: flex-end; }
+  /* One-line prompts read as capsules; wrapped ones keep the same round
+     corners, which stay close to a capsule at this size. */
+  .message.is-user .message-body {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 19px;
+    background: var(--ui-bubble);
+    color: var(--text-primary);
   }
-  .message-header { display: flex; align-items: center; gap: 8px; min-height: 22px; margin-bottom: 6px; }
-  .role-icon {
-    width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center;
-    justify-content: center; font-size: 10px; font-weight: 700; color: white; flex-shrink: 0; line-height: 1;
+  .message-segments { display: contents; }
+  .message.is-user .message-segments { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  /* Twelve lines of prose, the last two fading out. */
+  .message-segments.clamped { max-height: calc(12 * var(--prose-size) * var(--prose-leading)); overflow: hidden; }
+  .message-segments.faded {
+    mask-image: linear-gradient(to bottom, black calc(100% - 2 * var(--prose-size) * var(--prose-leading)), transparent);
   }
-  .role-label { font-size: 12px; font-weight: 600; letter-spacing: 0; }
-  .timestamp { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .header-meta { margin-left: auto; display: flex; align-items: center; gap: 16px; min-width: 0; }
-  .message-tokens { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
+  .prompt-more {
+    align-self: flex-start; margin-top: -4px; padding: 0; border: none; background: transparent;
+    font: inherit; font-size: var(--prose-size); color: var(--text-muted); cursor: pointer;
+    transition: color var(--ui-duration-fast) var(--ui-ease);
+  }
+  .prompt-more:hover, .prompt-more:focus-visible { color: var(--text-primary); }
+  .message.is-skill .message-body {
+    padding: 8px 12px;
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-lg);
+  }
+  /* Actions and figures sit under the message and show on hover, so the
+     prose starts the row. A named speaker (an agent, a teammate) keeps a
+     label above. */
+  .message-header {
+    order: 2; display: flex; align-items: center; gap: 4px; min-height: 24px; margin-top: 4px;
+  }
+  .message-body { order: 1; }
+  .speaker-label { order: 0; margin-bottom: 4px; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+  .timestamp {
+    font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums;
+    white-space: nowrap; margin-right: 4px;
+    opacity: 0; transition: opacity var(--ui-duration-fast) var(--ui-ease);
+  }
+  .message:hover .timestamp,
+  .message:focus-within .timestamp { opacity: 1; }
+  @media (hover: none) { .timestamp { opacity: 1; } }
+  .header-meta { margin-left: auto; display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .message.is-user .header-meta { order: -1; margin-left: 0; margin-right: 8px; }
+  /* Figures stay quiet until the reader points at the message. */
+  .header-meta > :not(.turn-summary.running):not(.turn-summary.slow) {
+    opacity: 0;
+    transition: opacity var(--ui-duration-fast) var(--ui-ease);
+  }
+  .message:hover .header-meta > *,
+  .message:focus-within .header-meta > * { opacity: 1; }
+  @media (hover: none) { .header-meta > * { opacity: 1; } }
+  .message-tokens { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
   .message-model {
-    font-size: 10px; color: var(--text-muted); padding: 1px 4px; border-radius: 3px;
-    background: var(--bg-tertiary); white-space: nowrap; flex-shrink: 0; opacity: 0.8;
+    font-size: 11px; color: var(--text-muted); padding: 0 6px; border-radius: var(--ui-radius-pill);
+    background: var(--ui-hover); white-space: nowrap; flex-shrink: 0; line-height: 18px;
   }
   .turn-summary {
-    font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums;
-    /* Plain metadata like the token count beside it: the header's 16px gap
-       separates the runs, so no outline makes it look like a button. Only
-       slow and running turns get a fill. */
+    font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums;
     padding: 0; border-radius: var(--radius-sm);
     border: 1px solid transparent;
     background: transparent; line-height: 18px;
@@ -431,23 +500,24 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   .turn-summary.slow { color: var(--slow-fg); background: var(--slow-bg); border-color: var(--slow-ring); padding: 1px 6px; }
   .turn-summary.running { color: var(--running-fg); background: var(--running-bg); border-color: var(--running-ring); padding: 1px 6px; animation: duration-pulse 1.6s ease-in-out infinite; }
   .message:hover :global(.kit-copy-btn),
-  .message:hover :global(.message-link-btn) { opacity: 1; }
+  .message:focus-within :global(.kit-copy-btn),
+  .message:hover :global(.message-link-btn),
+  .message:focus-within :global(.message-link-btn) { opacity: 1; }
   .pin-btn {
-    display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
-    border: none; border-radius: var(--radius-sm, 4px); background: transparent;
+    display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+    border: none; border-radius: var(--radius-sm); background: transparent;
     color: var(--text-muted); cursor: pointer; opacity: 0;
-    transition: opacity 0.15s, background 0.15s, color 0.15s; flex-shrink: 0;
+    transition: opacity var(--ui-duration-fast), background var(--ui-duration-fast), color var(--ui-duration-fast); flex-shrink: 0;
   }
   .message:hover .pin-btn, .pin-btn:focus-visible, .pin-btn.pinned { opacity: 1; }
   @media (hover: none) { .pin-btn { opacity: 1; } }
-  .pin-btn:hover { background: var(--bg-surface-hover); color: var(--text-secondary); }
+  .pin-btn:hover { background: var(--ui-hover); color: var(--text-primary); }
   .pin-btn.pinned { color: var(--accent-blue); }
   .pin-btn:active { transform: var(--press-transform); }
   .pin-feedback, .fork-feedback { font-size: 11px; color: var(--text-muted); animation: fade-in-out 1.5s ease-in-out; }
   .pin-feedback[role="alert"] { animation: none; }
   @keyframes fade-in-out { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
-  .text-content { font-size: 14px; line-height: 1.7; color: var(--text-primary); word-wrap: break-word; }
-  /* Prose fills its card; the transcript column sets the line length. */
+  .text-content { font-size: var(--prose-size); line-height: var(--prose-leading); color: var(--text-primary); word-wrap: break-word; }
   .code-fence-block {
     display: flex;
     flex-direction: column;
@@ -459,7 +529,8 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
     max-width: 100%;
   }
 
-  .message-body { display: flex; flex-direction: column; gap: 8px; }
+  .message-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .message:not(.is-user) .message-body { width: 100%; }
   .attached-skill { margin-bottom: 8px; }
   .markdown :global(p) { margin: 0.5em 0; }
   .markdown :global(p:first-child) { margin-top: 0; }
@@ -473,30 +544,33 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   .markdown :global(a) { color: var(--accent-blue); text-decoration: none; }
   .markdown :global(a:hover) { text-decoration: underline; }
   .markdown :global(code) {
-    font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-inset);
-    border: 1px solid var(--border-muted); border-radius: 4px; padding: 0.15em 0.4em;
+    font-family: var(--font-mono); font-size: 0.85em; background: var(--ui-hover);
+    border-radius: var(--ui-radius-inline); padding: 0.15em 0.4em;
   }
   .markdown :global(pre:not(.unknown-xml-block)) {
-    background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-md); padding: 12px 16px; overflow-x: auto; margin: 0.5em 0;
-    border: var(--role-code-frame-width) var(--role-code-frame-style) var(--role-code-accent);
+    background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-lg); padding: 12px 16px; overflow-x: auto; margin: 0.5em 0;
+    border: 1px solid var(--border-muted);
   }
   .markdown :global(pre code) { background: none; border: none; padding: 0; font-size: 13px; color: inherit; }
-  .markdown :global(blockquote) { border-left: 3px solid var(--border-default); margin: 0.5em 0; padding: 0.3em 1em; color: var(--text-secondary); }
+  .markdown :global(blockquote) { border-left: 2px solid var(--border-default); margin: 0.5em 0; padding: 0.1em 1em; color: var(--text-secondary); }
   .markdown :global(ul), .markdown :global(ol) { padding-left: 1.6em; margin: 0.5em 0; }
-  .markdown :global(li) { margin: 0.2em 0; line-height: 1.65; }
+  .markdown :global(li) { margin: 0.2em 0; line-height: var(--prose-leading); }
   .markdown :global(hr) { border: none; border-top: 1px solid var(--border-muted); margin: 0.8em 0; }
   .markdown :global(table) { border-collapse: collapse; margin: 0.5em 0; width: auto; font-size: 13px; }
   .markdown :global(th), .markdown :global(td) { border: 1px solid var(--border-muted); padding: 6px 10px; text-align: left; }
   .markdown :global(th) { background: var(--bg-inset); font-weight: 600; }
-  .markdown :global(img) { max-width: 100%; border-radius: var(--radius-sm); }
+  .markdown :global(img) { max-width: 100%; border-radius: var(--radius-md); }
   .markdown :global(strong) { font-weight: 600; }
-  .message.compact { padding: 9px 10px; }
-  .compact .message-header { gap: 6px; margin-bottom: 6px; }
-  .compact .role-icon { width: 18px; height: 18px; font-size: 10px; }
-  .compact .role-label { font-size: 11px; }
+  .message.compact { padding: 2px 0; }
+  .compact .message-header { min-height: 20px; margin-top: 2px; }
   .compact .timestamp,
   .compact .message-tokens,
   .compact .turn-summary { font-size: 11px; }
   .compact .text-content { font-size: 12px; line-height: 1.55; }
+  .message.compact.is-user .message-body { padding: 6px 12px; border-radius: 14px; }
 
+  @media (prefers-reduced-motion: reduce) {
+    .timestamp,
+    .header-meta > * { transition: none; }
+  }
 </style>

@@ -44,6 +44,8 @@ export interface SearchView {
   visibleBlocks?: ReadonlySet<BlockType>;
   hasBlockFilters?: boolean;
   renderUnknownXmlBlocksAsPreformatted?: boolean;
+  /** Focused mode: prompts whose folded work the session shows. */
+  expandedTurnsFor?(sessionId: string | null): ReadonlySet<number>;
 }
 
 export function linkedOrdinal(sessionId: string | null): number | undefined {
@@ -91,6 +93,7 @@ export class InSessionSearchStore {
         sessions.activeSession?.agent,
       ),
       revealOrdinal: linkedOrdinal(this.source.sessionId),
+      expandedTurns: this.view.expandedTurnsFor?.(this.source.sessionId),
     });
   });
   index: SessionIndex | null = $derived.by(() => {

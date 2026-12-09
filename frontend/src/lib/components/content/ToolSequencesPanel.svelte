@@ -2,7 +2,8 @@
   import { formatCount } from "../../utils/format.js";
   import { errorTelemetry } from "../../utils/error-telemetry.js";
   import type { ErrorKind } from "../../utils/telemetry.js";
-  import { Button, overlayScrollbars, type ChipTone } from "@kenn-io/kit-ui";
+  import { overlayScrollbars, type ChipTone } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { SvelteSet } from "svelte/reactivity";
   import type {
     DbSessionTiming,
@@ -439,7 +440,7 @@
     margin: 0;
     color: var(--text-primary);
     font-size: var(--font-size-md);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .count {
@@ -494,7 +495,7 @@
     flex-shrink: 0;
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-dot, 50%);
     background: var(--kit-tone, var(--text-muted));
   }
 

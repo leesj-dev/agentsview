@@ -1,7 +1,7 @@
 // ABOUTME: Builds a structured one-line summary for a tool call header.
 // ABOUTME: Pure; reads input_json + result_content, conservative on counts.
 import type { DbToolCall as ToolCall } from "../api/generated/index.js";
-import { isAbsolutePath, pathDisplayValue } from "./tool-params.js";
+import { bashCommandText, isAbsolutePath, pathDisplayValue } from "./tool-params.js";
 
 const MAX = 100;
 
@@ -164,7 +164,7 @@ export function summarizeToolCall(toolCall: ToolCall): string | null {
   const key = cat || name;
 
   if (key === "Bash") {
-    const cmd = asString(p.command) ?? asString(p.cmd);
+    const cmd = asString(bashCommandText(p));
     return cmd ? `$ ${firstLine(cmd)}` : null;
   }
   if (key === "Read") {
@@ -215,7 +215,7 @@ export function summarizeToolCall(toolCall: ToolCall): string | null {
   // Generic structured fallback: any tool exposing a known key arg.
   const file = fileArg(p);
   if (file) return pathDisplayValue(file);
-  const cmd = asString(p.command) ?? asString(p.cmd);
+  const cmd = asString(bashCommandText(p));
   if (cmd) return `$ ${firstLine(cmd)}`;
   const pattern = asString(p.pattern);
   if (pattern) return pattern.slice(0, MAX);
@@ -226,6 +226,8 @@ export function summarizeToolCall(toolCall: ToolCall): string | null {
 const PREVIEW_KEYS = [
   "command",
   "cmd",
+  "CommandLine",
+  "commandLine",
   "pattern",
   "query",
   "file_path",

@@ -99,11 +99,9 @@
   /* Adapted from the session-duration UX mockup, with the raw colors mapped
      to theme tokens (the mockup's rail red is exactly --cat-task). */
   .sa-expand {
-    background: color-mix(in srgb, var(--cat-task) 4%, transparent);
-    border-left: 2px solid var(--cat-task);
+    border-left: 1px solid var(--border-default);
     margin: 2px 0 4px 26px;
     padding: 4px 4px 4px 0;
-    border-radius: 0 3px 3px 0;
   }
   .sa-expand .sa-eh {
     font-family: ui-monospace, monospace;

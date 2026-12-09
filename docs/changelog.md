@@ -1230,7 +1230,7 @@ The latest release is
 - Browse Kiro CLI subagent runs beneath their launching sessions, including
   nested subagents. The launching transcript shows each delegation's prompt and
   result.
-- Choose [message colors](/docs/usage/#message-colors) and a Color-blind safe
+- Choose message colors and a Color-blind safe
   chart palette in Settings > Appearance. Optional message markers, chart
   patterns, and dashed trend lines distinguish content beyond color alone.
 - Diagnose an expensive session with

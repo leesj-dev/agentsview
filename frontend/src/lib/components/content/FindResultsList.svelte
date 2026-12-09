@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { Button, EmptyState, VirtualList } from "@kenn-io/kit-ui";
+  import { EmptyState, VirtualList } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { messages } from "../../stores/messages.svelte.js";
   import { ui } from "../../stores/ui.svelte.js";
   import { inSessionSearch } from "../../stores/inSessionSearch.svelte.js";

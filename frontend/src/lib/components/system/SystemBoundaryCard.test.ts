@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { mount, unmount } from "svelte";
+import { mount, tick, unmount } from "svelte";
 // @ts-ignore
 import SystemBoundaryCard from "./SystemBoundaryCard.svelte";
 
@@ -48,7 +48,7 @@ describe("SystemBoundaryCard", () => {
     unmount(c);
   });
 
-  it("shows the content preview as collapsed details", () => {
+  it("shows the content and time only once the row is opened", async () => {
     const c = mount(SystemBoundaryCard, {
       target: document.body,
       props: {
@@ -57,10 +57,18 @@ describe("SystemBoundaryCard", () => {
         timestamp: "2026-04-18T12:00:00Z",
       },
     });
-    // <details> contains the full content; hidden until expanded.
-    const details = document.body.querySelector("details");
-    expect(details).toBeTruthy();
-    expect(details?.querySelector("pre")?.textContent).toBe("line one\nline two\nline three");
+    // The row hides the content and its time until it is opened.
+    const row = document.body.querySelector<HTMLButtonElement>("button.system-boundary-row");
+    expect(row?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.body.querySelector("pre")).toBeNull();
+    expect(document.body.querySelector("time")).toBeNull();
+    row!.click();
+    await tick();
+    expect(row?.getAttribute("aria-expanded")).toBe("true");
+    expect(document.body.querySelector("pre")?.textContent).toBe("line one\nline two\nline three");
+    expect(document.body.querySelector("time")?.getAttribute("datetime")).toBe(
+      "2026-04-18T12:00:00Z",
+    );
     unmount(c);
   });
 });

@@ -4,6 +4,7 @@ import { LRUCache } from "./cache.js";
 import { isRecord } from "./is-record.js";
 import { bashCommandText } from "./tool-params.js";
 import {
+  isHookProblemMessage,
   isHookSuccessMessage,
   isSkillInvocationMessage,
   systemBoundarySubtype,
@@ -699,8 +700,9 @@ export function enrichSegments(
 export function hasVisibleSegments(msg: Message, isVisible: (type: BlockType) => boolean): boolean {
   // Hook output is a card of its own, so the hook toggle owns its
   // visibility. The generic system toggle and the role toggles must not
-  // hide it, and it must not hide the other boundary cards.
-  if (isHookSuccessMessage(msg)) return isVisible("hook");
+  // hide it, and it must not hide the other boundary cards. A hook that
+  // failed or blocked stays visible whatever the toggle says.
+  if (isHookSuccessMessage(msg)) return isHookProblemMessage(msg) || isVisible("hook");
   // A boundary card shows a label and a one-line preview, never the parsed
   // segments of its body, so its own block type owns its visibility. Parsing
   // the body here would let an unrelated toggle hide the card, and would tie

@@ -234,6 +234,20 @@ describe("MessageContent", () => {
     expect(text(".timestamp")).toContain("2026");
   });
 
+  it("orders timestamp, copy, link, and pin and uses a link icon for message links", async () => {
+    await render(message({ session_id: "session-1", ordinal: 7 }));
+    const header = document.querySelector(".message-header")!;
+    const timestamp = header.querySelector(".timestamp")!;
+    const copyBtn = header.querySelector('button[aria-label="Copy message"]')!;
+    const linkBtn = header.querySelector('button[aria-label="Copy link to message"]')!;
+    const pinBtn = header.querySelector(".pin-btn")!;
+    expect(timestamp.nextElementSibling).toBe(copyBtn);
+    expect(copyBtn.nextElementSibling).toBe(linkBtn);
+    expect(linkBtn.nextElementSibling).toBe(pinBtn);
+    expect(linkBtn.querySelector("svg.lucide-link")).not.toBeNull();
+    expect(linkBtn.querySelector("svg.lucide-copy")).toBeNull();
+  });
+
   it("shows pin success only after persistence", async () => {
     let resolve!: (saved: boolean) => void;
     pinMock.mockReturnValueOnce(
@@ -336,16 +350,14 @@ describe("MessageContent", () => {
       {},
       false,
       "Teammate",
-      "T",
     ],
-    ["ordinary user", "Please summarize this.", {}, false, "User", "U"],
+    ["ordinary user", "Please summarize this.", {}, false, "User"],
     [
       "teammate ancestry",
       "ordinary",
       { first_message: "<teammate-message>hello</teammate-message>" },
       false,
       "Teammate",
-      "T",
     ],
     [
       "subagent ancestry",
@@ -353,24 +365,26 @@ describe("MessageContent", () => {
       { relationship_type: "subagent" },
       false,
       "Agent",
-      "S",
     ],
-    ["embedded subagent", "ordinary", {}, true, "Agent", "S"],
+    ["embedded subagent", "ordinary", {}, true, "Agent"],
     [
       "quoted XML",
       '```xml\n<teammate-message teammate_id="t">reply</teammate-message>\n```',
       {},
       false,
       "User",
-      "U",
     ],
   ] as const)(
-    "keeps %s role and icon",
-    async (_name, content, overrides, isSubagentContext, label, icon) => {
+    "keeps %s role label",
+    async (_name, content, overrides, isSubagentContext, label) => {
       state.sessions = [session(overrides)];
       await render(message({ role: "user", content }), { isSubagentContext });
       expect(text(".role-label")).toBe(label);
-      expect(text(".role-icon")).toBe(icon);
+      // The plain user label is implied by the bubble; other speakers also
+      // name themselves on screen.
+      expect(document.querySelector(".speaker-label")?.textContent ?? null).toBe(
+        label === "User" ? null : label,
+      );
     },
   );
   it.each([
@@ -431,9 +445,6 @@ describe("MessageContent", () => {
     setLocale("zh-CN");
     await render(message({ role: "user", content: "Do not translate this prompt." }));
     expect(text(".role-label")).toBe("用户");
-    expect(document.querySelector(".role-icon")?.getAttribute("style")).toContain(
-      "var(--role-user-accent-foreground)",
-    );
     expect(document.querySelector('button[aria-label="复制消息"]')?.getAttribute("title")).toBe(
       "复制消息",
     );
@@ -463,11 +474,11 @@ describe("MessageContent", () => {
     );
     expect(text(".message-tokens").replace(/\s+/g, " ")).toBe("2.4K ctx / 180 out");
   });
-  it("uses the assistant accent foreground", async () => {
+  it("names the assistant for screen readers only", async () => {
     await render();
-    expect(document.querySelector(".role-icon")?.getAttribute("style")).toContain(
-      "var(--role-assistant-accent-foreground)",
-    );
+    const label = document.querySelector(".role-label")!;
+    expect(label.textContent).toBe("Assistant");
+    expect(label.classList.contains("kit-sr-only")).toBe(true);
   });
   it("shows the missing context placeholder", async () => {
     await render(
@@ -722,7 +733,7 @@ describe("MessageContent filtered code fences", () => {
 
     const sequence = Array.from(
       document.querySelectorAll<HTMLElement>(
-        ".message-body > .text-content, .message-body > .code-fence-block",
+        ".message-segments > .text-content, .message-segments > .code-fence-block",
       ),
     ).map((node) =>
       node.classList.contains("code-fence-block") ? "code" : (node.textContent?.trim() ?? ""),

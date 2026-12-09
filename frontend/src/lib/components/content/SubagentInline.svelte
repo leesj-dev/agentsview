@@ -14,7 +14,7 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   import { sessions } from "../../stores/sessions.svelte.js";
   import { router } from "../../stores/router.svelte.js";
   import { ui } from "../../stores/ui.svelte.js";
-  import { isHookSuccessMessage } from "../../utils/messages.js";
+  import { isHookProblemMessage, isHookSuccessMessage } from "../../utils/messages.js";
   import SystemBoundaryCard from "../system/SystemBoundaryCard.svelte";
   import { fileReferences } from "../../stores/file-references.svelte.js";
   import MessageContent from "./MessageContent.svelte";
@@ -180,7 +180,7 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
       {:else if messages && messages.length > 0}
         {#each messages as message}
           {#if isHookSuccessMessage(message)}
-            {#if ui.isBlockVisible("hook")}
+            {#if isHookProblemMessage(message) || ui.isBlockVisible("hook")}
               <SystemBoundaryCard
                 subtype={message.source_subtype!}
                 content={message.content}
@@ -243,7 +243,7 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   }
 
   .toggle-label {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     white-space: nowrap;
   }
 
@@ -300,11 +300,12 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
     flex-shrink: 0;
   }
 
+  /* The subagent's transcript hangs from a quiet guide line, like a
+     branch of work rows. */
   .subagent-messages {
-    border-left: 3px solid var(--accent-green);
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
+    border-left: 1px solid var(--border-default);
     margin: 0 0 4px 10px;
+    padding-left: 12px;
     display: flex;
     flex-direction: column;
     gap: 4px;
