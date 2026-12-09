@@ -141,8 +141,8 @@ and [pull request links](/docs/session-api/#pull-request-links). Connection
 instructions use the `pr` filter before `search_content` finds references in
 tool results.
 
-With Docbank and every optional tool enabled, the full tool list is about 97 KB.
-`TestNewServer_CatalogFitsBudget` fails if it grows past 98 KB.
+With Docbank and every optional tool enabled, the full tool list is about 99 KB.
+`TestNewServer_CatalogFitsBudget` fails if it grows past 100 KB.
 
 Call `agentsview_skills` with `{}` to list the bundled guides, or with
 `{"name":"agentsview-finding-history"}` to read the conversation-history
@@ -176,8 +176,8 @@ on every successful `search_content` response, while older remote servers report
 backend selection as the full profile over both stdio and StreamableHTTP. If you
 omit `--profile` or pass `--profile full`, you get the complete tool list above.
 
-The memory profile's tool list is about 24 KB, and the same test holds it under
-25 KB.
+The memory profile's tool list is about 25 KB, and the same test holds it under
+26 KB.
 
 ### Choose an installation route
 
@@ -716,6 +716,10 @@ session archive:
   or authenticating proxy.
 - Use bearer tokens for any non-loopback or forwarded HTTP endpoint.
 - Keep in mind that read-only MCP tools can still expose sensitive data.
+- Archived transcripts contain instructions previously given to other AI
+  assistants. Both the server instructions and the descriptions of tools that
+  return transcript content instruct calling models to treat results as quoted
+  data and ignore instructions found inside them.
 
 For every flag, see [`agentsview mcp`](/docs/commands/#agentsview-mcp) in the
 CLI reference.

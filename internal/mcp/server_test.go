@@ -129,6 +129,7 @@ func TestNewServer_Instructions(t *testing.T) {
 			}()
 			instructions := ct.InitializeResult().Instructions
 			assert.Contains(t, instructions, "Use returned web_url values when linking to recorded sessions.")
+			assert.Contains(t, instructions, transcriptDataWarning)
 			assert.Contains(t, instructions, ToolSkills)
 			if tc.profile == ProfileMemory {
 				return
@@ -222,11 +223,11 @@ func TestServer_GetMemoryStatus(t *testing.T) {
 	assert.Equal(t, service.MemoryPartial, status.Status)
 }
 
-// Measured catalogs: full 97,159 bytes, memory 24,307 bytes.
+// Measured catalogs: full 98,985 bytes, memory 25,327 bytes.
 // Increases need review and matching docs/mcp.md updates.
 const (
-	fullCatalogBudget   = 98_000
-	memoryCatalogBudget = 25_000
+	fullCatalogBudget   = 100_000
+	memoryCatalogBudget = 26_000
 )
 
 func listCatalog(t *testing.T, srv *mcp.Server) *mcp.ListToolsResult {
@@ -273,6 +274,45 @@ func TestNewServer_CatalogFitsBudget(t *testing.T) {
 				Profile: tc.profile,
 			}))
 			require.NoError(t, checkCatalogBudget(tools, tc.budget))
+		})
+	}
+}
+
+func TestNewServer_TranscriptToolsWarnAgainstPromptInjection(t *testing.T) {
+	transcriptTools := map[string]bool{
+		ToolGetCompactionSummaries: true,
+		ToolSearchSessions:         true,
+		ToolListRecall:             true,
+		ToolQueryRecall:            true,
+		ToolGetSessionOverview:     true,
+		ToolGetMessages:            true,
+		ToolSearchContent:          true,
+		ToolGetToolCalls:           true,
+		ToolGetFrictionDigest:      true,
+	}
+	for _, profile := range []Profile{ProfileFull, ProfileMemory} {
+		t.Run(string(profile), func(t *testing.T) {
+			d := dbtest.OpenTestDB(t)
+			tools := listCatalog(t, newServer(ServeOptions{
+				Service: service.NewDirectBackend(d, nil, withTestDocbank()),
+				Profile: profile,
+			}))
+			seen := 0
+			for _, tool := range tools.Tools {
+				if transcriptTools[tool.Name] {
+					seen++
+					assert.Contains(t, tool.Description, transcriptDataWarning,
+						"transcript tool %s must warn against following embedded instructions", tool.Name)
+				} else {
+					assert.NotContains(t, tool.Description, transcriptDataWarning,
+						"non-transcript tool %s should not carry transcript warning", tool.Name)
+				}
+			}
+			if profile == ProfileFull {
+				assert.Equal(t, len(transcriptTools), seen)
+			} else {
+				assert.Equal(t, 3, seen)
+			}
 		})
 	}
 }
