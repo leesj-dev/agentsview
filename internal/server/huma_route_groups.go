@@ -34,6 +34,7 @@ func (s *Server) registerTypedAPIRoutes() {
 	s.registerPushRoutes()
 	s.registerConfigRoutes()
 	s.registerSettingsRoutes()
+	s.registerDeviceRoutes()
 	s.registerStarredRoutes()
 	s.registerPinRoutes()
 	s.registerImportRoutes()

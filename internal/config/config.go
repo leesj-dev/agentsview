@@ -4323,6 +4323,17 @@ func (c *Config) SaveSettings(patch map[string]any) error {
 	patch = maps.Clone(patch)
 	frictionEnabled, hasFriction := patch["friction_enabled"]
 	delete(patch, "friction_enabled")
+	if value, ok := patch["local_machine_name"]; ok {
+		name, ok := value.(string)
+		if !ok {
+			return errors.New("local_machine_name must be a string")
+		}
+		name = strings.TrimSpace(name)
+		if name == "" {
+			return errors.New("local_machine_name must be non-empty")
+		}
+		patch["local_machine_name"] = name
+	}
 	if value, ok := patch["archive_content"]; ok {
 		policy, ok := value.(ArchiveContent)
 		if !ok {
@@ -4455,6 +4466,11 @@ func (c *Config) SaveSettings(patch map[string]any) error {
 				}
 			}
 		}
+		if v, ok := patch["local_machine_name"]; ok {
+			if s, ok := v.(string); ok {
+				c.LocalMachineName = s
+			}
+		}
 		if v, ok := patch["github_token"]; ok {
 			if s, ok := v.(string); ok {
 				c.GithubToken = s
@@ -4521,6 +4537,65 @@ func (c *Config) SaveSettings(patch map[string]any) error {
 			}
 		}
 		c.applyIntervalPatch(patch)
+		return nil
+	})
+}
+
+// SaveRemoteHosts validates and persists [[remote_hosts]] to config.toml and
+// updates c.RemoteHosts in memory. An empty slice removes the remote_hosts key.
+func (c *Config) SaveRemoteHosts(hosts []RemoteHost) error {
+	normalized := make([]RemoteHost, len(hosts))
+	for i, h := range hosts {
+		transport := RemoteTransport(strings.TrimSpace(string(h.Transport)))
+		if transport == "" {
+			transport = RemoteTransportHTTP
+		}
+		normalized[i] = RemoteHost{
+			Host:        strings.TrimSpace(h.Host),
+			Transport:   transport,
+			URL:         strings.TrimSpace(h.URL),
+			Token:       strings.TrimSpace(h.Token),
+			Destination: strings.TrimSpace(h.Destination),
+			Interval:    h.Interval,
+		}
+	}
+	if err := (Config{RemoteHosts: normalized}).ValidateRemoteHosts(); err != nil {
+		return err
+	}
+	return c.withConfigLock(func() error {
+		existing, err := c.readConfigMap()
+		if err != nil {
+			return fmt.Errorf("reading config file: %w", err)
+		}
+		if len(normalized) == 0 {
+			delete(existing, "remote_hosts")
+		} else {
+			encoded := make([]map[string]any, len(normalized))
+			for i, h := range normalized {
+				entry := map[string]any{
+					"host":      h.Host,
+					"transport": string(h.Transport),
+				}
+				if h.URL != "" {
+					entry["url"] = h.URL
+				}
+				if h.Token != "" {
+					entry["token"] = h.Token
+				}
+				if h.Destination != "" {
+					entry["destination"] = h.Destination
+				}
+				if h.Interval > 0 {
+					entry["interval"] = h.Interval.String()
+				}
+				encoded[i] = entry
+			}
+			existing["remote_hosts"] = encoded
+		}
+		if err := c.writeConfigMap(existing); err != nil {
+			return err
+		}
+		c.RemoteHosts = normalized
 		return nil
 	})
 }

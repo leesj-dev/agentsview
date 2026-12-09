@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"reflect"
+	"slices"
 	"strings"
 	"time"
 
@@ -210,14 +211,17 @@ func (s *Server) humaSyncStatus(
 	ctx context.Context,
 	_ *emptyInput,
 ) (*jsonOutput[syncStatusResponse], error) {
-	remoteHosts := make([]remoteHostStatus, 0, len(s.cfg.RemoteHosts))
-	if local, ok := s.db.(*db.DB); ok && len(s.cfg.RemoteHosts) > 0 {
+	s.mu.RLock()
+	configuredHosts := slices.Clone(s.cfg.RemoteHosts)
+	s.mu.RUnlock()
+	remoteHosts := make([]remoteHostStatus, 0, len(configuredHosts))
+	if local, ok := s.db.(*db.DB); ok && len(configuredHosts) > 0 {
 		statuses, err := local.RemoteSyncStatuses(ctx)
 		if err != nil {
 			return nil, internalError("reading remote sync status", err)
 		}
-		seen := make(map[string]bool, len(s.cfg.RemoteHosts))
-		for _, host := range s.cfg.RemoteHosts {
+		seen := make(map[string]bool, len(configuredHosts))
+		for _, host := range configuredHosts {
 			if host.Host == "" || seen[host.Host] {
 				continue
 			}
@@ -712,8 +716,11 @@ func (s *Server) resolveRemoteSyncHosts(
 	if len(hosts) == 0 {
 		return nil, apiError(http.StatusBadRequest, "at least one remote host is required")
 	}
-	configured := make(map[string]config.RemoteHost, len(s.cfg.RemoteHosts))
-	for _, h := range s.cfg.RemoteHosts {
+	s.mu.RLock()
+	configuredHosts := slices.Clone(s.cfg.RemoteHosts)
+	s.mu.RUnlock()
+	configured := make(map[string]config.RemoteHost, len(configuredHosts))
+	for _, h := range configuredHosts {
 		configured[h.Host] = h
 	}
 	resolved := make([]config.RemoteHost, 0, len(hosts))
