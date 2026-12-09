@@ -338,6 +338,7 @@ func bumpImportedSession(ctx context.Context, store db.Store, sessionID string) 
 // assetResolverAdapter bridges the importer's AssetIndex / CopyAsset
 // pair to the parser.AssetResolver interface.
 type assetResolverAdapter struct {
+	ctx       context.Context
 	index     AssetIndex
 	assetsDir string
 }
@@ -351,7 +352,7 @@ func (a *assetResolverAdapter) Resolve(
 func (a *assetResolverAdapter) Copy(
 	srcPath string,
 ) (string, error) {
-	return assets.CopyAsset(srcPath, a.assetsDir)
+	return assets.CopyAsset(a.ctx, srcPath, a.assetsDir)
 }
 
 // ImportChatGPTWithOptions reads a ChatGPT export directory (containing
@@ -378,6 +379,7 @@ func ImportChatGPTWithOptions(
 
 	index := BuildAssetIndex(dir)
 	resolver := &assetResolverAdapter{
+		ctx:       ctx,
 		index:     index,
 		assetsDir: assetsDir,
 	}

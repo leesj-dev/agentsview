@@ -26,7 +26,7 @@ func TestCopyAssetNormalizesJPEGExtension(t *testing.T) {
 	require.NoError(t, os.WriteFile(srcPath, body, 0o644))
 
 	// CopyAsset normalizes .jpeg → .jpg before building the destination path.
-	refCopy, err := assets.CopyAsset(srcPath, assetsDir)
+	refCopy, err := assets.CopyAsset(t.Context(), srcPath, assetsDir)
 	require.NoError(t, err)
 	assert.Contains(t, refCopy, ".jpg")
 	assert.NotContains(t, refCopy, ".jpeg")
@@ -141,7 +141,7 @@ func TestCopyAssetContract(t *testing.T) {
 
 	assetsDir := filepath.Join(t.TempDir(), "assets")
 
-	ref, err := assets.CopyAsset(src, assetsDir)
+	ref, err := assets.CopyAsset(t.Context(), src, assetsDir)
 	require.NoError(t, err)
 	assert.Contains(t, ref, "asset://")
 	assert.Contains(t, ref, ".webp")
@@ -153,7 +153,7 @@ func TestCopyAssetContract(t *testing.T) {
 	assert.Equal(t, sum, sha256.Sum256(stored))
 
 	// A repeat copy returns the same reference without a second file.
-	ref2, err := assets.CopyAsset(src, assetsDir)
+	ref2, err := assets.CopyAsset(t.Context(), src, assetsDir)
 	require.NoError(t, err)
 	assert.Equal(t, ref, ref2)
 	entries, err := os.ReadDir(assetsDir)
@@ -171,7 +171,7 @@ func TestCopyAssetContract(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			require.NoError(t, os.WriteFile(destPath, tt.existing, 0o644))
-			ref3, err := assets.CopyAsset(src, assetsDir)
+			ref3, err := assets.CopyAsset(t.Context(), src, assetsDir)
 			require.NoError(t, err)
 			assert.Equal(t, ref, ref3)
 			stored, err := os.ReadFile(destPath)
@@ -187,7 +187,7 @@ func TestCopyAssetContract(t *testing.T) {
 	// Active content is rejected on extension and does not sniff as an image.
 	svg := filepath.Join(t.TempDir(), "payload.svg")
 	require.NoError(t, os.WriteFile(svg, []byte(`<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>`), 0o644))
-	_, err = assets.CopyAsset(svg, assetsDir)
+	_, err = assets.CopyAsset(t.Context(), svg, assetsDir)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "unsupported asset type")
 }
@@ -214,7 +214,7 @@ func TestCopyAssetSniffsExtensionlessImages(t *testing.T) {
 			require.NoError(t, os.WriteFile(src, tt.body, 0o644))
 			assetsDir := filepath.Join(t.TempDir(), "assets")
 
-			ref, err := assets.CopyAsset(src, assetsDir)
+			ref, err := assets.CopyAsset(t.Context(), src, assetsDir)
 			require.NoError(t, err)
 			sum := sha256.Sum256(tt.body)
 			assert.Equal(t, "asset://"+hex.EncodeToString(sum[:])+tt.wantExt, ref)
@@ -240,7 +240,7 @@ func TestCopyAssetSniffsExtensionlessImages(t *testing.T) {
 			require.NoError(t, os.WriteFile(src, tt.body, 0o644))
 			assetsDir := filepath.Join(t.TempDir(), "assets")
 
-			_, err := assets.CopyAsset(src, assetsDir)
+			_, err := assets.CopyAsset(t.Context(), src, assetsDir)
 			require.Error(t, err)
 			assert.Contains(t, err.Error(), "unsupported asset type")
 			_, statErr := os.Stat(assetsDir)

@@ -1,6 +1,7 @@
 package assets
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"go.kenn.io/agentsview/internal/ctxio"
 	"go.kenn.io/kit/atomicfile"
 )
 
@@ -168,7 +170,10 @@ func writeObject(assetsDir, destPath string, fill func(*os.File) error) error {
 // extension (ChatGPT exports store uploads as .dat) is accepted only when its
 // leading bytes sniff as a passive image type, and is stored under that
 // type's extension.
-func CopyAsset(srcPath, assetsDir string) (string, error) {
+func CopyAsset(ctx context.Context, srcPath, assetsDir string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
 	f, err := os.Open(srcPath)
 	if err != nil {
 		return "", fmt.Errorf("reading asset: %w", err)
@@ -195,7 +200,7 @@ func CopyAsset(srcPath, assetsDir string) (string, error) {
 	}
 
 	h := sha256.New()
-	size, err := io.Copy(h, f)
+	size, err := io.Copy(h, ctxio.Reader{Context: ctx, Reader: f})
 	if err != nil {
 		return "", fmt.Errorf("hashing asset: %w", err)
 	}
@@ -216,7 +221,7 @@ func CopyAsset(srcPath, assetsDir string) (string, error) {
 	defer src.Close()
 
 	if err := writeObject(assetsDir, destPath, func(out *os.File) error {
-		_, err := io.Copy(out, src)
+		_, err := io.Copy(out, ctxio.Reader{Context: ctx, Reader: src})
 		return err
 	}); err != nil {
 		return "", err

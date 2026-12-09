@@ -59,6 +59,7 @@ func TestAssetResolverAdapterCopiesThroughParserBoundary(t *testing.T) {
 
 	assetsDir := filepath.Join(t.TempDir(), "assets")
 	var resolver parser.AssetResolver = &assetResolverAdapter{
+		ctx:       t.Context(),
 		index:     BuildAssetIndex(exportDir),
 		assetsDir: assetsDir,
 	}
@@ -103,6 +104,7 @@ func TestAssetResolverAdapterCopiesDatUploads(t *testing.T) {
 
 	assetsDir := filepath.Join(t.TempDir(), "assets")
 	var resolver parser.AssetResolver = &assetResolverAdapter{
+		ctx:       t.Context(),
 		index:     BuildAssetIndex(exportDir),
 		assetsDir: assetsDir,
 	}
