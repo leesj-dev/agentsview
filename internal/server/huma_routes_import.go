@@ -6,6 +6,7 @@ import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -13,6 +14,7 @@ import (
 	"reflect"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
@@ -21,6 +23,24 @@ import (
 	"go.kenn.io/agentsview/internal/importer"
 	"go.kenn.io/agentsview/internal/parser"
 )
+
+// importUploadReadTimeout replaces the server-wide read timeout for export
+// uploads: a ChatGPT export with its images or a split Takeout runs to
+// several gigabytes, which the default timeout cuts off mid-body.
+const importUploadReadTimeout = 30 * time.Minute
+
+func (s *Server) archiveImportUpload(op *huma.Operation) {
+	s.humaReadDeadline(importUploadReadTimeout)(op)
+	op.Middlewares = append(op.Middlewares, func(ctx huma.Context, next func(huma.Context)) {
+		next(ctx)
+		// Huma leaves multipart spool files for the caller. Remove them
+		// after the import and any streamed response have finished.
+		if r, _ := humago.Unwrap(ctx); r != nil && r.MultipartForm != nil {
+			_ = r.MultipartForm.RemoveAll()
+		}
+	})
+	streamJSONResponseSchema("ImporterImportStats")(op)
+}
 
 func (s *Server) registerImportRoutes() {
 	group := huma.NewGroup(s.api, "/api/v1/import")
@@ -83,11 +103,15 @@ func (s *Server) registerImportRoutes() {
 
 	s.stream(group, http.MethodPost, "/claude-ai",
 		"Import Claude.ai archive", s.humaImportClaudeAI,
-		streamJSONResponseSchema("ImporterImportStats"),
+		s.archiveImportUpload,
 	)
 	s.stream(group, http.MethodPost, "/chatgpt",
 		"Import ChatGPT archive", s.humaImportChatGPT,
-		streamJSONResponseSchema("ImporterImportStats"),
+		s.archiveImportUpload,
+	)
+	s.stream(group, http.MethodPost, "/gemini-apps",
+		"Import Gemini Apps Takeout archive", s.humaImportGeminiApps,
+		s.archiveImportUpload,
 	)
 }
 
@@ -486,6 +510,137 @@ func (s *Server) importChatGPTFromFile(
 		return importErr
 	})
 	// Refresh after every import attempt; even a failed import can commit title-only changes counted as skipped.
+	if s.broadcaster != nil {
+		s.broadcaster.Emit("sessions")
+	}
+	if err != nil {
+		if errors.Is(err, db.ErrWriterClosed) {
+			return importer.ImportStats{}, writerClosedError(s.archiveStale())
+		}
+		return importer.ImportStats{}, apiError(http.StatusInternalServerError,
+			"import failed: "+err.Error())
+	}
+	return stats, nil
+}
+
+type importGeminiAppsInput struct {
+	Accept  string `header:"Accept" doc:"Use text/event-stream to stream progress"`
+	RawBody huma.MultipartFormFiles[importGeminiAppsForm]
+}
+
+type importGeminiAppsForm struct {
+	Files []huma.FormFile `form:"file" contentType:"application/octet-stream" required:"true" doc:"Google Takeout .zip parts; repeat the field when Takeout split the export"`
+}
+
+func (s *Server) humaImportGeminiApps(
+	ctx context.Context,
+	in *importGeminiAppsInput,
+) (*huma.StreamResponse, error) {
+	if s.db.ReadOnly() {
+		return nil, apiError(http.StatusNotImplemented,
+			"import not available in read-only mode")
+	}
+	if err := s.rejectWriterClosedWrite(); err != nil {
+		return nil, err
+	}
+	if err := s.requireSourceSync(ctx); err != nil {
+		return nil, err
+	}
+	files := in.RawBody.Data().Files
+	if len(files) == 0 {
+		return nil, apiError(http.StatusBadRequest,
+			"missing 'file' field in form data")
+	}
+	for _, file := range files {
+		if !strings.HasSuffix(strings.ToLower(file.Filename), ".zip") {
+			return nil, apiError(http.StatusBadRequest,
+				"Gemini Apps import requires Google Takeout .zip files")
+		}
+	}
+	root, cleanup, err := extractTakeoutParts(files)
+	if err != nil {
+		return nil, err
+	}
+	if !strings.Contains(in.Accept, "text/event-stream") {
+		defer cleanup()
+		stats, err := s.importGeminiAppsFromDir(ctx, root, nil)
+		if err != nil {
+			return nil, err
+		}
+		return jsonStreamResponse(stats), nil
+	}
+	return &huma.StreamResponse{Body: func(hctx huma.Context) {
+		defer cleanup()
+		stream, ok := newHumaSSEStream(hctx)
+		if !ok {
+			writeHumaJSON(hctx, http.StatusInternalServerError,
+				apiResponseError{Message: "streaming not supported"})
+			return
+		}
+		stats, err := s.importGeminiAppsFromDir(hctx.Context(), root, &importer.ImportCallbacks{
+			OnProgress: func(stats importer.ImportStats) {
+				stream.SendJSON("progress", stats)
+			},
+			OnIndexing: func() {
+				stream.SendJSON("indexing", struct{}{})
+			},
+		})
+		if err != nil {
+			stream.SendJSON("error", map[string]string{"error": err.Error()})
+			return
+		}
+		stream.SendJSON("done", stats)
+	}}, nil
+}
+
+// extractTakeoutParts unpacks each uploaded Takeout part into its own
+// folder under one root; the Gemini Apps parser finds the activity file
+// and attachments across those folders.
+func extractTakeoutParts(files []huma.FormFile) (string, func(), error) {
+	root, err := os.MkdirTemp("", "gemini-import-*")
+	if err != nil {
+		return "", nil, apiError(http.StatusInternalServerError,
+			"failed to create temp dir")
+	}
+	cleanup := func() { _ = os.RemoveAll(root) }
+	for i, file := range files {
+		zipPath := filepath.Join(root, fmt.Sprintf("part-%d.zip", i))
+		out, err := os.Create(zipPath)
+		if err != nil {
+			cleanup()
+			return "", nil, apiError(http.StatusInternalServerError,
+				"failed to create temp file")
+		}
+		_, copyErr := io.Copy(out, file)
+		closeErr := out.Close()
+		if copyErr != nil || closeErr != nil {
+			cleanup()
+			return "", nil, apiError(http.StatusInternalServerError,
+				"failed to save upload")
+		}
+		dir := filepath.Join(root, fmt.Sprintf("part-%d", i))
+		if err := importer.ExtractZipInto(zipPath, dir); err != nil {
+			cleanup()
+			return "", nil, apiError(http.StatusBadRequest,
+				"failed to extract "+file.Filename+": "+err.Error())
+		}
+		_ = os.Remove(zipPath)
+	}
+	return root, cleanup, nil
+}
+
+func (s *Server) importGeminiAppsFromDir(
+	ctx context.Context,
+	root string,
+	cb *importer.ImportCallbacks,
+) (importer.ImportStats, error) {
+	var stats importer.ImportStats
+	err := s.SerializeArchiveWrite(ctx, func() error {
+		var importErr error
+		stats, importErr = importer.ImportGeminiApps(s.importContext(ctx), s.db, root,
+			filepath.Join(s.cfg.DataDir, "assets"), cb, s.cfg.InstallationID)
+		return importErr
+	})
 	if s.broadcaster != nil {
 		s.broadcaster.Emit("sessions")
 	}

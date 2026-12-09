@@ -13,26 +13,32 @@ import (
 // Returns the directory path and a cleanup function that
 // removes it. The caller must call cleanup when done.
 func ExtractZip(zipPath string) (string, func(), error) {
-	r, err := zip.OpenReader(zipPath)
-	if err != nil {
-		return "", nil, fmt.Errorf("opening zip %s: %w", zipPath, err)
-	}
-	defer r.Close()
-
 	dir, err := os.MkdirTemp("", "agentsview-import-*")
 	if err != nil {
 		return "", nil, fmt.Errorf("creating temp dir: %w", err)
 	}
 	cleanup := func() { os.RemoveAll(dir) }
+	if err := ExtractZipInto(zipPath, dir); err != nil {
+		cleanup()
+		return "", nil, err
+	}
+	return dir, cleanup, nil
+}
 
+// ExtractZipInto extracts a zip file into an existing directory, so
+// the parts of a split export can share one import root.
+func ExtractZipInto(zipPath, dir string) error {
+	r, err := zip.OpenReader(zipPath)
+	if err != nil {
+		return fmt.Errorf("opening zip %s: %w", zipPath, err)
+	}
+	defer r.Close()
 	for _, f := range r.File {
 		if err := extractZipFile(dir, f); err != nil {
-			cleanup()
-			return "", nil, fmt.Errorf("extracting %s: %w", f.Name, err)
+			return fmt.Errorf("extracting %s: %w", f.Name, err)
 		}
 	}
-
-	return dir, cleanup, nil
+	return nil
 }
 
 func extractZipFile(destDir string, f *zip.File) error {

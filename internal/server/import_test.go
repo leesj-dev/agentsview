@@ -9,9 +9,11 @@ import (
 	"fmt"
 	"io"
 	"mime/multipart"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"path/filepath"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -932,4 +934,190 @@ func TestHandleImportBroadcastsAfterImportAttempts(t *testing.T) {
 			}
 		})
 	}
+}
+
+func geminiTakeoutZip(t *testing.T, files map[string]string) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for name, content := range files {
+		w, err := zw.Create(name)
+		require.NoError(t, err)
+		_, err = w.Write([]byte(content))
+		require.NoError(t, err)
+	}
+	require.NoError(t, zw.Close())
+	return buf.Bytes()
+}
+
+func TestHandleImportGeminiAppsAcrossTakeoutParts(t *testing.T) {
+	srv := testServer(t, 5*time.Second)
+	const activity = "Takeout/My Activity/Gemini Apps/"
+	first := geminiTakeoutZip(t, map[string]string{
+		activity + "MyActivity.json": `[{
+		  "header":"Gemini Apps","title":"Prompted Describe the chart",
+		  "time":"2026-01-05T12:00:00Z",
+		  "details":[{"url":"https://gemini.google.com/app/0123456789abcdef"}],
+		  "attachedFiles":["chart.png"],
+		  "safeHtmlItem":[{"html":"<p>A bar chart.</p>"}]
+		}]`,
+	})
+	second := geminiTakeoutZip(t, map[string]string{
+		activity + "chart.png": "\x89PNG\r\n\x1a\nsynthetic",
+	})
+
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	for i, data := range [][]byte{first, second} {
+		part, err := writer.CreateFormFile("file", fmt.Sprintf("takeout-%03d.zip", i+1))
+		require.NoError(t, err)
+		_, err = part.Write(data)
+		require.NoError(t, err)
+	}
+	require.NoError(t, writer.Close())
+
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/import/gemini-apps", &body)
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+	rec := httptest.NewRecorder()
+	srv.mux.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
+	var stats importer.ImportStats
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &stats))
+	assert.Equal(t, 1, stats.Imported)
+	assert.Zero(t, stats.Errors)
+
+	page, err := srv.db.ListSessions(t.Context(), db.SessionFilter{Agent: "gemini-apps"})
+	require.NoError(t, err)
+	require.Len(t, page.Sessions, 1)
+	messages, err := srv.db.GetAllMessages(t.Context(), page.Sessions[0].ID)
+	require.NoError(t, err)
+	require.NotEmpty(t, messages)
+	assert.Contains(t, messages[0].Content, "asset://",
+		"the attachment from the second part must be archived")
+}
+
+func TestHandleImportGeminiAppsRequiresZip(t *testing.T) {
+	srv := testServer(t, 5*time.Second)
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	part, err := writer.CreateFormFile("file", "MyActivity.json")
+	require.NoError(t, err)
+	_, _ = part.Write([]byte(`[]`))
+	require.NoError(t, writer.Close())
+
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/import/gemini-apps", &body)
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+	rec := httptest.NewRecorder()
+	srv.mux.ServeHTTP(rec, req)
+
+	assert.Equal(t, http.StatusBadRequest, rec.Code, "body: %s", rec.Body.String())
+}
+
+// An export upload that outlasts the server-wide read timeout must still
+// reach the importer: a multi-gigabyte ChatGPT export cannot arrive within
+// the default timeout.
+func TestHandleImportExtendsRealServerReadDeadline(t *testing.T) {
+	srv := testServer(t, 5*time.Second)
+	srv.httpReadTimeout = time.Second
+	listener, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	serveErr := make(chan error, 1)
+	deadlines := make(chan time.Time, 16)
+	go func() { serveErr <- srv.Serve(readDeadlineListener{Listener: listener, deadlines: deadlines}) }()
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), time.Second)
+		defer cancel()
+		require.NoError(t, srv.Shutdown(ctx))
+		require.ErrorIs(t, <-serveErr, http.ErrServerClosed)
+	})
+
+	var body bytes.Buffer
+	form := multipart.NewWriter(&body)
+	part, err := form.CreateFormFile("file", "conversations.json")
+	require.NoError(t, err)
+	_, _ = part.Write([]byte(`[]`))
+	require.NoError(t, form.Close())
+	payload := body.Bytes()
+
+	reader, writer := io.Pipe()
+	addr := "http://" + listener.Addr().String()
+	request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, addr+"/api/v1/import/claude-ai", reader)
+	require.NoError(t, err)
+	request.ContentLength = int64(len(payload))
+	request.Header.Set("Content-Type", form.FormDataContentType())
+	// The Host and CORS allowlists are built from the configured port, not
+	// the test listener's.
+	request.Host = fmt.Sprintf("127.0.0.1:%d", srv.cfg.Port)
+	request.Header.Set("Origin", "http://"+request.Host)
+	response := make(chan *http.Response, 1)
+	requestErr := make(chan error, 1)
+	go func() {
+		result, err := http.DefaultClient.Do(request)
+		if err != nil {
+			requestErr <- err
+			return
+		}
+		_, _ = io.Copy(io.Discard, result.Body)
+		_ = result.Body.Close()
+		response <- result
+	}()
+	defer reader.Close()
+	_, err = writer.Write(payload[:1])
+	require.NoError(t, err)
+
+	deadlineWait := time.NewTimer(3 * time.Second)
+	defer deadlineWait.Stop()
+waitForImportDeadline:
+	for {
+		select {
+		case deadline := <-deadlines:
+			if time.Until(deadline) > time.Minute {
+				break waitForImportDeadline
+			}
+		case result := <-response:
+			require.FailNowf(t, "early response", "status %d", result.StatusCode)
+		case err := <-requestErr:
+			require.FailNowf(t, "early error", "%v", err)
+		case <-deadlineWait.C:
+			require.FailNow(t, "import did not extend the connection read deadline")
+		}
+	}
+	_, err = writer.Write(payload[1:])
+	require.NoError(t, err)
+	require.NoError(t, writer.Close())
+
+	select {
+	case err := <-requestErr:
+		require.FailNowf(t, "test failed", "import upload failed: %v", err)
+	case result := <-response:
+		assert.Equal(t, http.StatusOK, result.StatusCode)
+	case <-time.After(3 * time.Second):
+		require.FailNow(t, "import upload did not finish")
+	}
+}
+
+func TestHandleImportRemovesSpooledUpload(t *testing.T) {
+	tmp := t.TempDir()
+	t.Setenv("TMPDIR", tmp)
+	srv := testServer(t, 5*time.Second)
+
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	part, err := writer.CreateFormFile("file", "takeout.zip")
+	require.NoError(t, err)
+	// Large enough that net/http spools the part to a temp file.
+	_, err = part.Write(bytes.Repeat([]byte{0}, 4<<20))
+	require.NoError(t, err)
+	require.NoError(t, writer.Close())
+
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/import/gemini-apps", &body)
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+	rec := httptest.NewRecorder()
+	srv.mux.ServeHTTP(rec, req)
+	require.Equal(t, http.StatusBadRequest, rec.Code, "body: %s", rec.Body.String())
+
+	spooled, err := filepath.Glob(filepath.Join(tmp, "multipart-*"))
+	require.NoError(t, err)
+	assert.Empty(t, spooled, "the spooled upload must be removed after the import")
 }
