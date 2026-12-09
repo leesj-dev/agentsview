@@ -1,13 +1,9 @@
 <script lang="ts">
   import { formatCount } from "../../utils/format.js";
-  import {
-    Button,
-    Modal,
-    SegmentedControl,
-    TableHeaderCell,
-    TableSort,
-    TextInput,
-  } from "@kenn-io/kit-ui";
+  import { TableHeaderCell, TableSort, TextInput } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import Button from "../ui/Button.svelte";
+  import Dialog from "../ui/Dialog.svelte";
   import { onDestroy } from "svelte";
   import { getLocale, m } from "../../i18n/index.js";
   import { DataService } from "../../api/generated/index";
@@ -438,7 +434,7 @@
       onclick={apply}
     />
   {/snippet}
-  <Modal
+  <Dialog
     title={m.settings_image_cleanup_confirm_title()}
     closeLabel={m.settings_image_cleanup_confirm_close()}
     tone="danger"
@@ -457,7 +453,7 @@
     <p class="confirm-scope">{m.settings_image_cleanup_confirm_scope()}</p>
     <p class="confirm-body">{m.settings_image_cleanup_confirm_body()}</p>
     <p class="confirm-compact muted">{m.settings_image_cleanup_compact_note()}</p>
-  </Modal>
+  </Dialog>
 {/if}
 
 <style>
@@ -569,7 +565,7 @@
   .subsection-title {
     margin: 0;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-secondary);
   }
 
@@ -594,7 +590,7 @@
   }
 
   .project-table :global(th) {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-secondary);
     background: var(--bg-inset);
   }

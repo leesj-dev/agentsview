@@ -1,6 +1,5 @@
 <script lang="ts">
   import {
-    Button,
     overlayScrollbars,
     SearchInput,
     SettingsLayout,
@@ -8,6 +7,7 @@
     TextInput,
     type SettingsCategory,
   } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { onMount } from "svelte";
   import { settings } from "../../stores/settings.svelte.js";
   import { sync } from "../../stores/sync.svelte.js";
@@ -278,7 +278,7 @@
 
   .settings-title {
     font-size: 18px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin: 0;
   }
@@ -423,17 +423,20 @@
     }
   }
 
-  /* Segments sit inside the track's 2px padding, so the track itself
-     lands on the shared control height. */
-  .settings-page :global(.kit-settings__panel .kit-segmented:not(.kit-segmented--borderless) .kit-segmented__btn) {
-    min-height: calc(var(--kit-control-height) - 4px);
+  /* The track lands on the shared control height. Short option sets take
+     the width of a seven-letter label such as "Compact", so stacked
+     controls like Message layout and Reading width share one segment
+     width. */
+  .settings-page :global(.kit-settings__panel .ui-segmented) {
+    --ui-segmented-height: var(--kit-control-height);
+    --ui-segmented-min-segment: 68px;
   }
 
   /* Disabled and read-only controls share app.css's disabled ink: clearly
      fainter than enabled controls, without the uneven look of opacity. */
-  .settings-page :global(.kit-settings__panel button:disabled:not(.kit-button--solid.kit-button--info)),
-  .settings-page :global(.kit-settings__footer .kit-button:disabled:not(.kit-button--solid.kit-button--info)),
-  .settings-page :global(.kit-settings__panel .kit-segmented__btn:disabled),
+  .settings-page :global(.kit-settings__panel button:disabled:not(.ui-button--solid.ui-button--info)),
+  .settings-page :global(.kit-settings__footer .ui-button:disabled:not(.ui-button--solid.ui-button--info)),
+  .settings-page :global(.kit-settings__panel .ui-segmented__btn:disabled),
   .settings-page :global(.kit-settings__panel .kit-toggle--disabled),
   .settings-page :global(.kit-settings__panel .kit-text-input--disabled) {
     opacity: 1; /* kit-ui-check-ignore: deliberate local rule; disabled controls here use the disabled ink and edge instead of fading with opacity */
@@ -456,8 +459,8 @@
 
   /* Every other disabled button, destructive and footer included, matches
      the disabled primary in app.css: faint edge, no fill, disabled ink. */
-  .settings-page :global(.kit-settings__panel .kit-button:disabled:not(.kit-button--solid.kit-button--info)),
-  .settings-page :global(.kit-settings__footer .kit-button:disabled:not(.kit-button--solid.kit-button--info)) {
+  .settings-page :global(.kit-settings__panel .ui-button:disabled:not(.ui-button--solid.ui-button--info)),
+  .settings-page :global(.kit-settings__footer .ui-button:disabled:not(.ui-button--solid.ui-button--info)) {
     background: transparent;
     border-color: var(--disabled-edge);
     box-shadow: none;
@@ -468,17 +471,17 @@
      secondary ink of other enabled controls), so the shared disabled ink
      sat too close to them. Disabled segments take one more step down, the
      same muted share light's disabled ink uses. */
-  :global(:root.dark) .settings-page :global(.kit-settings__panel .kit-segmented__btn:disabled:not(.active)) {
+  :global(:root.dark) .settings-page :global(.kit-settings__panel .ui-segmented__btn:disabled:not([data-state="checked"])) {
     color: color-mix(in srgb, var(--text-muted) 58%, var(--bg-surface));
   }
 
   /* The selected segment of a disabled control keeps app.css's selected
      fill, edge, and weight, and clearly stronger ink than its disabled
      neighbours, so the current choice reads on a read-only server. The
-     extra .kit-segmented class outranks the disabled-button rule above,
+     extra .ui-segmented class outranks the disabled-button rule above,
      whose :not(...) argument adds two classes of specificity. */
-  .settings-page :global(.kit-settings__panel .kit-segmented .kit-segmented__btn.active:disabled) {
-    color: var(--text-primary);
+  .settings-page :global(.kit-settings__panel .ui-segmented .ui-segmented__btn[data-state="checked"]:disabled) {
+    color: var(--ui-segmented-checked-ink);
   }
 
   /* A disabled switch keeps its on/off state readable, but its track is
@@ -545,7 +548,7 @@
 
   .auth-title {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
     margin: 0 0 8px;
   }

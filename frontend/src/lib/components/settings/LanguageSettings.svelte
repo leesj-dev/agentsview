@@ -7,7 +7,7 @@
     setLocale,
     type SupportedLocale,
   } from "../../i18n/index.js";
-  import { Typeahead, type TypeaheadOption } from "@kenn-io/kit-ui";
+  import Select, { type SelectOption } from "../ui/Select.svelte";
 
   let { beforeChange }: { beforeChange?: () => void } = $props();
 
@@ -17,37 +17,37 @@
 
   let selectedLocale = $state<SupportedLocale>(currentLocale());
 
-  const localeOptions: TypeaheadOption[] = $derived([
+  const localeOptions: SelectOption[] = $derived([
     {
-      name: "en",
+      value: "en",
       label: m.settings_language_english(),
     },
     {
-      name: "zh-CN",
+      value: "zh-CN",
       label: m.settings_language_simplified_chinese(),
     },
     {
-      name: "zh-TW",
+      value: "zh-TW",
       label: m.settings_language_traditional_chinese(),
     },
     {
-      name: "ko",
+      value: "ko",
       label: m.settings_language_korean(),
     },
     {
-      name: "fr",
+      value: "fr",
       label: m.settings_language_french(),
     },
     {
-      name: "ja",
+      value: "ja",
       label: m.settings_language_japanese(),
     },
     {
-      name: "az",
+      value: "az",
       label: m.settings_language_azerbaijani(),
     },
     {
-      name: "es",
+      value: "es",
       label: m.settings_language_spanish(),
     },
   ]);
@@ -63,13 +63,10 @@
 
 <div class="setting-row">
   <span class="setting-label">{m.settings_language_label()}</span>
-  <Typeahead
+  <Select
     options={localeOptions}
     value={selectedLocale}
-    fallbackLabel={m.settings_language_english()}
-    placeholder={m.settings_language_label()}
-    title={m.settings_language_label()}
-    emptyLabel={m.settings_language_no_results()}
-    onselect={handleLocaleSelect}
+    label={m.settings_language_label()}
+    onchange={handleLocaleSelect}
   />
 </div>

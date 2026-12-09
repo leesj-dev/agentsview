@@ -407,7 +407,7 @@
   .subsection-title {
     margin: 0;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-secondary);
   }
 

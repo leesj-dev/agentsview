@@ -3400,5 +3400,9 @@
   "session_vitals_repository_copied": "已複製儲存庫",
   "session_vitals_worktree_copied": "已複製工作樹",
   "publish_copy": "複製",
+  "settings_remote_copy": "複製",
+  "settings_tool_result_images_restart_notice": "重新啟動 AgentsView 後，新的對話將使用此設定。",
+  "settings_tool_images_description": "儲存在工具結果中的內嵌圖像。",
+  "settings_search_keywords_tool_images": "圖像 工具結果 刪除 清理 有效載荷 位元組 儲存 封存 內容 圖片 影像 保留 佔位符 archive content images retention tool results placeholders storage 移動 遷移 檔案 壓縮 釋放 空間 move migrate compact",
   "import_sync_copy_command": "複製指令"
 }

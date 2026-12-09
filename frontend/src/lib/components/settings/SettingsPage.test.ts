@@ -270,7 +270,10 @@ describe("SettingsPage", () => {
     );
     expect(option).toBeTruthy();
 
-    (option as HTMLElement).dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    // Bits UI Select picks an option on pointer release.
+    (option as HTMLElement).dispatchEvent(
+      new PointerEvent("pointerup", { bubbles: true, button: 0, pointerType: "mouse" }),
+    );
     await tick();
 
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("ja");

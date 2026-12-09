@@ -3472,5 +3472,9 @@
   "session_vitals_repository_copied": "Repozitoriya kopyalandı",
   "session_vitals_worktree_copied": "Worktree kopyalandı",
   "publish_copy": "Kopyala",
+  "settings_remote_copy": "Kopyala",
+  "settings_tool_result_images_restart_notice": "Yeni sessiyalar bu ayardan AgentsView yenidən başladıqdan sonra istifadə edir.",
+  "settings_tool_images_description": "Alət nəticələrinin daxilində saxlanılmış şəkillər.",
+  "settings_search_keywords_tool_images": "şəkillər alət nəticələri silmə təmizləmə məlumat yükləri baytlar yaddaş arxiv məzmun saxlama yer tutucular ölçü köçürmə fayllar sıxlaşdırma yer boşaltma move migrate compact",
   "import_sync_copy_command": "Əmri kopyala"
 }

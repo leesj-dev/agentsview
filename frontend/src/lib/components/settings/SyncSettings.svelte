@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { SegmentedControl, type SegmentedControlOption } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import type { SegmentedControlOption } from "../ui/segmented-control.js";
   import { getLocale, m } from "../../i18n/index.js";
   import { settings } from "../../stores/settings.svelte.js";
 
@@ -179,13 +180,13 @@
       align-items: stretch;
     }
 
-    .option-row :global(.kit-segmented) {
+    .option-row :global(.ui-segmented) {
       width: 100%;
     }
 
     /* Segments share the row by their label widths, and a label too long
        for its share ("Same as open") wraps onto a second line. */
-    .option-row :global(.kit-segmented__btn) {
+    .option-row :global(.ui-segmented__btn) {
       flex: 1 1 auto;
       min-width: 0;
       padding-inline: 6px;

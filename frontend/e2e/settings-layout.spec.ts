@@ -89,9 +89,9 @@ test.describe("Settings layout", () => {
       .evaluateAll((elements) =>
         elements.map((row) => {
           const label = row.querySelector(".setting-label")!.getBoundingClientRect();
-          const control = row.querySelector(".kit-segmented")!.getBoundingClientRect();
+          const control = row.querySelector(".ui-segmented")!.getBoundingClientRect();
           const rowRect = row.getBoundingClientRect();
-          const buttons = [...row.querySelectorAll<HTMLElement>(".kit-segmented__btn")];
+          const buttons = [...row.querySelectorAll<HTMLElement>(".ui-segmented__btn")];
           return {
             labelAbove: label.bottom <= control.top + 1,
             controlFillsRow: control.width >= rowRect.width - 1,
@@ -138,9 +138,7 @@ test.describe("Settings layout", () => {
     // Row controls only: the per-role color pickers are a dense sub-list.
     const rowControlHeights = () =>
       panel
-        .locator(
-          ".kit-button, .kit-text-input, .kit-segmented:not(.kit-segmented--borderless), .kit-typeahead__trigger",
-        )
+        .locator(".ui-button, .kit-text-input, .ui-segmented, .kit-typeahead__trigger")
         .evaluateAll((elements) =>
           elements
             .filter((element) => !element.closest(".role-colors"))
@@ -148,7 +146,7 @@ test.describe("Settings layout", () => {
         );
 
     await openPanel("Appearance");
-    const [column] = await leftOf(".setting-row.option-row .kit-segmented");
+    const [column] = await leftOf(".setting-row.option-row .ui-segmented");
     expect(column).toBeGreaterThan(0);
     const appearanceHeights = await rowControlHeights();
     expect(appearanceHeights.length).toBeGreaterThan(0);
@@ -207,7 +205,7 @@ test.describe("Settings layout", () => {
     await openPanel("Remote access");
     expect(await leftOf(".setting-row > .kit-toggle")).toEqual([column]);
     expect(await leftOf(".setting-row > .kit-text-input")).toEqual([column, column]);
-    expect(await leftOf(".actions .kit-button:first-child")).toEqual([column]);
+    expect(await leftOf(".actions .ui-button:first-child")).toEqual([column]);
     expect(new Set(await rowControlHeights())).toEqual(new Set([28]));
 
     await openPanel("Privacy & storage");
@@ -216,13 +214,13 @@ test.describe("Settings layout", () => {
       column,
     ]);
     expect(await leftOf(".setting-row > .kit-text-input")).toEqual([column, column]);
-    expect(await leftOf(".action-row .kit-button")).toEqual([column]);
+    expect(await leftOf(".action-row .ui-button")).toEqual([column]);
     expect(new Set(await rowControlHeights())).toEqual(new Set([28]));
 
     await openPanel("General");
     expect(await leftOf(".setting-row > .kit-typeahead")).toEqual([column]);
     expect(await leftOf(".setting-row > .kit-toggle")).toEqual([column]);
-    expect(await leftOf(".setting-row > .kit-segmented")).toEqual([column]);
+    expect(await leftOf(".setting-row > .ui-segmented")).toEqual([column]);
 
     // Panels with a single setting do not reserve the shared label column:
     // the control follows its label one 16px gap later, and anything under
@@ -264,7 +262,7 @@ test.describe("Settings layout", () => {
     await expect(row.locator(".setting-label")).toHaveText(label);
     const layout = await row.evaluate((element) => {
       const label = element.querySelector<HTMLElement>(".setting-label")!;
-      const control = element.querySelector(".kit-toggle")!.getBoundingClientRect();
+      const control = element.querySelector(".ui-segmented")!.getBoundingClientRect();
       const labelRect = label.getBoundingClientRect();
       return {
         clearOfControl: labelRect.right <= control.left,

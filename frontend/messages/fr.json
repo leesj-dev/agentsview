@@ -3509,5 +3509,9 @@
   "session_vitals_repository_copied": "Dépôt copié",
   "session_vitals_worktree_copied": "Arbre de travail copié",
   "publish_copy": "Copier",
+  "settings_remote_copy": "Copier",
+  "settings_tool_result_images_restart_notice": "Les nouvelles sessions utilisent ce paramètre après le redémarrage d'AgentsView.",
+  "settings_tool_images_description": "Images intégrées stockées dans les résultats d'outils.",
+  "settings_search_keywords_tool_images": "images résultats outils suppression nettoyage charges octets stockage archive contenu rétention substituts retention tool results placeholders storage déplacer migrer fichiers compacter compactage récupérer espace move migrate compact",
   "import_sync_copy_command": "Copier la commande"
 }

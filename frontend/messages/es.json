@@ -3510,5 +3510,9 @@
   "session_vitals_repository_copied": "Repositorio copiado",
   "session_vitals_worktree_copied": "Worktree copiado",
   "publish_copy": "Copiar",
+  "settings_remote_copy": "Copiar",
+  "settings_tool_result_images_restart_notice": "Las sesiones nuevas usan este ajuste después de reiniciar AgentsView.",
+  "settings_tool_images_description": "Imágenes incrustadas almacenadas dentro de los resultados de herramienta.",
+  "settings_search_keywords_tool_images": "imágenes resultados herramientas quitar limpieza cargas bytes almacenamiento images tool results strip cleanup payloads bytes storage archivo contenido retención marcadores tamaño archive content retention placeholders size mover migrar archivos compactar compactación recuperar espacio move migrate compact reclaim",
   "import_sync_copy_command": "Copiar comando"
 }

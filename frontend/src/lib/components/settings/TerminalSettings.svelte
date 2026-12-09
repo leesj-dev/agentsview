@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { Button, SegmentedControl, TextInput } from "@kenn-io/kit-ui";
+  import { TextInput } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
+  import Button from "../ui/Button.svelte";
   import { m } from "../../i18n/index.js";
   import { settings } from "../../stores/settings.svelte.js";
   import {
@@ -131,7 +133,7 @@
   .subsection-title {
     margin: var(--space-4) 0 calc(-1 * var(--space-2));
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 

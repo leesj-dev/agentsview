@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Button, TextInput } from "@kenn-io/kit-ui";
+  import { TextInput } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { m } from "../../i18n/index.js";
   import { CircleCheckIcon, InfoIcon } from "../../icons.js";
   import { settings } from "../../stores/settings.svelte.js";

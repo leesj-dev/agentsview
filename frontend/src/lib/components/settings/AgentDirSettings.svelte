@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { Button, IconButton, TextInput, Toggle } from "@kenn-io/kit-ui";
+  import { TextInput, Toggle } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
   import { XIcon } from "../../icons.js";
   import { m } from "../../i18n/index.js";
   import { settings, type SessionProvider } from "../../stores/settings.svelte.js";
@@ -465,7 +467,7 @@
     max-width: 420px;
   }
 
-  .provider-scan-header > :global(.kit-button) {
+  .provider-scan-header > :global(.ui-button) {
     flex: none;
   }
 
@@ -570,7 +572,7 @@
     min-width: 0;
   }
 
-  .provider-home-add > :global(.kit-button) {
+  .provider-home-add > :global(.ui-button) {
     min-width: 90px;
   }
 

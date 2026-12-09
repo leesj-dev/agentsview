@@ -3400,5 +3400,9 @@
   "session_vitals_repository_copied": "저장소 복사됨",
   "session_vitals_worktree_copied": "작업 트리 복사됨",
   "publish_copy": "복사",
+  "settings_remote_copy": "복사",
+  "settings_tool_result_images_restart_notice": "AgentsView를 다시 시작하면 새 세션에 이 설정이 적용됩니다.",
+  "settings_tool_images_description": "도구 결과 내에 저장된 인라인 이미지.",
+  "settings_search_keywords_tool_images": "이미지 도구 결과 제거 정리 페이로드 바이트 저장소 아카이브 콘텐츠 보존 플레이스홀더 저장 archive content images retention tool results placeholders storage 이동 마이그레이션 파일 압축 공간 확보 move migrate compact",
   "import_sync_copy_command": "명령 복사"
 }

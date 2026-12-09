@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { Button, Checkbox, IconButton, SegmentedControl, TextInput } from "@kenn-io/kit-ui";
+  import { Checkbox, TextInput } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
+  import IconButton from "../ui/IconButton.svelte";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
   import { tick } from "svelte";
   import { XIcon } from "../../icons.js";
   import { m } from "../../i18n/index.js";
@@ -454,11 +457,11 @@
       max-width: none;
     }
 
-    .option-row :global(.kit-segmented) {
+    .option-row :global(.ui-segmented) {
       width: 100%;
     }
 
-    .option-row :global(.kit-segmented__btn) {
+    .option-row :global(.ui-segmented__btn) {
       flex: 1;
       min-width: 0;
       padding-inline: 6px;

@@ -3400,5 +3400,9 @@
   "session_vitals_repository_copied": "已复制存储库",
   "session_vitals_worktree_copied": "已复制工作树",
   "publish_copy": "复制",
+  "settings_remote_copy": "复制",
+  "settings_tool_result_images_restart_notice": "重启 AgentsView 后，新会话将使用此设置。",
+  "settings_tool_images_description": "存储在工具结果中的内联图像。",
+  "settings_search_keywords_tool_images": "图像 工具结果 删除 清理 载荷 字节 存储 归档 内容 图片 保留 占位符 archive content images retention tool results placeholders storage 移动 迁移 文件 压缩 释放 空间 move migrate compact",
   "import_sync_copy_command": "复制命令"
 }

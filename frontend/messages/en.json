@@ -3485,5 +3485,9 @@
   "session_vitals_repository_copied": "Repository copied",
   "session_vitals_worktree_copied": "Worktree copied",
   "publish_copy": "Copy",
+  "settings_remote_copy": "Copy",
+  "settings_tool_result_images_restart_notice": "New sessions use this setting after AgentsView restarts.",
+  "settings_tool_images_description": "Inline images stored inside tool results.",
+  "settings_search_keywords_tool_images": "images tool results strip cleanup payloads bytes storage archive content retention placeholders size move migrate files compact compaction reclaim space",
   "import_sync_copy_command": "Copy command"
 }

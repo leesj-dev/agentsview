@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Button, CopyValue, TextInput, Toggle } from "@kenn-io/kit-ui";
+  import { CopyValue, TextInput, Toggle } from "@kenn-io/kit-ui";
+  import Button from "../ui/Button.svelte";
   import { onDestroy } from "svelte";
   import { m } from "../../i18n/index.js";
   import { settings } from "../../stores/settings.svelte.js";
@@ -248,7 +249,7 @@
   /* Same heading style as the subsections in Appearance. */
   .subsection-title {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
 

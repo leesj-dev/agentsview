@@ -63,7 +63,7 @@ function selectMode(label: "Move to files" | "Remove") {
 }
 
 function dialog(): HTMLElement {
-  return document.querySelector<HTMLElement>("[role=dialog], .kit-modal")!;
+  return document.querySelector<HTMLElement>("[role=dialog], .ui-dialog")!;
 }
 
 function emptyReport() {
@@ -504,7 +504,7 @@ describe("ToolImageCleanup", () => {
       ?.click();
     await settle();
 
-    const dialog = document.querySelector("[role=dialog], .kit-modal");
+    const dialog = document.querySelector("[role=dialog], .ui-dialog");
     expect(dialog?.textContent).toContain("alpha");
     expect(dialog?.textContent).toContain("2025-01-10");
     expect(dialog?.textContent).toContain("keeps its size until you compact it");
@@ -544,7 +544,7 @@ describe("ToolImageCleanup", () => {
     findButton("Move images")!.click();
     await settle();
 
-    expect(document.querySelector("[role=dialog], .kit-modal")).toBeNull();
+    expect(document.querySelector("[role=dialog], .ui-dialog")).toBeNull();
     expect(dataService.postApiV1DataMigrateImages).toHaveBeenCalledExactlyOnceWith(
       { project: "alpha", before: "", confirmed: true },
       undefined,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SegmentedControl } from "@kenn-io/kit-ui";
+  import SegmentedControl from "../ui/SegmentedControl.svelte";
   import { m } from "../../i18n/index.js";
   import {
     settings,
@@ -71,11 +71,11 @@
       align-items: stretch;
     }
 
-    .option-row :global(.kit-segmented) {
+    .option-row :global(.ui-segmented) {
       width: 100%;
     }
 
-    .option-row :global(.kit-segmented__btn) {
+    .option-row :global(.ui-segmented__btn) {
       flex: 1;
       min-width: 0;
       padding-inline: 6px;
