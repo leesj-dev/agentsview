@@ -571,6 +571,10 @@ func resolveImageAsset(
 		return ImageUnavailable
 	}
 
+	return assetImageMarkdown(ref)
+}
+
+func assetImageMarkdown(ref string) string {
 	return "![image](" + ref + ")"
 }
 
