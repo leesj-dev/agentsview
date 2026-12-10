@@ -627,4 +627,27 @@ describe("AppHeader export actions", () => {
     expect(document.body.textContent).toContain("用量");
     expect(document.body.textContent).toContain("活动");
   });
+
+  it("moves theme toggle and keyboard shortcuts into the overflow menu on mobile", async () => {
+    ui.isMobileViewport = true;
+    ui.activeModal = null;
+
+    component = mount(AppHeader, { target: document.body });
+    await tick();
+
+    expect(document.querySelector('button[aria-label="Toggle theme"]')).toBeNull();
+    expect(document.querySelector('button[aria-label="Keyboard shortcuts"]')).toBeNull();
+    expect(document.querySelector('button[aria-label="Settings"]')).not.toBeNull();
+
+    await openMoreActions();
+
+    const themeItem = menuItem("Toggle theme");
+    const shortcutsItem = menuItem("Keyboard shortcuts");
+    expect(themeItem).toBeDefined();
+    expect(shortcutsItem).toBeDefined();
+
+    shortcutsItem!.click();
+    await tick();
+    expect(ui.activeModal).toBe("shortcuts");
+  });
 });

@@ -152,7 +152,7 @@
   compact
   onchange={(id) => router.navigate(id as Route)}
   bind:collapsed={navCollapsed}
-  searchMinWidth={navCollapsed ? 48 : 284}
+  searchMinWidth={navCollapsed ? 32 : 284}
   ariaLabel={m.nav_primary()}
 >
   {#snippet left()}
@@ -215,6 +215,7 @@
     <button
       class="header-btn sync-btn"
       class:syncing={sync.syncing}
+      class:collapsed={navCollapsed}
       onclick={() => sync.triggerSync()}
       disabled={sync.syncing}
       title={sync.readOnly ? m.header_actions_refresh_data_shortcut() : m.header_actions_sync_sessions_shortcut()}
@@ -284,6 +285,24 @@
             ? m.header_actions_import_unavailable()
             : m.header_actions_import_conversations()}
         </MenuItem>
+        {#if ui.isMobileViewport}
+          <MenuSeparator />
+          <MenuItem onselect={() => ui.toggleTheme()}>
+            {#snippet icon()}
+              {#if ui.theme === "light"}
+                <MoonIcon size="14" />
+              {:else}
+                <SunIcon size="14" />
+              {/if}
+            {/snippet}
+            {m.header_actions_toggle_theme()}
+          </MenuItem>
+          <MenuItem onselect={() => (ui.activeModal = "shortcuts")} keyshortcuts="?">
+            {#snippet icon()}<CircleQuestionMarkIcon size="14" />{/snippet}
+            {#snippet trailing()}<span class="menu-key">?</span>{/snippet}
+            {m.header_actions_keyboard_shortcuts()}
+          </MenuItem>
+        {/if}
       </MenuContent>
     </Menu>
 
@@ -316,18 +335,20 @@
 
     <span class="header-divider"></span>
 
-    <button
-      class="header-btn"
-      onclick={() => ui.toggleTheme()}
-      title={m.header_actions_toggle_theme()}
-      aria-label={m.header_actions_toggle_theme()}
-    >
-      {#if ui.theme === "light"}
-        <MoonIcon size="16" aria-hidden="true" />
-      {:else}
-        <SunIcon size="16" aria-hidden="true" />
-      {/if}
-    </button>
+    {#if !ui.isMobileViewport}
+      <button
+        class="header-btn"
+        onclick={() => ui.toggleTheme()}
+        title={m.header_actions_toggle_theme()}
+        aria-label={m.header_actions_toggle_theme()}
+      >
+        {#if ui.theme === "light"}
+          <MoonIcon size="16" aria-hidden="true" />
+        {:else}
+          <SunIcon size="16" aria-hidden="true" />
+        {/if}
+      </button>
+    {/if}
 
     <button
       class="header-btn"
@@ -339,14 +360,16 @@
       <SettingsIcon size="16" aria-hidden="true" />
     </button>
 
-    <button
-      class="header-btn help-btn"
-      onclick={() => (ui.activeModal = "shortcuts")}
-      title={m.header_actions_keyboard_shortcuts_shortcut()}
-      aria-label={m.header_actions_keyboard_shortcuts()}
-    >
-      <CircleQuestionMarkIcon size="16" aria-hidden="true" />
-    </button>
+    {#if !ui.isMobileViewport}
+      <button
+        class="header-btn help-btn"
+        onclick={() => (ui.activeModal = "shortcuts")}
+        title={m.header_actions_keyboard_shortcuts_shortcut()}
+        aria-label={m.header_actions_keyboard_shortcuts()}
+      >
+        <CircleQuestionMarkIcon size="16" aria-hidden="true" />
+      </button>
+    {/if}
   {/snippet}
 </TopBar>
 
@@ -582,6 +605,11 @@
     font-weight: 500;
   }
 
+  .sync-btn.collapsed {
+    min-width: 28px;
+    padding: 0;
+  }
+
   /* Labels drop while the nav tabs are collapsed, keeping the side
      regions lean at tight widths (TopBar's side regions never shrink). */
   .sync-label.collapsed,
@@ -650,10 +678,33 @@
     }
   }
 
-  /* 640px: minimal mode — collapse further */
+  /* 640px: minimal mode — tighten bar spacing and let the collapsed
+     tab dropdown shrink instead of colliding with the search trigger */
   @media (max-width: 640px) {
+    :global(.kit-top-bar) {
+      padding: 0 var(--space-3);
+      gap: var(--space-2);
+    }
+
+    :global(.kit-top-bar__left) {
+      gap: var(--space-2);
+    }
+
+    :global(.kit-top-bar__nav + .kit-top-bar__search--flexible) {
+      margin-inline-start: var(--space-1);
+    }
+
+    :global(.kit-top-bar__nav-select.kit-select-dropdown) {
+      min-width: 0;
+      max-width: 100%;
+    }
+
     .header-title {
       display: none;
+    }
+
+    .header-divider {
+      margin: 0 2px;
     }
 
     .search-hint {
