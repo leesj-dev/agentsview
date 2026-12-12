@@ -1,0 +1,590 @@
+<!--
+  The Tokens card: period and metric toggles, the headline number, a stacked
+  bar chart by model (24 hourly bars for today, daily bars for 7 and 30
+  days) and a chip per agent.
+-->
+<script lang="ts">
+  import { untrack } from "svelte";
+  import AgentLogo from "../ui/AgentLogo.svelte";
+  import { agentMark } from "../../utils/agent-logos.js";
+  import { agentLabel } from "../../utils/agents.js";
+  import { m } from "../../i18n/index.js";
+  import type { AgentsMeterStore } from "./agentsmeter.svelte.js";
+  import SegGroup from "./SegGroup.svelte";
+  import {
+    bucketRange,
+    bucketSegments,
+    formatAxisTick,
+    formatMetric,
+    groupModels,
+    lastActiveBucket,
+    metricValue,
+    niceAxis,
+    splitBigNumber,
+    weekdayLabel,
+    type Metric,
+    type Period,
+  } from "./tokens.js";
+
+  interface Props {
+    store: AgentsMeterStore;
+    desktop?: boolean;
+  }
+
+  let { store, desktop = false }: Props = $props();
+
+  let series = $derived(store.series);
+  let metric = $derived(store.metric);
+  let other: Metric = $derived(metric === "tokens" ? "cost" : "tokens");
+  let buckets = $derived(series?.buckets ?? []);
+  let kind = $derived(series?.bucket ?? "hour");
+  let grouping = $derived(groupModels(series?.models ?? [], metric, m.agentsmeter_other_models()));
+  let totals = $derived(buckets.map((bucket) => metricValue(bucket, metric)));
+  let axis = $derived(niceAxis(Math.max(0, ...totals), metric === "tokens" ? 1_000_000 : 1));
+  let bars = $derived(
+    buckets.map((bucket, i) => ({
+      total: totals[i]!,
+      segments: bucketSegments(bucket, grouping, metric),
+      range: bucketRange(bucket.start, buckets[i + 1]?.start, kind),
+    })),
+  );
+
+  // The bar whose details show in the tooltip. A new series selects its most
+  // recent active bucket, so the card opens on the latest usage.
+  let selected: number | null = $state(null);
+  $effect(() => {
+    const current = series;
+    // Toggling the metric keeps the pick, so only the series is tracked.
+    const next = current ? untrack(() => lastActiveBucket(current.buckets, store.metric)) : -1;
+    selected = next === -1 ? null : next;
+  });
+
+  let focusIndex = $derived(selected ?? Math.max(0, lastActiveBucket(buckets, metric)));
+
+  function pick(i: number): void {
+    selected = totals[i]! > 0 ? i : null;
+  }
+
+  let plot: HTMLDivElement | undefined = $state();
+
+  function onkeydown(event: KeyboardEvent, i: number): void {
+    let next = i;
+    if (event.key === "ArrowRight") next = Math.min(buckets.length - 1, i + 1);
+    else if (event.key === "ArrowLeft") next = Math.max(0, i - 1);
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = buckets.length - 1;
+    else if (event.key === "Escape") {
+      selected = null;
+      return;
+    } else return;
+    event.preventDefault();
+    pick(next);
+    plot?.querySelectorAll<HTMLButtonElement>("button.bar")[next]?.focus();
+  }
+
+  let tooltip = $derived.by(() => {
+    if (selected === null || !bars[selected]) return null;
+    const bar = bars[selected]!;
+    return {
+      range: bar.range,
+      total: formatMetric(bar.total, metric),
+      rows: grouping.groups
+        .map((group, i) => ({
+          index: i,
+          name: group.name,
+          other: group.other,
+          value: bar.segments[i]!,
+        }))
+        .filter((row) => row.value > 0),
+      x: ((selected + 0.5) / buckets.length) * 100,
+    };
+  });
+
+  let big = $derived(series ? splitBigNumber(metricValue(series.total, metric), metric) : null);
+  let small = $derived(series ? formatMetric(metricValue(series.total, other), other) : null);
+
+  let agents = $derived(
+    [...(series?.agents ?? [])]
+      .filter((agent) => agent.tokens > 0 || agent.cost > 0)
+      .sort((a, b) => metricValue(b, metric) - metricValue(a, metric) || a.agent.localeCompare(b.agent)),
+  );
+
+  let periodOptions = $derived([
+    { value: "today" as Period, label: m.agentsmeter_period_today() },
+    { value: "7d" as Period, label: desktop ? m.agentsmeter_period_7d_long() : m.agentsmeter_period_7d() },
+    { value: "30d" as Period, label: desktop ? m.agentsmeter_period_30d_long() : m.agentsmeter_period_30d() },
+  ]);
+  let metricOptions = $derived([
+    { value: "tokens" as Metric, label: m.agentsmeter_metric_tokens() },
+    { value: "cost" as Metric, label: m.agentsmeter_metric_cost() },
+  ]);
+
+  // X-axis labels: clock hours for today, weekdays under 7 bars, five dates for 30.
+  let xLabels = $derived.by(() => {
+    if (kind === "hour") return ["00", "06", "12", "18", "24"];
+    if (buckets.length <= 7) return buckets.map((bucket) => weekdayLabel(bucket.start));
+    const last = buckets.length - 1;
+    return [0, 1, 2, 3, 4].map((i) =>
+      bucketRange(buckets[Math.round((i * last) / 4)]!.start, undefined, "day"),
+    );
+  });
+  let xAligned = $derived(kind === "day" && buckets.length <= 7);
+
+  let gap = $derived(kind === "hour" ? (desktop ? 3 : 1.5) : buckets.length <= 7 ? 6 : 1.5);
+</script>
+
+<section class="card" aria-label={m.agentsmeter_tab_tokens()}>
+  <div class="wash" aria-hidden="true"></div>
+
+  <div class="toggles">
+    <SegGroup
+      label={m.agentsmeter_period_label()}
+      options={periodOptions}
+      value={store.period}
+      onselect={(value) => void store.setPeriod(value)}
+    />
+    <SegGroup
+      label={m.agentsmeter_metric_label()}
+      options={metricOptions}
+      value={metric}
+      onselect={(value) => store.setMetric(value)}
+    />
+  </div>
+
+  {#if store.seriesError}
+    <div class="notice" role="alert">
+      <span>{m.agentsmeter_series_load_error({ error: store.seriesError })}</span>
+      <button type="button" onclick={() => void store.loadSeries()}>{m.agentsmeter_retry()}</button>
+    </div>
+  {/if}
+
+  <div class="headline">
+    <div class="big-col">
+      <span class="big num">
+        {#if big}{big.value}<span class="unit">{big.unit}</span>{:else}–{/if}
+      </span>
+      <span class="caption"
+        >{metric === "tokens" ? m.agentsmeter_caption_tokens() : m.agentsmeter_caption_cost()}</span
+      >
+    </div>
+    <div class="small-col">
+      <span class="small num">{small ?? "–"}</span>
+      <span class="caption"
+        >{other === "tokens" ? m.agentsmeter_caption_tokens() : m.agentsmeter_caption_cost()}</span
+      >
+    </div>
+  </div>
+
+  <div class="chart" style:--gap={`${gap}px`}>
+    <div class="y num" aria-hidden="true">
+      {#each axis.ticks as tick (tick)}<span>{formatAxisTick(tick, metric)}</span>{/each}
+    </div>
+    <div class="plot" bind:this={plot} role="group" aria-label={kind === "hour" ? m.agentsmeter_chart_hourly() : m.agentsmeter_chart_daily()}>
+      <div class="grid" aria-hidden="true">
+        <span class="dash"></span><span class="dash"></span><span class="dash"></span><span class="base"></span>
+      </div>
+      <div class="bars" style:grid-template-columns={`repeat(${Math.max(1, buckets.length)}, minmax(0, 1fr))`}>
+        {#each bars as bar, i (i)}
+          <button
+            type="button"
+            class="bar"
+            class:faded={selected !== null && selected !== i && bar.total > 0}
+            tabindex={i === focusIndex ? 0 : -1}
+            aria-label={bar.total > 0
+              ? m.agentsmeter_bar_aria({ range: bar.range, total: formatMetric(bar.total, metric) })
+              : m.agentsmeter_bar_none({ range: bar.range })}
+            onmouseenter={() => pick(i)}
+            onfocus={() => pick(i)}
+            onclick={() => pick(i)}
+            onkeydown={(event) => onkeydown(event, i)}
+          >
+            {#each bar.segments as value, g (g)}
+              {#if value > 0}
+                <span
+                  class="seg-fill"
+                  style:height={`${(value / axis.top) * 100}%`}
+                  style:background={grouping.groups[g]?.other ? "var(--am-model-other)" : `var(--am-model-${g})`}
+                ></span>
+              {/if}
+            {/each}
+          </button>
+        {/each}
+      </div>
+      {#if series && series.total.tokens === 0 && series.total.cost === 0}
+        <p class="empty">{m.agentsmeter_no_usage()}</p>
+      {/if}
+      {#if tooltip}
+        <div class="tip" role="status" style:--x={`${tooltip.x}%`}>
+          <div class="tip-head num"><span>{tooltip.range}</span><span>{tooltip.total}</span></div>
+          {#each tooltip.rows as row (row.index)}
+            <div class="tip-row num">
+              <span
+                class="swatch"
+                style:background={row.other ? "var(--am-model-other)" : `var(--am-model-${row.index})`}
+              ></span>
+              <span class="tip-name">{row.name}</span>
+              <span>{formatMetric(row.value, metric)}</span>
+            </div>
+          {/each}
+        </div>
+      {/if}
+    </div>
+    <span></span>
+    <div class="x num" class:aligned={xAligned} aria-hidden="true" style:--n={xLabels.length}>
+      {#each xLabels as label, i (i)}<span>{label}</span>{/each}
+    </div>
+  </div>
+
+  {#if agents.length > 0}
+    <div class="chips">
+      {#each agents as agent (agent.agent)}
+        <div class="chip">
+          <span class="chip-name">
+            {#if agentMark(agent.agent)}<AgentLogo agent={agent.agent} size={12} />{/if}
+            {agentLabel(agent.agent)}
+          </span>
+          <span class="chip-main num">{formatMetric(metricValue(agent, metric), metric)}</span>
+          <span class="chip-sub num">{formatMetric(metricValue(agent, other), other)}</span>
+        </div>
+      {/each}
+    </div>
+  {/if}
+</section>
+
+<style>
+  .card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 18px 20px;
+    background: var(--am-surface);
+    box-shadow: var(--am-card-shadow);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    --plot-h: 160px;
+    --tip-w: 168px;
+  }
+
+  .wash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--am-wash);
+  }
+
+  .toggles {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .notice {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    color: var(--am-hot);
+    background: var(--am-inset);
+  }
+
+  .notice button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    color: var(--am-ink);
+    cursor: pointer;
+  }
+
+  .headline {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .big-col,
+  .small-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .small-col {
+    align-items: flex-end;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  .big {
+    font-size: 68px;
+    font-weight: 200;
+    line-height: 0.9;
+  }
+
+  .unit {
+    font-size: 30px;
+    font-weight: 300;
+    margin-left: 2px;
+  }
+
+  .small {
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  .caption {
+    font-size: 13px;
+    color: var(--am-muted);
+  }
+
+  .chart {
+    position: relative;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: 6px;
+  }
+
+  .y {
+    height: var(--plot-h);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--am-muted);
+    text-align: right;
+    transform: translateY(-5px);
+  }
+
+  .plot {
+    position: relative;
+    height: var(--plot-h);
+  }
+
+  .grid {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .dash {
+    border-top: 1px dashed var(--am-hair);
+  }
+
+  .base {
+    border-top: 1px solid var(--am-hair);
+  }
+
+  .bars {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-items: end;
+  }
+
+  .bar {
+    height: var(--plot-h);
+    border: 0;
+    padding: 0 var(--gap, 1.5px);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column-reverse;
+    min-width: 0;
+    transition: opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bar.faded {
+    opacity: 0.4;
+  }
+
+  .seg-fill {
+    display: block;
+    flex: none;
+    min-height: 1px;
+    border-radius: 2px;
+    margin-top: 1px;
+  }
+
+  .empty {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--am-muted);
+    pointer-events: none;
+  }
+
+  .tip {
+    position: absolute;
+    top: 0;
+    left: clamp(calc(var(--tip-w) / 2), var(--x), calc(100% - var(--tip-w) / 2));
+    transform: translateX(-50%);
+    width: var(--tip-w);
+    box-sizing: border-box;
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: var(--am-tip-bg);
+    color: var(--am-tip-ink);
+    box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    pointer-events: none;
+  }
+
+  .tip-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .tip-row {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    column-gap: 6px;
+    align-items: center;
+    font-size: 11px;
+  }
+
+  .swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  .tip-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .x {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--am-muted);
+  }
+
+  .x.aligned span {
+    flex: 1;
+    text-align: center;
+  }
+
+  .chips {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    flex: 1 1 96px;
+    min-width: 0;
+    border-radius: 14px;
+    padding: 8px 10px;
+    background: var(--am-inset);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .chip-name {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--am-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chip-main {
+    font-size: 17px;
+    font-weight: 400;
+  }
+
+  .chip-sub {
+    font-size: 11px;
+    color: var(--am-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .card {
+      padding: 20px 24px;
+      gap: 18px;
+      --plot-h: 200px;
+      --tip-w: 184px;
+    }
+
+    .big {
+      font-size: 80px;
+      line-height: 0.88;
+    }
+
+    .unit {
+      font-size: 36px;
+      margin-left: 3px;
+    }
+
+    .small {
+      font-size: 24px;
+    }
+
+    .chart {
+      grid-template-columns: 34px minmax(0, 1fr);
+      column-gap: 8px;
+    }
+
+    .y {
+      font-size: 11px;
+      transform: translateY(-6px);
+    }
+
+    .x {
+      font-size: 11px;
+    }
+
+    .chips {
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+    }
+
+    .chip-main {
+      font-size: 18px;
+    }
+  }
+</style>

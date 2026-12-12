@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { applyInstallableHead } from "./installable.js";
+
+describe("applyInstallableHead", () => {
+  beforeEach(() => {
+    document.head.innerHTML =
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0" />';
+  });
+
+  it("points the manifest and touch icon under the app's base path", () => {
+    applyInstallableHead(document, "/tools/agentsview");
+    expect(document.head.querySelector('link[rel="manifest"]')?.getAttribute("href")).toBe(
+      "/tools/agentsview/manifest.json",
+    );
+    expect(document.head.querySelector('link[rel="apple-touch-icon"]')?.getAttribute("href")).toBe(
+      "/tools/agentsview/icons/agentsmeter-180.png",
+    );
+  });
+
+  it("uses root paths when served without a base path", () => {
+    applyInstallableHead(document, "");
+    expect(document.head.querySelector('link[rel="manifest"]')?.getAttribute("href")).toBe(
+      "/manifest.json",
+    );
+  });
+
+  it("names the home screen app and reaches under the notch", () => {
+    applyInstallableHead(document, "");
+    expect(
+      document.head
+        .querySelector('meta[name="apple-mobile-web-app-title"]')
+        ?.getAttribute("content"),
+    ).toBe("agentsmeter");
+    expect(
+      document.head
+        .querySelector('meta[name="apple-mobile-web-app-capable"]')
+        ?.getAttribute("content"),
+    ).toBe("yes");
+    expect(document.head.querySelector('meta[name="viewport"]')?.getAttribute("content")).toBe(
+      "width=device-width, initial-scale=1.0, viewport-fit=cover",
+    );
+  });
+
+  it("sets a theme color per color scheme", () => {
+    applyInstallableHead(document, "");
+    const colors = [...document.head.querySelectorAll('meta[name="theme-color"]')].map((meta) => [
+      meta.getAttribute("media"),
+      meta.getAttribute("content"),
+    ]);
+    expect(colors).toEqual([
+      ["(prefers-color-scheme: light)", "#E3EAF6"],
+      ["(prefers-color-scheme: dark)", "#000000"],
+    ]);
+  });
+
+  it("adds each tag once when called again", () => {
+    applyInstallableHead(document, "");
+    applyInstallableHead(document, "");
+    expect(document.head.querySelectorAll('link[rel="manifest"]')).toHaveLength(1);
+    expect(document.head.querySelectorAll('meta[name="theme-color"]')).toHaveLength(2);
+    expect(document.head.querySelector('meta[name="viewport"]')?.getAttribute("content")).toBe(
+      "width=device-width, initial-scale=1.0, viewport-fit=cover",
+    );
+  });
+});

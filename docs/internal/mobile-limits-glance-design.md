@@ -1,7 +1,8 @@
 # Mobile limits glance: design
 
-Status: backend built (limits reader, `/api/v1/limits`, `/api/v1/usage/series`);
-frontend pending. Fork-only until it has run in daily use.
+Status: backend and frontend built (limits reader, `/api/v1/limits`,
+`/api/v1/usage/series`, the `agentsmeter` page and its manifest). Fork-only
+until it has run in daily use.
 
 ## Goal
 
@@ -311,8 +312,9 @@ one takes the usual usage filters (`from`, `to`, `timezone`, `agent`, `project`,
 
 ## The glance page
 
-A new frontend route, `glance`, built for a phone first and usable on desktop.
-It has two tabs and reads existing or new endpoints in parallel:
+A new frontend route, `agentsmeter` (the page's name, always lowercase), built
+for a phone first and usable on desktop. It has two tabs and reads existing or
+new endpoints in parallel:
 
 | Section                                         | Endpoint                                                              |
 | ----------------------------------------------- | --------------------------------------------------------------------- |
@@ -346,10 +348,11 @@ Behavior:
 
 ## Installable page (PWA)
 
-- Add `manifest.webmanifest` with `display: standalone`, `start_url` pointing at
-  the glance route, theme colors from the design tokens, and 192 px and 512 px
-  icons generated from the existing favicon. Add an `apple-touch-icon` link
-  for iOS.
+- Add `manifest.json` (served as `application/json`; Go's MIME table has no
+  `.webmanifest`) with `display: standalone`, `start_url` pointing at the
+  agentsmeter route, theme colors from the design tokens, and 192 px and 512 px
+  icons showing the wordmark's "a" in Gloock on the light ground. Add an
+  `apple-touch-icon` link for iOS.
 - Ship no service worker in the first version. iOS and current Chrome install a
   home-screen app from the manifest alone. A worker would add a second cache
   of the embedded UI that can outlive a daemon upgrade, and archive API
@@ -403,8 +406,8 @@ quits, the readings age and turn stale, which the page shows.
 
 1. Daemon: config, job, tables, `GET /api/v1/limits`,
    `POST /api/v1/limits/refresh`, `GET /api/v1/usage/series` (built).
-1. Glance route.
-1. Manifest and icons.
+1. The agentsmeter route (built).
+1. Manifest and icons (built).
 1. Public docs: the `[limits]` section in `configuration.md` and the phone setup
    in `remote-access.md`.
 

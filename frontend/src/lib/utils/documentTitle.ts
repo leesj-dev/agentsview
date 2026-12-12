@@ -32,6 +32,8 @@ export function documentTitle({
       trash: m.nav_trash,
       "recent-edits": m.nav_recent_edits,
       data: m.nav_data,
+      // The brand name, which is never translated.
+      agentsmeter: () => "agentsmeter",
       settings: m.header_actions_settings,
     };
     label = labels[route]();

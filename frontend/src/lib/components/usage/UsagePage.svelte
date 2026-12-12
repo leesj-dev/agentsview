@@ -15,7 +15,7 @@
     SESSION_PR_PARAM,
   } from "../../stores/sessionRouteParams.js";
   import { events } from "../../stores/events.svelte.js";
-  import { router } from "../../stores/router.svelte.js";
+  import { getBasePath, router } from "../../stores/router.svelte.js";
   import { sync } from "../../stores/sync.svelte.js";
   import { settings } from "../../stores/settings.svelte.js";
   import RangePicker from "../shared/RangePicker.svelte";
@@ -603,6 +603,8 @@
         title={m.shared_refresh()}
       />
 
+      <!-- A full page load: agentsmeter has no app chrome and its own bundle. -->
+      <a class="agentsmeter-link" href={`${getBasePath()}/agentsmeter`}>{m.agentsmeter_open_link()}</a>
     </div>
   </div>
 
@@ -703,6 +705,18 @@
     gap: 8px;
     flex-wrap: wrap;
     flex: 1;
+  }
+
+  .agentsmeter-link {
+    margin-inline-start: auto;
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .agentsmeter-link:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
   }
 
   .usage-filter-anchor {

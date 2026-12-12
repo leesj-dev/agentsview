@@ -1,0 +1,259 @@
+// Pure view logic for the agentsmeter Tokens tab: number formatting, chart
+// scales, model grouping and bucket labels over the usage series API.
+
+import type { UsageSeriesBucket, UsageSeriesModel } from "../../api/generated/index.js";
+
+export type Metric = "tokens" | "cost";
+export type Period = "today" | "7d" | "30d";
+
+/** Models drawn in their own color; the rest group as Other. */
+export const MODEL_LIMIT = 5;
+
+/** The amount of a series row in the metric being shown. */
+export function metricValue(row: { tokens: number; cost: number }, metric: Metric): number {
+  return metric === "cost" ? row.cost : row.tokens;
+}
+
+function trimmed(value: number, digits: number): string {
+  return String(Number(value.toFixed(digits)));
+}
+
+/** 38400000 reads 38.4M, 150000 reads 150K, 842 stays 842. */
+export function formatTokens(tokens: number): string {
+  const abs = Math.abs(tokens);
+  if (abs >= 999_950_000) return `${(tokens / 1e9).toFixed(1)}B`;
+  if (abs >= 999_500) return `${(tokens / 1e6).toFixed(1)}M`;
+  if (abs >= 1000) return `${Math.round(tokens / 1000)}K`;
+  return String(Math.round(tokens));
+}
+
+/** 41.2 reads $41.20; a positive amount under half a cent reads <$0.01. */
+export function formatCost(cost: number): string {
+  if (cost > 0 && cost < 0.005) return "<$0.01";
+  return "$" + cost.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+export function formatMetric(value: number, metric: Metric): string {
+  return metric === "cost" ? formatCost(value) : formatTokens(value);
+}
+
+/**
+ * The big number split into its large part and the smaller suffix drawn
+ * beside it: 38.4M reads {38.4, M}, $41.20 reads {$41, .20}.
+ */
+export function splitBigNumber(value: number, metric: Metric): { value: string; unit: string } {
+  const text = formatMetric(value, metric);
+  if (metric === "cost") {
+    const dot = text.lastIndexOf(".");
+    return dot === -1
+      ? { value: text, unit: "" }
+      : { value: text.slice(0, dot), unit: text.slice(dot) };
+  }
+  const match = /^(-?[\d.]+)([A-Z]?)$/.exec(text);
+  return match ? { value: match[1]!, unit: match[2]! } : { value: text, unit: "" };
+}
+
+/** Share of a total as 46%, with <1% for a nonzero share that rounds to 0. */
+export function formatShare(part: number, total: number): string {
+  if (total <= 0 || part <= 0) return "0%";
+  const percent = (part / total) * 100;
+  return percent < 0.5 ? "<1%" : `${Math.round(percent)}%`;
+}
+
+export interface Axis {
+  /** Value at the top of the chart. */
+  top: number;
+  /** Ticks from the top down to zero. */
+  ticks: number[];
+}
+
+const AXIS_STEPS = [1, 1.5, 2, 2.5, 4, 5, 10];
+
+/**
+ * A chart axis with four ticks (three steps above zero) whose top holds
+ * the largest bar. Without data it shows `emptyStep` per step so the axis
+ * still reads.
+ */
+export function niceAxis(max: number, emptyStep: number): Axis {
+  let step = emptyStep;
+  if (max > 0) {
+    const raw = max / 3;
+    const magnitude = 10 ** Math.floor(Math.log10(raw));
+    const normalized = raw / magnitude;
+    const pick = AXIS_STEPS.find((candidate) => candidate >= normalized - 1e-9) ?? 10;
+    step = pick * magnitude;
+  }
+  return { top: step * 3, ticks: [step * 3, step * 2, step, 0] };
+}
+
+/** Axis tick text: 12M, 500K, 0 or $12, $0.50. */
+export function formatAxisTick(value: number, metric: Metric): string {
+  if (value === 0) return metric === "cost" ? "$0" : "0";
+  if (metric === "cost") {
+    return "$" + (Number.isInteger(value) ? String(value) : value.toFixed(2));
+  }
+  if (value >= 1e9) return `${trimmed(value / 1e9, 1)}B`;
+  if (value >= 1e6) return `${trimmed(value / 1e6, 1)}M`;
+  if (value >= 1e3) return `${trimmed(value / 1e3, 1)}K`;
+  return String(value);
+}
+
+export interface ModelGroup {
+  /** Model name, or the caller's label for the grouped tail. */
+  name: string;
+  tokens: number;
+  cost: number;
+  /** True for the grouped tail. */
+  other: boolean;
+}
+
+export interface ModelGrouping {
+  /** Groups in rank order; the grouped tail, when there is one, is last. */
+  groups: ModelGroup[];
+  /** Group index for a model name, or -1 for a model the totals lack. */
+  indexOf(model: string): number;
+}
+
+/**
+ * Ranks models by the metric, keeps the top five and sums the rest into one
+ * Other group. Models with nothing in the metric are left out.
+ */
+export function groupModels(
+  models: UsageSeriesModel[],
+  metric: Metric,
+  otherLabel: string,
+): ModelGrouping {
+  const ranked = models
+    .filter((model) => metricValue(model, metric) > 0)
+    .sort(
+      (a, b) => metricValue(b, metric) - metricValue(a, metric) || a.model.localeCompare(b.model),
+    );
+  const groups: ModelGroup[] = ranked
+    .slice(0, MODEL_LIMIT)
+    .map((model) => ({ name: model.model, tokens: model.tokens, cost: model.cost, other: false }));
+  const index = new Map<string, number>(groups.map((group, i) => [group.name, i]));
+  const tail = ranked.slice(MODEL_LIMIT);
+  if (tail.length > 0) {
+    groups.push({
+      name: otherLabel,
+      tokens: tail.reduce((sum, model) => sum + model.tokens, 0),
+      cost: tail.reduce((sum, model) => sum + model.cost, 0),
+      other: true,
+    });
+    for (const model of tail) index.set(model.model, groups.length - 1);
+  }
+  return { groups, indexOf: (model) => index.get(model) ?? -1 };
+}
+
+/** One bucket's amount per group, in the grouping's order. */
+export function bucketSegments(
+  bucket: UsageSeriesBucket,
+  grouping: ModelGrouping,
+  metric: Metric,
+): number[] {
+  const segments = grouping.groups.map(() => 0);
+  for (const model of bucket.models) {
+    const at = grouping.indexOf(model.model);
+    if (at !== -1) segments[at]! += metricValue(model, metric);
+  }
+  return segments;
+}
+
+function clock(start: string): string {
+  return start.slice(11, 16);
+}
+
+/**
+ * Tooltip heading for a bucket. Hourly buckets read "15:00 – 16:00" (the
+ * clock times of the bucket's start and the next bucket's start, "24:00"
+ * when the next one begins the next day); daily buckets read "Dec 11".
+ * `next` is the following bucket's start, absent for the last bucket.
+ */
+export function bucketRange(
+  start: string,
+  next: string | undefined,
+  bucket: "hour" | "day",
+): string {
+  if (bucket === "day") {
+    const [year, month, day] = start.slice(0, 10).split("-").map(Number);
+    return new Date(Date.UTC(year!, month! - 1, day!)).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+  }
+  const from = clock(start);
+  if (next === undefined) {
+    const hour = Number(start.slice(11, 13)) + 1;
+    return `${from} – ${String(hour).padStart(2, "0")}:${start.slice(14, 16)}`;
+  }
+  const crossesMidnight = next.slice(0, 10) !== start.slice(0, 10) && clock(next) === "00:00";
+  return `${from} – ${crossesMidnight ? "24:00" : clock(next)}`;
+}
+
+/** Calendar date YYYY-MM-DD of an instant in an IANA timezone. */
+export function dateInZone(date: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  return `${pick("year")}-${pick("month")}-${pick("day")}`;
+}
+
+/** A YYYY-MM-DD date moved by a whole number of days. */
+export function addDays(date: string, days: number): string {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(Date.UTC(year!, month! - 1, day! + days)).toISOString().slice(0, 10);
+}
+
+export interface SeriesQuery {
+  bucket: "hour" | "day";
+  from?: string;
+  to?: string;
+  timezone: string;
+}
+
+/**
+ * Query for a period: today by hour, or 7 or 30 days ending today by day.
+ * Hourly queries leave from and to to the server, which defaults both to
+ * today in the timezone.
+ */
+export function seriesQuery(period: Period, now: Date, timezone: string): SeriesQuery {
+  if (period === "today") return { bucket: "hour", timezone };
+  const to = dateInZone(now, timezone);
+  return { bucket: "day", from: addDays(to, period === "7d" ? -6 : -29), to, timezone };
+}
+
+/** Index of the last bucket with usage in the metric, or -1. */
+export function lastActiveBucket(buckets: UsageSeriesBucket[], metric: Metric): number {
+  for (let i = buckets.length - 1; i >= 0; i--) {
+    if (metricValue(buckets[i]!, metric) > 0) return i;
+  }
+  return -1;
+}
+
+export type AgeUnit = "now" | "minutes" | "hours" | "days";
+
+/** A time since an instant as a unit and count: just now, 5 min, 2 h, 3 d. */
+export function ageSince(iso: string, now: number): { unit: AgeUnit; count: number } | undefined {
+  const then = Date.parse(iso);
+  if (Number.isNaN(then)) return undefined;
+  const minutes = Math.floor(Math.max(0, now - then) / 60_000);
+  if (minutes < 1) return { unit: "now", count: 0 };
+  if (minutes < 60) return { unit: "minutes", count: minutes };
+  const hours = Math.floor(minutes / 60);
+  if (hours < 48) return { unit: "hours", count: hours };
+  return { unit: "days", count: Math.floor(hours / 24) };
+}
+
+/** Short weekday of a daily bucket's start ("Thu"). */
+export function weekdayLabel(start: string): string {
+  const [year, month, day] = start.slice(0, 10).split("-").map(Number);
+  return new Date(Date.UTC(year!, month! - 1, day!)).toLocaleDateString("en-US", {
+    weekday: "short",
+    timeZone: "UTC",
+  });
+}
