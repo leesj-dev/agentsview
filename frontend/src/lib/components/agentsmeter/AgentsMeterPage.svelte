@@ -288,7 +288,7 @@
     --am-muted: #5f6470;
     --am-hair: rgba(17, 19, 24, 0.1);
     --am-surface: linear-gradient(180deg, rgba(250, 251, 253, 0.6) 0%, rgba(226, 232, 242, 0.5) 100%);
-    --am-wash: radial-gradient(80% 50% at 72% -8%, rgba(96, 150, 255, 0.16) 0%, rgba(96, 150, 255, 0) 70%);
+    --am-wash: radial-gradient(120% 110% at 70% 0%, rgba(96, 150, 255, 0.1) 0%, rgba(96, 150, 255, 0.03) 55%, rgba(96, 150, 255, 0) 100%);
     --am-card-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(20, 30, 60, 0.07),
       0 0 0 1px rgba(255, 255, 255, 0.55), 0 2px 4px rgba(20, 30, 60, 0.06),
@@ -327,7 +327,7 @@
     --am-muted: #9c9c98;
     --am-hair: rgba(255, 255, 255, 0.12);
     --am-surface: linear-gradient(180deg, rgba(44, 44, 44, 0.78) 0%, rgba(16, 16, 16, 0.72) 100%);
-    --am-wash: radial-gradient(80% 50% at 72% -8%, rgba(255, 110, 50, 0.2) 0%, rgba(255, 110, 50, 0) 70%);
+    --am-wash: radial-gradient(120% 110% at 70% 0%, rgba(255, 110, 50, 0.11) 0%, rgba(255, 110, 50, 0.04) 55%, rgba(255, 110, 50, 0) 100%);
     --am-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 30px -18px rgba(0, 0, 0, 0.9);
     --am-chip: linear-gradient(180deg, #262626, #151515);
     --am-chip-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 14px -6px rgba(0, 0, 0, 0.8);
