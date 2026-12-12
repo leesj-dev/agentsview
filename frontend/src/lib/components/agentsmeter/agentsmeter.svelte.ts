@@ -41,6 +41,8 @@ export class AgentsMeterStore {
   focusDay: string | null = $state(null);
   metric: Metric = $state("tokens");
   series: UsageSeriesResponse | null = $state(null);
+  seriesPeriod: Period = $state("24h");
+  seriesIsFocus: boolean = $state(false);
   focusBaseValue: { tokens: number; cost: number } = $state({ tokens: 0, cost: 0 });
   seriesError: string | null = $state(null);
   seriesLoading = $state(false);
@@ -174,6 +176,8 @@ export class AgentsMeterStore {
       );
       if (request !== this.#seriesRequest) return;
       this.series = response;
+      this.seriesPeriod = this.period;
+      this.seriesIsFocus = this.focusDay !== null;
       this.seriesError = null;
       if (!this.focusDay) {
         this.#dailySeries = this.period === "24h" ? null : response;

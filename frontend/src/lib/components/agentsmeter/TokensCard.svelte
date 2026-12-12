@@ -293,7 +293,7 @@
           <span class={i === axis.ticks.length - 1 ? "base" : "dash"}></span>
         {/each}
       </div>
-      {#key `${store.period}:${store.focusDay ?? ""}`}
+      {#key `${store.seriesPeriod}:${store.seriesIsFocus}`}
         <div
           class="bars"
           style:grid-template-columns={`repeat(${Math.max(1, buckets.length)}, minmax(0, 1fr))`}
