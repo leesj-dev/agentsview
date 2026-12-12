@@ -15,6 +15,7 @@
     bucketRange,
     bucketSegments,
     dateInZone,
+    focusAxisTarget,
     formatAxisTick,
     formatFocusDay,
     formatMetric,
@@ -45,11 +46,15 @@
   let buckets = $derived(series?.buckets ?? []);
   let kind = $derived(series?.bucket ?? "hour");
   let grouping = $derived(groupModels(series?.models ?? [], metric));
+  let emptyStep = $derived(metric === "tokens" ? 1_000_000 : 1);
   let totals = $derived(buckets.map((bucket) => metricValue(bucket, metric)));
-  let peakMax = $derived(
-    store.focusDay ? (metric === "cost" ? store.focusScaleMax.cost : store.focusScaleMax.tokens) : 0,
+  let dayMax = $derived(Math.max(0, ...totals));
+  let baseValue = $derived(
+    store.focusDay ? (metric === "cost" ? store.focusBaseValue.cost : store.focusBaseValue.tokens) : 0,
   );
-  let axis = $derived(niceAxis(Math.max(0, peakMax, ...totals), metric === "tokens" ? 1_000_000 : 1));
+  let baseTop = $derived(baseValue > 0 ? niceAxis(baseValue, emptyStep).top : 0);
+  let axisTarget = $derived(store.focusDay ? focusAxisTarget(dayMax, baseTop, 0.29) : dayMax);
+  let axis = $derived(niceAxis(axisTarget, emptyStep));
   let bars = $derived(
     buckets.map((bucket, i) => ({
       total: totals[i]!,
@@ -254,9 +259,11 @@
   </div>
 
   <div class="chart" style:--gap={`${gap}px`}>
-    <div class="y num" aria-hidden="true">
-      {#each axis.ticks as tick (tick)}<span>{formatAxisTick(tick, metric)}</span>{/each}
-    </div>
+    {#key axis.top}
+      <div class="y num" class:shifted={Boolean(store.focusDay)} aria-hidden="true">
+        {#each axis.ticks as tick (tick)}<span>{formatAxisTick(tick, metric)}</span>{/each}
+      </div>
+    {/key}
     <div
       class="plot"
       bind:this={plot}
@@ -435,7 +442,7 @@
   .day-back,
   .day-step {
     border: 0;
-    background: var(--am-inset);
+    background: transparent;
     color: var(--am-muted);
     font: inherit;
     cursor: pointer;
@@ -476,7 +483,7 @@
   .day-back:hover,
   .day-step:not(:disabled):hover {
     color: var(--am-ink);
-    background: var(--am-hair);
+    background: var(--am-inset);
   }
 
   .day-title {
@@ -553,6 +560,27 @@
     color: var(--am-muted);
     text-align: right;
     transform: translateY(-5px);
+  }
+
+  .y.shifted {
+    animation: am-y-shift 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes am-y-shift {
+    from {
+      opacity: 0.3;
+      transform: translateY(-2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(-5px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .y.shifted {
+      animation: none;
+    }
   }
 
   .plot {

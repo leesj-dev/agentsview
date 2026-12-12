@@ -100,6 +100,31 @@ export function formatAxisTick(value: number, metric: Metric): string {
   return String(value);
 }
 
+/** Linearly interpolated percentile (0..1) over positive values. */
+export function percentile(values: readonly number[], p: number): number {
+  const positive = values.filter((v) => v > 0).sort((a, b) => a - b);
+  if (positive.length === 0) return 0;
+  if (positive.length === 1) return positive[0]!;
+  const clamped = Math.max(0, Math.min(1, p));
+  const idx = clamped * (positive.length - 1);
+  const lo = Math.floor(idx);
+  const hi = Math.ceil(idx);
+  const t = idx - lo;
+  return positive[lo]! + t * (positive[hi]! - positive[lo]!);
+}
+
+/**
+ * Target value for niceAxis in focused-day mode: keeps the baseline `baseTop`
+ * for typical days, scales up when `dayMax > baseTop`, and scales down when
+ * `0 < dayMax <= baseTop * lowRatio`.
+ */
+export function focusAxisTarget(dayMax: number, baseTop: number, lowRatio = 0.29): number {
+  if (baseTop <= 0) return dayMax;
+  if (dayMax > baseTop) return dayMax;
+  if (dayMax > 0 && dayMax <= baseTop * lowRatio) return dayMax;
+  return baseTop;
+}
+
 export interface ModelGroup {
   /** Model display name. */
   name: string;

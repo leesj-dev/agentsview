@@ -5,6 +5,7 @@ import {
   bucketRange,
   bucketSegments,
   dateInZone,
+  focusAxisTarget,
   formatAxisTick,
   formatCost,
   formatFocusDay,
@@ -15,6 +16,7 @@ import {
   hourlyXLabels,
   lastActiveBucket,
   niceAxis,
+  percentile,
   seriesQuery,
   splitBigNumber,
   splitChipRows,
@@ -383,5 +385,15 @@ describe("splitChipRows", () => {
   ])("splits %i items into balanced rows", (count, want) => {
     const items = Array.from({ length: count }, (_, i) => i);
     expect(splitChipRows(items)).toEqual(want);
+  });
+
+  it("computes positive percentiles and focus-day axis targets (p85.8 / 29%)", () => {
+    expect(percentile([0, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], 0.858)).toBeCloseTo(87.22, 2);
+    expect(percentile([0, 0], 0.858)).toBe(0);
+
+    expect(focusAxisTarget(60, 100, 0.29)).toBe(100);
+    expect(focusAxisTarget(300, 100, 0.29)).toBe(300);
+    expect(focusAxisTarget(28, 100, 0.29)).toBe(28);
+    expect(focusAxisTarget(0, 100, 0.29)).toBe(100);
   });
 });
