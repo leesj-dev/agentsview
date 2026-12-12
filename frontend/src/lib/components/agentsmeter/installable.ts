@@ -45,6 +45,10 @@ function setLink(doc: Document, rel: string, href: string, extra?: Record<string
  * is the app's reverse-proxy prefix ("" when served at the root).
  */
 export function applyInstallableHead(doc: Document, basePath: string): void {
+  setLink(doc, "icon", `${basePath}/icons/agentsmeter-192.png`, {
+    type: "image/png",
+    sizes: "192x192",
+  });
   setLink(doc, "manifest", `${basePath}/manifest.json`);
   setLink(doc, "apple-touch-icon", `${basePath}/icons/agentsmeter-180.png`, { sizes: "180x180" });
   setMeta(doc, "apple-mobile-web-app-capable", "yes");

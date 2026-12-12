@@ -5,11 +5,15 @@ import { applyInstallableHead } from "./installable.js";
 describe("applyInstallableHead", () => {
   beforeEach(() => {
     document.head.innerHTML =
-      '<meta name="viewport" content="width=device-width, initial-scale=1.0" />';
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="icon" type="image/svg+xml" href="/favicon.svg" />';
   });
 
-  it("points the manifest and touch icon under the app's base path", () => {
+  it("points the favicon, manifest and touch icon under the app's base path", () => {
     applyInstallableHead(document, "/tools/agentsview");
+    const icon = document.head.querySelector('link[rel="icon"]');
+    expect(icon?.getAttribute("href")).toBe("/tools/agentsview/icons/agentsmeter-192.png");
+    expect(icon?.getAttribute("type")).toBe("image/png");
+    expect(icon?.getAttribute("sizes")).toBe("192x192");
     expect(document.head.querySelector('link[rel="manifest"]')?.getAttribute("href")).toBe(
       "/tools/agentsview/manifest.json",
     );
@@ -57,6 +61,7 @@ describe("applyInstallableHead", () => {
   it("adds each tag once when called again", () => {
     applyInstallableHead(document, "");
     applyInstallableHead(document, "");
+    expect(document.head.querySelectorAll('link[rel="icon"]')).toHaveLength(1);
     expect(document.head.querySelectorAll('link[rel="manifest"]')).toHaveLength(1);
     expect(document.head.querySelectorAll('meta[name="theme-color"]')).toHaveLength(2);
     expect(document.head.querySelector('meta[name="viewport"]')?.getAttribute("content")).toBe(
