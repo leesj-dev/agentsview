@@ -1,7 +1,6 @@
 <!--
-  The By model card: each of the top five models and an Other group, with its
-  color from the chart, its share of the total and its amount in the metric
-  shown.
+  The By model card: each model, with its color from the chart, its share of
+  the total and its amount in the metric shown.
 -->
 <script lang="ts">
   import { m } from "../../i18n/index.js";
@@ -15,9 +14,7 @@
   let { store }: Props = $props();
 
   let metric = $derived(store.metric);
-  let groups = $derived(
-    groupModels(store.series?.models ?? [], metric, m.agentsmeter_other_models()).groups,
-  );
+  let groups = $derived(groupModels(store.series?.models ?? [], metric).groups);
   let total = $derived(groups.reduce((sum, group) => sum + metricValue(group, metric), 0));
 </script>
 
@@ -25,12 +22,12 @@
   <section class="card" aria-label={m.agentsmeter_by_model()}>
     <h2>{m.agentsmeter_by_model()}</h2>
     <ul>
-      {#each groups as group, i (group.name)}
+      {#each groups as group (group.name)}
         <li>
           <span
             class="dot"
             aria-hidden="true"
-            style:background={group.other ? "var(--am-model-other)" : `var(--am-model-${i})`}
+            style:background={group.color}
           ></span>
           <span class="name">{group.name}</span>
           <span class="share num">{formatShare(metricValue(group, metric), total)}</span>

@@ -1,14 +1,11 @@
 // Pure view logic for the agentsmeter Tokens tab: number formatting, chart
 // scales, model grouping and bucket labels over the usage series API.
 
-import { modelName } from "./model-name.js";
+import { modelColor, modelColorMeta, modelName } from "./model-name.js";
 import type { UsageSeriesBucket, UsageSeriesModel } from "../../api/generated/index.js";
 
 export type Metric = "tokens" | "cost";
 export type Period = "today" | "7d" | "30d";
-
-/** Models drawn in their own color; the rest group as Other. */
-export const MODEL_LIMIT = 5;
 
 /** The amount of a series row in the metric being shown. */
 export function metricValue(row: { tokens: number; cost: number }, metric: Metric): number {
@@ -100,36 +97,32 @@ export function formatAxisTick(value: number, metric: Metric): string {
 }
 
 export interface ModelGroup {
-  /** Model name, or the caller's label for the grouped tail. */
+  /** Model display name. */
   name: string;
+  /** CSS color matching CrossBar's model color palette. */
+  color: string;
   tokens: number;
   cost: number;
-  /** True for the grouped tail. */
-  other: boolean;
 }
 
 export interface ModelGrouping {
-  /** Groups in rank order; the grouped tail, when there is one, is last. */
+  /** Groups in rank order. */
   groups: ModelGroup[];
   /** Group index for a model name, or -1 for a model the totals lack. */
   indexOf(model: string): number;
 }
 
 /**
- * Ranks models by the metric, keeps the top five and sums the rest into one
- * Other group. Models with nothing in the metric are left out.
+ * Ranks all non-zero models by the metric, merging snapshots that share a
+ * display name. Models with nothing in the metric are left out.
  */
-export function groupModels(
-  models: UsageSeriesModel[],
-  metric: Metric,
-  otherLabel: string,
-): ModelGrouping {
+export function groupModels(models: UsageSeriesModel[], metric: Metric): ModelGrouping {
   // Model ids that share a display name ("claude-opus-4-5" and its dated
   // snapshot) are one model to the reader, so they sum into one row.
-  const merged = new Map<string, ModelGroup & { ids: string[] }>();
+  const merged = new Map<string, Omit<ModelGroup, "color"> & { ids: string[] }>();
   for (const model of models) {
     const name = modelName(model.model);
-    const row = merged.get(name) ?? { name, tokens: 0, cost: 0, other: false, ids: [] };
+    const row = merged.get(name) ?? { name, tokens: 0, cost: 0, ids: [] };
     row.tokens += model.tokens;
     row.cost += model.cost;
     row.ids.push(model.model);
@@ -137,22 +130,35 @@ export function groupModels(
   }
   const ranked = [...merged.values()]
     .filter((row) => metricValue(row, metric) > 0)
-    .sort((a, b) => metricValue(b, metric) - metricValue(a, metric) || a.name.localeCompare(b.name));
-  const index = new Map<string, number>();
-  const groups: ModelGroup[] = ranked.slice(0, MODEL_LIMIT).map((row, i) => {
-    for (const id of row.ids) index.set(id, i);
-    return { name: row.name, tokens: row.tokens, cost: row.cost, other: false };
-  });
-  const tail = ranked.slice(MODEL_LIMIT);
-  if (tail.length > 0) {
-    groups.push({
-      name: otherLabel,
-      tokens: tail.reduce((sum, row) => sum + row.tokens, 0),
-      cost: tail.reduce((sum, row) => sum + row.cost, 0),
-      other: true,
-    });
-    for (const row of tail) for (const id of row.ids) index.set(id, groups.length - 1);
+    .sort(
+      (a, b) => metricValue(b, metric) - metricValue(a, metric) || a.name.localeCompare(b.name),
+    );
+
+  // Rank sibling models within each color family from newest version to oldest
+  // so the top 6 versions stay spaced by 8% lightness without hardcoded thresholds.
+  const byFamily = new Map<string, { name: string; version: number }[]>();
+  for (const row of ranked) {
+    const meta = modelColorMeta(row.ids[0]!);
+    const list = byFamily.get(meta.family) ?? [];
+    list.push({ name: row.name, version: meta.version });
+    byFamily.set(meta.family, list);
   }
+  const familyRank = new Map<string, number>();
+  for (const list of byFamily.values()) {
+    list.sort((a, b) => b.version - a.version || a.name.localeCompare(b.name));
+    list.forEach((item, i) => familyRank.set(item.name, i));
+  }
+
+  const index = new Map<string, number>();
+  const groups: ModelGroup[] = ranked.map((row, i) => {
+    for (const id of row.ids) index.set(id, i);
+    return {
+      name: row.name,
+      color: modelColor(row.ids[0]!, familyRank.get(row.name) ?? 0),
+      tokens: row.tokens,
+      cost: row.cost,
+    };
+  });
   return { groups, indexOf: (model) => index.get(model) ?? -1 };
 }
 

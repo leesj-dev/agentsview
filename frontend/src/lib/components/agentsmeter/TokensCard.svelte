@@ -37,7 +37,7 @@
   let other: Metric = $derived(metric === "tokens" ? "cost" : "tokens");
   let buckets = $derived(series?.buckets ?? []);
   let kind = $derived(series?.bucket ?? "hour");
-  let grouping = $derived(groupModels(series?.models ?? [], metric, m.agentsmeter_other_models()));
+  let grouping = $derived(groupModels(series?.models ?? [], metric));
   let totals = $derived(buckets.map((bucket) => metricValue(bucket, metric)));
   let axis = $derived(niceAxis(Math.max(0, ...totals), metric === "tokens" ? 1_000_000 : 1));
   let bars = $derived(
@@ -88,7 +88,7 @@
         .map((group, i) => ({
           index: i,
           name: group.name,
-          other: group.other,
+          color: group.color,
           value: bar.segments[i]!,
         }))
         .filter((row) => row.value > 0),
@@ -175,11 +175,24 @@
     <div class="y num" aria-hidden="true">
       {#each axis.ticks as tick (tick)}<span>{formatAxisTick(tick, metric)}</span>{/each}
     </div>
-    <div class="plot" bind:this={plot} role="group" aria-label={kind === "hour" ? m.agentsmeter_chart_hourly() : m.agentsmeter_chart_daily()}>
+    <div
+      class="plot"
+      bind:this={plot}
+      role="group"
+      aria-label={kind === "hour" ? m.agentsmeter_chart_hourly() : m.agentsmeter_chart_daily()}
+      onmouseleave={() => (selected = null)}
+      onfocusout={(event) => {
+        const next = event.relatedTarget;
+        if (!(next instanceof Node) || !event.currentTarget.contains(next)) selected = null;
+      }}
+    >
       <div class="grid" aria-hidden="true">
         <span class="dash"></span><span class="dash"></span><span class="dash"></span><span class="base"></span>
       </div>
-      <div class="bars" style:grid-template-columns={`repeat(${Math.max(1, buckets.length)}, minmax(0, 1fr))`}>
+      <div
+        class="bars"
+        style:grid-template-columns={`repeat(${Math.max(1, buckets.length)}, minmax(0, 1fr))`}
+      >
         {#each bars as bar, i (i)}
           <button
             type="button"
@@ -199,7 +212,7 @@
                 <span
                   class="seg-fill"
                   style:height={`${(value / axis.top) * 100}%`}
-                  style:background={grouping.groups[g]?.other ? "var(--am-model-other)" : `var(--am-model-${g})`}
+                  style:background={grouping.groups[g]?.color}
                 ></span>
               {/if}
             {/each}
@@ -216,7 +229,7 @@
             <div class="tip-row num">
               <span
                 class="swatch"
-                style:background={row.other ? "var(--am-model-other)" : `var(--am-model-${row.index})`}
+                style:background={row.color}
               ></span>
               <span class="tip-name">{row.name}</span>
               <span>{formatMetric(row.value, metric)}</span>

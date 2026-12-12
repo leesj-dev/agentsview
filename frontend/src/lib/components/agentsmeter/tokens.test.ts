@@ -114,37 +114,70 @@ const models = [
 ];
 
 describe("groupModels", () => {
-  it("keeps the top five by tokens and sums the rest into Other", () => {
-    const { groups, indexOf } = groupModels(models, "tokens", "Other");
-    expect(groups.map((g) => [g.name, g.tokens, g.other])).toEqual([
-      ["m1", 700, false],
-      ["m2", 600, false],
-      ["m3", 500, false],
-      ["m4", 400, false],
-      ["m5", 300, false],
-      ["Other", 350, true],
+  it("ranks all non-zero models by tokens without grouping into Other", () => {
+    const { groups, indexOf } = groupModels(models, "tokens");
+    expect(groups.map((g) => [g.name, g.tokens])).toEqual([
+      ["m1", 700],
+      ["m2", 600],
+      ["m3", 500],
+      ["m4", 400],
+      ["m5", 300],
+      ["m6", 200],
+      ["m7", 100],
+      ["free", 50],
     ]);
+    expect(groups.every((g) => g.color.startsWith("oklch("))).toBe(true);
     expect(indexOf("m2")).toBe(1);
-    expect(indexOf("m7")).toBe(5);
-    expect(indexOf("free")).toBe(5);
+    expect(indexOf("m7")).toBe(6);
+    expect(indexOf("free")).toBe(7);
     expect(indexOf("unknown")).toBe(-1);
   });
 
   it("ranks by cost when cost is shown and leaves out models with no cost", () => {
-    const { groups } = groupModels(models, "cost", "Other");
-    expect(groups.map((g) => g.name)).toEqual(["m2", "m7", "m6", "m5", "m4", "Other"]);
-    expect(groups.at(-1)).toMatchObject({ cost: 3, other: true });
+    const { groups } = groupModels(models, "cost");
+    expect(groups.map((g) => g.name)).toEqual(["m2", "m7", "m6", "m5", "m4", "m3", "m1"]);
   });
 
-  it("has no Other group with five models or fewer", () => {
-    const { groups } = groupModels(models.slice(0, 5), "tokens", "Other");
-    expect(groups.some((g) => g.other)).toBe(false);
+  it("gives distinct lightness steps to sibling versions in the same family", () => {
+    const siblings = [
+      { model: "gpt-6.1-sol", tokens: 500, cost: 1 },
+      { model: "gpt-6.3-sol", tokens: 300, cost: 1 },
+      { model: "gpt-6.2-sol", tokens: 400, cost: 1 },
+      { model: "gpt-6-sol", tokens: 200, cost: 1 },
+      { model: "gpt-5.6", tokens: 150, cost: 1 },
+      { model: "gpt-5.5", tokens: 100, cost: 1 },
+      { model: "gpt-5.4", tokens: 50, cost: 1 },
+    ];
+    const { groups } = groupModels(siblings, "tokens");
+    const byName = new Map(groups.map((g) => [g.name, g.color]));
+    expect(byName.get("GPT-6.3 Sol")).toBe("oklch(0.49 0.18 261)");
+    expect(byName.get("GPT-6.2 Sol")).toBe("oklch(0.57 0.162 261)");
+    expect(byName.get("GPT-6.1 Sol")).toBe("oklch(0.65 0.144 261)");
+    expect(byName.get("GPT-6 Sol")).toBe("oklch(0.73 0.126 261)");
+    expect(byName.get("GPT-5.6")).toBe("oklch(0.81 0.108 261)");
+    expect(byName.get("GPT-5.5")).toBe("oklch(0.825 0.063 261)");
+    expect(byName.get("GPT-5.4")).toBe("oklch(0.84 0.063 261)");
+  });
+
+  it("orders fable versions newest-first instead of alphabetically", () => {
+    const { groups } = groupModels(
+      [
+        { model: "claude-fable-5", tokens: 300, cost: 1 },
+        { model: "claude-fable-5.1", tokens: 200, cost: 1 },
+        { model: "claude-fable-5.2", tokens: 100, cost: 1 },
+      ],
+      "tokens",
+    );
+    const byName = new Map(groups.map((g) => [g.name, g.color]));
+    expect(byName.get("Fable 5.2")).toBe("oklch(0.63 0.21 347)");
+    expect(byName.get("Fable 5.1")).toBe("oklch(0.7 0.189 347)");
+    expect(byName.get("Fable 5")).toBe("oklch(0.77 0.168 347)");
   });
 });
 
 describe("bucketSegments", () => {
-  it("lays a bucket's models out in group order, tail models in Other", () => {
-    const grouping = groupModels(models, "tokens", "Other");
+  it("lays a bucket's models out in group order", () => {
+    const grouping = groupModels(models, "tokens");
     const bucket = {
       start: "2026-12-11T15:00:00+09:00",
       tokens: 960,
@@ -155,7 +188,7 @@ describe("bucketSegments", () => {
         { model: "free", tokens: 20, cost: 0 },
       ],
     };
-    expect(bucketSegments(bucket, grouping, "tokens")).toEqual([100, 0, 0, 0, 0, 50]);
+    expect(bucketSegments(bucket, grouping, "tokens")).toEqual([100, 0, 0, 0, 0, 0, 30, 20]);
   });
 });
 

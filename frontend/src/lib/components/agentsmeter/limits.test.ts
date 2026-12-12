@@ -54,6 +54,8 @@ describe("resourceLabel", () => {
     ["weekly", "Weekly"],
     ["gemini_5h", "Gemini 5h"],
     ["opusWeekly", "Opus Weekly"],
+    ["nonGeminiSession", "Other Session"],
+    ["nonGeminiWeekly", "Other Weekly"],
     ["extra-usage", "Extra Usage"],
   ])("%s reads %s", (key, want) => {
     expect(resourceLabel(key)).toBe(want);

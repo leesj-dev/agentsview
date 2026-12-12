@@ -211,6 +211,10 @@ describe("AgentsMeterPage", () => {
     const other = screen.getByRole("button", { name: "15:00 – 16:00, 19.2M" });
     expect(other.classList.contains("faded")).toBe(true);
     expect(bar.classList.contains("faded")).toBe(false);
+
+    await fireEvent.mouseLeave(bar.closest('[role="group"]')!);
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(other.classList.contains("faded")).toBe(false);
   });
 
   it("names the laptop and how long ago its history synced", async () => {

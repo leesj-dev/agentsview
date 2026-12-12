@@ -40,6 +40,8 @@ function str(resource: Resource, key: string): string | undefined {
  * "Gemini 5h", "opusWeekly" becomes "Opus Weekly").
  */
 export function resourceLabel(key: string): string {
+  if (key === "nonGeminiSession") return "Other Session";
+  if (key === "nonGeminiWeekly") return "Other Weekly";
   return key
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .split(/[\s_.-]+/)

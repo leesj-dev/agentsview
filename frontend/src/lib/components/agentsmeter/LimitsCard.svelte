@@ -106,7 +106,7 @@
             {/if}
           </div>
         {:else}
-          <div class="row" class:dim={refreshing}>
+          <div class="row kv" class:dim={refreshing}>
             <span class="label">{row.label}</span>
             <span class="amount num">{row.value}</span>
           </div>
@@ -220,12 +220,19 @@
 
   .row {
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr) 46px 50px;
+    grid-template-columns: minmax(96px, auto) minmax(0, 1fr) 46px auto;
     grid-template-rows: auto auto;
     column-gap: 10px;
-    align-items: center;
+    align-items: baseline;
     padding: 5px 0;
     transition: opacity 0.2s ease;
+  }
+
+  .row.kv {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
   }
 
   .row.dim {
@@ -234,11 +241,12 @@
 
   .label {
     font-size: 14px;
+    white-space: nowrap;
   }
 
   .bar {
     position: relative;
-    height: 24px;
+    height: 18px;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -282,6 +290,8 @@
     font-size: 13px;
     text-align: right;
     color: var(--am-muted);
+    white-space: nowrap;
+    min-width: 50px;
   }
 
   .today {
@@ -293,10 +303,10 @@
   }
 
   .amount {
-    grid-column: 2 / 4;
     font-size: 20px;
     font-weight: 300;
     text-align: right;
+    white-space: nowrap;
   }
 
   .sr-only {

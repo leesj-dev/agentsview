@@ -3493,7 +3493,6 @@
   "agentsmeter_bar_none": "{range}, no usage",
   "agentsmeter_no_usage": "No usage in this period",
   "agentsmeter_by_model": "By model",
-  "agentsmeter_other_models": "Other",
   "agentsmeter_series_load_error": "Could not load token usage: {error}",
   "agentsmeter_synced": "{host} history synced {age}",
   "agentsmeter_sync_error": "{host} sync is failing; last synced {age}",
