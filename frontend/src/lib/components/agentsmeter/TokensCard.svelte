@@ -289,7 +289,9 @@
       }}
     >
       <div class="grid" aria-hidden="true">
-        <span class="dash"></span><span class="dash"></span><span class="dash"></span><span class="base"></span>
+        {#each axis.ticks as tick, i (tick)}
+          <span class={i === axis.ticks.length - 1 ? "base" : "dash"}></span>
+        {/each}
       </div>
       {#key `${store.period}:${store.focusDay ?? ""}`}
         <div

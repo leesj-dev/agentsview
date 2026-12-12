@@ -72,20 +72,35 @@ export interface Axis {
 const AXIS_STEPS = [1, 1.5, 2, 2.5, 4, 5, 10];
 
 /**
- * A chart axis with four ticks (three steps above zero) whose top holds
- * the largest bar. Without data it shows `emptyStep` per step so the axis
- * still reads.
+ * A chart axis with 3 to 5 intervals whose top holds the largest bar,
+ * picking the tightest round ceiling. Without data it shows `emptyStep`
+ * per step (3 steps) so the axis still reads.
  */
 export function niceAxis(max: number, emptyStep: number): Axis {
-  let step = emptyStep;
-  if (max > 0) {
-    const raw = max / 3;
+  if (max <= 0) {
+    return { top: emptyStep * 3, ticks: [emptyStep * 3, emptyStep * 2, emptyStep, 0] };
+  }
+  let bestStep = emptyStep;
+  let bestCount = 3;
+  let bestTop = Number.POSITIVE_INFINITY;
+  for (const count of [3, 4, 5]) {
+    const raw = max / count;
     const magnitude = 10 ** Math.floor(Math.log10(raw));
     const normalized = raw / magnitude;
     const pick = AXIS_STEPS.find((candidate) => candidate >= normalized - 1e-9) ?? 10;
-    step = pick * magnitude;
+    const step = pick * magnitude;
+    const top = step * count;
+    if (top < bestTop - 1e-9) {
+      bestTop = top;
+      bestStep = step;
+      bestCount = count;
+    }
   }
-  return { top: step * 3, ticks: [step * 3, step * 2, step, 0] };
+  const ticks: number[] = [];
+  for (let i = bestCount; i >= 0; i--) {
+    ticks.push(bestStep * i);
+  }
+  return { top: bestTop, ticks };
 }
 
 /** Axis tick text: 12M, 500K, 0 or $12, $0.50. */

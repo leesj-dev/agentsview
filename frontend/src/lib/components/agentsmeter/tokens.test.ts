@@ -89,10 +89,14 @@ describe("niceAxis", () => {
     expect(niceAxis(0, 1_000_000).ticks).toEqual([3_000_000, 2_000_000, 1_000_000, 0]);
   });
 
-  it("always holds the tallest bar", () => {
+  it("always holds the tallest bar and avoids 300M jumps under 200M", () => {
     for (const max of [1, 7, 99_999, 3_400_001, 120_000_000]) {
       expect(niceAxis(max, 1).top).toBeGreaterThanOrEqual(max);
     }
+    expect(niceAxis(175_000_000, 1_000_000)).toEqual({
+      top: 200_000_000,
+      ticks: [200_000_000, 150_000_000, 100_000_000, 50_000_000, 0],
+    });
   });
 });
 
