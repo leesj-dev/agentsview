@@ -397,7 +397,7 @@ describe("splitChipRows", () => {
 
     expect(focusAxisTarget(60, 100, 0.29)).toBe(100);
     expect(focusAxisTarget(300, 100, 0.29)).toBe(300);
-    expect(focusAxisTarget(28, 100, 0.29)).toBe(28);
+    expect(focusAxisTarget(4, 100, 0.29)).toBeCloseTo(29, 6);
     expect(focusAxisTarget(0, 100, 0.29)).toBe(100);
   });
 });
