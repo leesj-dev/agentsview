@@ -200,8 +200,6 @@ export interface AccountView {
   plan?: string;
   stale: boolean;
   rows: LimitRow[];
-  /** Highest meter percent, used only to order accounts. */
-  peak: number;
 }
 
 export interface ProviderView {
@@ -237,27 +235,21 @@ function accountName(name: string, kind: string): string {
 
 /**
  * Cards for the Limits tab: one per provider kind in a fixed order (Claude,
- * ChatGPT, Antigravity, Gemini, then the rest by name), accounts inside a
- * card ordered by their highest meter so the limit nearest to running out
- * comes first. Accounts with nothing to show are dropped, and so are
- * providers left without accounts.
+ * ChatGPT, Antigravity, Gemini, then the rest by name), keeping the account
+ * order reported by the limits command. Accounts with nothing to show are
+ * dropped, and so are providers left without accounts.
  */
 export function buildProviders(accounts: LimitsAccount[], now: number): ProviderView[] {
   const byKind = new Map<string, AccountView[]>();
   for (const account of accounts) {
     const rows = buildRows(account.resources, now);
     if (rows.length === 0) continue;
-    const peak = Math.max(
-      -1,
-      ...rows.filter((row): row is MeterRow => row.kind === "meter").map((row) => row.percent),
-    );
     const view: AccountView = {
       id: account.account_id,
       name: accountName(account.display_name, account.provider_kind),
       plan: account.plan || undefined,
       stale: account.stale,
       rows,
-      peak,
     };
     const list = byKind.get(account.provider_kind);
     if (list) list.push(view);
@@ -274,7 +266,7 @@ export function buildProviders(accounts: LimitsAccount[], now: number): Provider
       name: providerName(kind),
       agent: kind,
       manualRefresh: MANUAL_REFRESH_KINDS.has(kind),
-      accounts: [...list].sort((a, b) => b.peak - a.peak || a.name.localeCompare(b.name)),
+      accounts: list,
     }));
 }
 

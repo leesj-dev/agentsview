@@ -244,7 +244,7 @@ describe("buildProviders", () => {
     ]);
   });
 
-  it("orders accounts by their highest meter and keeps plan and stale flags", () => {
+  it("preserves the reported account order and keeps plan and stale flags", () => {
     const [claude] = buildProviders(
       [
         account("claude@low", "low@example.com", session(23), { plan: "Team" }),
@@ -252,9 +252,9 @@ describe("buildProviders", () => {
       ],
       NOW,
     );
-    expect(claude!.accounts.map((a) => a.name)).toEqual(["high@example.com", "low@example.com"]);
-    expect(claude!.accounts[0]).toMatchObject({ stale: true, plan: undefined });
-    expect(claude!.accounts[1]).toMatchObject({ stale: false, plan: "Team" });
+    expect(claude!.accounts.map((a) => a.name)).toEqual(["low@example.com", "high@example.com"]);
+    expect(claude!.accounts[0]).toMatchObject({ stale: false, plan: "Team" });
+    expect(claude!.accounts[1]).toMatchObject({ stale: true, plan: undefined });
   });
 
   it("omits a repeated provider name from account labels", () => {
@@ -267,8 +267,8 @@ describe("buildProviders", () => {
       NOW,
     );
     expect(providers[0]!.accounts.map((a) => a.name)).toEqual([
-      "Custom · account",
       "user@example.com",
+      "Custom · account",
     ]);
     expect(providers[1]!.accounts[0]!.name).toBe("team@example.com");
   });
