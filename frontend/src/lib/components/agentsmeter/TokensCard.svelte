@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import AgentLogo from "../ui/AgentLogo.svelte";
+  import { ChevronLeftIcon, ChevronRightIcon } from "../../icons.js";
   import { agentMark } from "../../utils/agent-logos.js";
   import { agentLabel } from "../../utils/agents.js";
   import { m } from "../../i18n/index.js";
@@ -208,7 +209,8 @@
         aria-label={m.agentsmeter_back_to_days()}
         onclick={() => void store.selectDay(null)}
       >
-        ‹ {m.agentsmeter_back()}
+        <ChevronLeftIcon size={14} strokeWidth={2} aria-hidden="true" />
+        <span>{m.agentsmeter_back()}</span>
       </button>
       <div class="day-pager">
         <button
@@ -216,7 +218,9 @@
           class="day-step"
           aria-label={m.agentsmeter_previous_day()}
           onclick={() => void store.stepDay(-1)}
-        >‹</button>
+        >
+          <ChevronLeftIcon size={15} strokeWidth={2} aria-hidden="true" />
+        </button>
         <span class="day-title">{focusDayLabel}</span>
         <button
           type="button"
@@ -224,7 +228,9 @@
           aria-label={m.agentsmeter_next_day()}
           disabled={store.focusDay >= today}
           onclick={() => void store.stepDay(1)}
-        >›</button>
+        >
+          <ChevronRightIcon size={15} strokeWidth={2} aria-hidden="true" />
+        </button>
       </div>
       <span aria-hidden="true"></span>
     </div>
@@ -429,19 +435,25 @@
   .day-back,
   .day-step {
     border: 0;
-    background: transparent;
+    background: var(--am-inset);
     color: var(--am-muted);
     font: inherit;
     cursor: pointer;
-    padding: 4px 6px;
-    border-radius: 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     -webkit-tap-highlight-color: transparent;
   }
 
   .day-back {
     justify-self: start;
+    gap: 2px;
+    min-height: 28px;
+    padding: 0 10px 0 6px;
     font-size: 12px;
     font-weight: 500;
+    line-height: 1;
   }
 
   .day-pager {
@@ -451,13 +463,9 @@
   }
 
   .day-step {
-    min-width: 28px;
-    min-height: 28px;
-    font-size: 16px;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
   }
 
   .day-step:disabled {
@@ -468,14 +476,18 @@
   .day-back:hover,
   .day-step:not(:disabled):hover {
     color: var(--am-ink);
-    background: var(--am-inset);
+    background: var(--am-hair);
   }
 
   .day-title {
     width: 116px;
     font-size: 13px;
     font-weight: 600;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
   }
 
