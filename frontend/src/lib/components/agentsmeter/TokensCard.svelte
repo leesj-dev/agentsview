@@ -4,7 +4,6 @@
   days) and a chip per agent.
 -->
 <script lang="ts">
-  import { untrack } from "svelte";
   import AgentLogo from "../ui/AgentLogo.svelte";
   import { agentMark } from "../../utils/agent-logos.js";
   import { agentLabel } from "../../utils/agents.js";
@@ -49,14 +48,11 @@
     })),
   );
 
-  // The bar whose details show in the tooltip. A new series selects its most
-  // recent active bucket, so the card opens on the latest usage.
+  // A new series clears the selection; hovering, focusing or clicking a bar selects it.
   let selected: number | null = $state(null);
   $effect(() => {
-    const current = series;
-    // Toggling the metric keeps the pick, so only the series is tracked.
-    const next = current ? untrack(() => lastActiveBucket(current.buckets, store.metric)) : -1;
-    selected = next === -1 ? null : next;
+    void series;
+    selected = null;
   });
 
   let focusIndex = $derived(selected ?? Math.max(0, lastActiveBucket(buckets, metric)));

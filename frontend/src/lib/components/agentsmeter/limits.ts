@@ -222,6 +222,17 @@ export function providerName(kind: string): string {
   return kind === "codex" ? "ChatGPT" : agentLabel(kind);
 }
 
+function accountName(name: string, kind: string): string {
+  const separator = " · ";
+  const at = name.indexOf(separator);
+  if (at < 0) return name;
+  const prefix = name.slice(0, at).toLowerCase();
+  const label = name.slice(at + separator.length);
+  return label && (prefix === providerName(kind).toLowerCase() || prefix === kind.toLowerCase())
+    ? label
+    : name;
+}
+
 /**
  * Cards for the Limits tab: one per provider kind in a fixed order (Claude,
  * ChatGPT, Antigravity, Gemini, then the rest by name), accounts inside a
@@ -240,7 +251,7 @@ export function buildProviders(accounts: LimitsAccount[], now: number): Provider
     );
     const view: AccountView = {
       id: account.account_id,
-      name: account.display_name,
+      name: accountName(account.display_name, account.provider_kind),
       plan: account.plan || undefined,
       stale: account.stale,
       rows,

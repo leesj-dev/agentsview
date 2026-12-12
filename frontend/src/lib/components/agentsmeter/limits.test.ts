@@ -255,6 +255,22 @@ describe("buildProviders", () => {
     expect(claude!.accounts[1]).toMatchObject({ stale: false, plan: "Team" });
   });
 
+  it("omits a repeated provider name from account labels", () => {
+    const providers = buildProviders(
+      [
+        account("claude@1", "Claude · user@example.com", session(1)),
+        account("codex@1", "ChatGPT · team@example.com", session(1)),
+        account("claude@2", "Custom · account", session(1)),
+      ],
+      NOW,
+    );
+    expect(providers[0]!.accounts.map((a) => a.name)).toEqual([
+      "Custom · account",
+      "user@example.com",
+    ]);
+    expect(providers[1]!.accounts[0]!.name).toBe("team@example.com");
+  });
+
   it("drops an account that reported no resources and the provider left with none", () => {
     const providers = buildProviders(
       [account("claude", "Claude", {}), account("codex@1", "c@example.com", session(5))],

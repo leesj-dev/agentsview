@@ -183,7 +183,8 @@ describe("AgentsMeterPage", () => {
     await fireEvent.click(screen.getByRole("tab", { name: "Tokens" }));
     await screen.findByText("38.4");
 
-    // The latest active hour opens selected.
+    expect(screen.queryByRole("status")).toBeNull();
+    await fireEvent.mouseEnter(screen.getByRole("button", { name: "15:00 – 16:00, 19.2M" }));
     const tip = screen.getByRole("status");
     expect(within(tip).getByText("15:00 – 16:00")).toBeTruthy();
     expect(within(tip).getByText("19.2M")).toBeTruthy();
