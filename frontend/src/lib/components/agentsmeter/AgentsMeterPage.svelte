@@ -280,6 +280,16 @@
 </div>
 
 <style>
+  :global(html:has(.am)),
+  :global(body:has(.am)) {
+    background: #eceef2;
+  }
+
+  :global(:root.dark:has(.am)),
+  :global(:root.dark body:has(.am)) {
+    background: #000000;
+  }
+
   .am {
     /* Light theme. */
     --am-ground: radial-gradient(130% 55% at 50% -12%, #c9dcff 0%, #e3eaf6 45%, #eceef2 75%);
