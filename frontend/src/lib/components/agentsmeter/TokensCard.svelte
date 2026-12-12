@@ -390,7 +390,7 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    --plot-h: 160px;
+    --plot-h: 196px;
     --tip-w: 168px;
   }
 
@@ -772,7 +772,7 @@
     .card {
       padding: 20px 24px;
       gap: 18px;
-      --plot-h: 200px;
+      --plot-h: 240px;
       --tip-w: 184px;
     }
 
