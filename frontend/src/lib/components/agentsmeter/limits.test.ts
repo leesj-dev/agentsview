@@ -177,6 +177,29 @@ describe("buildRows", () => {
     expect(rows[2]).toEqual({ kind: "value", key: "credits", label: "Credits", value: "1,821" });
   });
 
+  it("hides zero reset and credit balances while keeping other zero values", () => {
+    const rows = buildRows(
+      {
+        rateLimitResets: { kind: "balance", unit: "resets", available: 0 },
+        credits: { kind: "balance", unit: "credits", available: 0 },
+        purchasedCredits: { kind: "balance", unit: "usd", available: 0 },
+        session: { kind: "consumption", unit: "percent", used: 0 },
+        requests: { kind: "balance", unit: "calls", available: 0 },
+      },
+      NOW,
+    );
+    expect(rows.map((row) => row.key)).toEqual(["session", "requests"]);
+
+    const nonzero = buildRows(
+      {
+        rateLimitResets: { kind: "balance", unit: "resets", available: 1 },
+        credits: { kind: "balance", unit: "credits", available: 2 },
+      },
+      NOW,
+    );
+    expect(nonzero.map((row) => row.key)).toEqual(["credits", "rateLimitResets"]);
+  });
+
   it("leaves out the reset and pace a provider did not report instead of zeroing them", () => {
     const [row] = buildRows(
       { session: { kind: "consumption", unit: "percent", used: 10 } },

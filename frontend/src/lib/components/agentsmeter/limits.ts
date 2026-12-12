@@ -143,6 +143,7 @@ function formatAmount(value: number): string {
 function valueRow(key: string, resource: Resource): ValueRow | undefined {
   const amount = num(resource, "available") ?? num(resource, "used");
   if (amount === undefined) return undefined;
+  if (amount === 0 && (key === "rateLimitResets" || /credits$/i.test(key))) return undefined;
   const unit = str(resource, "unit");
   // "credits" is already the row label; other units say what the number is.
   const showUnit = unit !== undefined && unit.toLowerCase() !== key.toLowerCase();
