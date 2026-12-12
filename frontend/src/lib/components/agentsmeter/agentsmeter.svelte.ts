@@ -121,8 +121,8 @@ export class AgentsMeterStore {
       }
     }
     this.focusBaseValue = {
-      tokens: percentile(tokenVals, 0.858),
-      cost: percentile(costVals, 0.858),
+      tokens: percentile(tokenVals, 0.95),
+      cost: percentile(costVals, 0.95),
     };
   }
 
