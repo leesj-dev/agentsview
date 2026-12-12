@@ -151,6 +151,7 @@ describe("AgentsMeterStore", () => {
       { bucket: "hour", hours: "24", timezone: "Asia/Seoul" },
       { bucket: "day", from: "2026-12-06", to: "2026-12-12", timezone: "Asia/Seoul" },
       { bucket: "hour", from: "2026-12-10", to: "2026-12-10", timezone: "Asia/Seoul" },
+      { bucket: "hour", from: "2026-12-06", to: "2026-12-12", timezone: "Asia/Seoul" },
       { bucket: "hour", from: "2026-12-11", to: "2026-12-11", timezone: "Asia/Seoul" },
       { bucket: "hour", from: "2026-12-12", to: "2026-12-12", timezone: "Asia/Seoul" },
       { bucket: "day", from: "2026-11-13", to: "2026-12-12", timezone: "Asia/Seoul" },

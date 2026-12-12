@@ -41,7 +41,7 @@ export class AgentsMeterStore {
   focusDay: string | null = $state(null);
   metric: Metric = $state("tokens");
   series: UsageSeriesResponse | null = $state(null);
-  peakSeries: UsageSeriesResponse | null = $state(null);
+  focusScaleMax: { tokens: number; cost: number } = $state({ tokens: 0, cost: 0 });
   seriesError: string | null = $state(null);
   seriesLoading = $state(false);
 
@@ -53,6 +53,7 @@ export class AgentsMeterStore {
   #limitsReadVersion = 0;
   #lastLoadedAt = 0;
   #dailySeries: UsageSeriesResponse | null = null;
+  #focusScaleKey: string | null = null;
   #hourlyCache = new Map<string, UsageSeriesResponse>();
 
   constructor(timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC") {
@@ -108,34 +109,60 @@ export class AgentsMeterStore {
     return bestDay;
   }
 
-  async #syncPeakSeries(request: number): Promise<void> {
-    if (!this.focusDay) {
-      this.peakSeries = null;
-      return;
+  #recordHourlyMax(response: UsageSeriesResponse): void {
+    let tokens = this.focusScaleMax.tokens;
+    let cost = this.focusScaleMax.cost;
+    for (const bucket of response.buckets) {
+      if (bucket.tokens > tokens) tokens = bucket.tokens;
+      if (bucket.cost > cost) cost = bucket.cost;
     }
-    const peakDay = this.#peakDayFor(this.metric);
-    if (!peakDay) {
-      this.peakSeries = null;
-      return;
+    if (tokens !== this.focusScaleMax.tokens || cost !== this.focusScaleMax.cost) {
+      this.focusScaleMax = { tokens, cost };
     }
-    if (peakDay === this.focusDay && this.series) {
-      this.peakSeries = this.series;
-      return;
-    }
-    const cached = this.#hourlyCache.get(peakDay);
-    if (cached) {
-      this.peakSeries = cached;
-      return;
+  }
+
+  async #syncFocusScale(request: number): Promise<void> {
+    if (!this.focusDay) return;
+    if (this.series) this.#recordHourlyMax(this.series);
+    const daily = this.#dailySeries;
+    const key = daily ? `${this.period}:${daily.from}:${daily.to}` : this.period;
+    if (this.#focusScaleKey === key) return;
+
+    const today = dateInZone(new Date(), this.timezone);
+    const weekFrom = addDays(today, -6);
+    const fetches: Promise<UsageSeriesResponse>[] = [
+      UsageService.getApiV1UsageSeries({
+        bucket: "hour",
+        from: weekFrom,
+        to: today,
+        timezone: this.timezone,
+      }),
+    ];
+    if (this.period === "30d") {
+      const extraDays = new Set<string>();
+      for (const m of ["tokens", "cost"] as const) {
+        const peakDay = this.#peakDayFor(m);
+        if (peakDay && peakDay < weekFrom && peakDay !== this.focusDay) {
+          const cached = this.#hourlyCache.get(peakDay);
+          if (cached) this.#recordHourlyMax(cached);
+          else extraDays.add(peakDay);
+        }
+      }
+      for (const day of extraDays) {
+        fetches.push(
+          UsageService.getApiV1UsageSeries(seriesQuery(this.period, new Date(), this.timezone, day)),
+        );
+      }
     }
     try {
-      const response = await UsageService.getApiV1UsageSeries(
-        seriesQuery(this.period, new Date(), this.timezone, peakDay),
-      );
+      const results = await Promise.all(fetches);
       if (request !== this.#seriesRequest) return;
-      this.#hourlyCache.set(peakDay, response);
-      this.peakSeries = response;
+      for (const res of results) {
+        this.#recordHourlyMax(res);
+      }
+      this.#focusScaleKey = key;
     } catch {
-      if (request === this.#seriesRequest) this.peakSeries = null;
+      // Keep whatever max we already observed from the focused day.
     }
   }
 
@@ -151,10 +178,11 @@ export class AgentsMeterStore {
       this.seriesError = null;
       if (!this.focusDay) {
         this.#dailySeries = this.period === "24h" ? null : response;
-        this.peakSeries = null;
+        this.#focusScaleKey = null;
+        this.focusScaleMax = { tokens: 0, cost: 0 };
       } else {
         this.#hourlyCache.set(this.focusDay, response);
-        await this.#syncPeakSeries(request);
+        await this.#syncFocusScale(request);
       }
     } catch (error) {
       if (request !== this.#seriesRequest) return;
@@ -228,8 +256,5 @@ export class AgentsMeterStore {
 
   setMetric(metric: Metric): void {
     this.metric = metric;
-    if (this.focusDay) {
-      void this.#syncPeakSeries(this.#seriesRequest);
-    }
   }
 }
