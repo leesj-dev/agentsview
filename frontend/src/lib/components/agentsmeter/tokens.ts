@@ -1,6 +1,7 @@
 // Pure view logic for the agentsmeter Tokens tab: number formatting, chart
 // scales, model grouping and bucket labels over the usage series API.
 
+import { modelName } from "./model-name.js";
 import type { UsageSeriesBucket, UsageSeriesModel } from "../../api/generated/index.js";
 
 export type Metric = "tokens" | "cost";
@@ -123,24 +124,34 @@ export function groupModels(
   metric: Metric,
   otherLabel: string,
 ): ModelGrouping {
-  const ranked = models
-    .filter((model) => metricValue(model, metric) > 0)
-    .sort(
-      (a, b) => metricValue(b, metric) - metricValue(a, metric) || a.model.localeCompare(b.model),
-    );
-  const groups: ModelGroup[] = ranked
-    .slice(0, MODEL_LIMIT)
-    .map((model) => ({ name: model.model, tokens: model.tokens, cost: model.cost, other: false }));
-  const index = new Map<string, number>(groups.map((group, i) => [group.name, i]));
+  // Model ids that share a display name ("claude-opus-4-5" and its dated
+  // snapshot) are one model to the reader, so they sum into one row.
+  const merged = new Map<string, ModelGroup & { ids: string[] }>();
+  for (const model of models) {
+    const name = modelName(model.model);
+    const row = merged.get(name) ?? { name, tokens: 0, cost: 0, other: false, ids: [] };
+    row.tokens += model.tokens;
+    row.cost += model.cost;
+    row.ids.push(model.model);
+    merged.set(name, row);
+  }
+  const ranked = [...merged.values()]
+    .filter((row) => metricValue(row, metric) > 0)
+    .sort((a, b) => metricValue(b, metric) - metricValue(a, metric) || a.name.localeCompare(b.name));
+  const index = new Map<string, number>();
+  const groups: ModelGroup[] = ranked.slice(0, MODEL_LIMIT).map((row, i) => {
+    for (const id of row.ids) index.set(id, i);
+    return { name: row.name, tokens: row.tokens, cost: row.cost, other: false };
+  });
   const tail = ranked.slice(MODEL_LIMIT);
   if (tail.length > 0) {
     groups.push({
       name: otherLabel,
-      tokens: tail.reduce((sum, model) => sum + model.tokens, 0),
-      cost: tail.reduce((sum, model) => sum + model.cost, 0),
+      tokens: tail.reduce((sum, row) => sum + row.tokens, 0),
+      cost: tail.reduce((sum, row) => sum + row.cost, 0),
       other: true,
     });
-    for (const model of tail) index.set(model.model, groups.length - 1);
+    for (const row of tail) for (const id of row.ids) index.set(id, groups.length - 1);
   }
   return { groups, indexOf: (model) => index.get(model) ?? -1 };
 }

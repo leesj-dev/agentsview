@@ -187,7 +187,7 @@ describe("AgentsMeterPage", () => {
     const tip = screen.getByRole("status");
     expect(within(tip).getByText("15:00 – 16:00")).toBeTruthy();
     expect(within(tip).getByText("19.2M")).toBeTruthy();
-    expect(within(tip).getByText("opus-synthetic")).toBeTruthy();
+    expect(within(tip).getByText("Opus synthetic")).toBeTruthy();
 
     await fireEvent.click(screen.getByRole("button", { name: "Cost" }));
     expect(screen.getByText("$41")).toBeTruthy();
