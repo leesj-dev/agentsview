@@ -286,11 +286,13 @@
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    background: radial-gradient(130% 55% at 50% -12%, #c9dcff 0%, #e3eaf6 45%, #eceef2 75%);
+    background-color: #dce5f4;
+    background-image: radial-gradient(130% 55% at 50% -12%, #c9dcff 0%, #e3eaf6 45%, #eceef2 75%);
   }
 
   :global(:root.dark:has(.am)) {
-    background: radial-gradient(130% 55% at 50% -12%, #4a1e08 0%, #160904 45%, #000 75%);
+    background-color: #000000;
+    background-image: radial-gradient(130% 55% at 50% -12%, #4a1e08 0%, #160904 45%, #000 75%);
   }
 
   :global(body:has(.am)),
