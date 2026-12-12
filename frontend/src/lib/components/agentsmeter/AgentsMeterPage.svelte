@@ -286,7 +286,7 @@
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    background-color: #dce5f4;
+    background-color: #eceef2;
     background-image: radial-gradient(130% 55% at 50% -12%, #c9dcff 0%, #e3eaf6 45%, #eceef2 75%);
   }
 

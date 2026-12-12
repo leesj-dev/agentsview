@@ -5,7 +5,7 @@
 /** Path of the agentsmeter page, relative to the app's base path. */
 export const AGENTSMETER_PATH = "agentsmeter";
 
-const LIGHT_GROUND = "#E3EAF6";
+const LIGHT_GROUND = "#D0DFFA";
 const DARK_GROUND = "#000000";
 
 function ensure<T extends HTMLElement>(doc: Document, selector: string, create: () => T): T {

@@ -53,7 +53,7 @@ describe("applyInstallableHead", () => {
       meta.getAttribute("content"),
     ]);
     expect(colors).toEqual([
-      ["(prefers-color-scheme: light)", "#E3EAF6"],
+      ["(prefers-color-scheme: light)", "#D0DFFA"],
       ["(prefers-color-scheme: dark)", "#000000"],
     ]);
   });
