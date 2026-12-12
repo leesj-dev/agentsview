@@ -341,7 +341,7 @@
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     .card {
       padding: 16px 20px 8px;
     }

@@ -3,48 +3,48 @@
  */
 
 export type GetApiV1SessionStatsParams = {
-  /**
-   * Include one-shot sessions
-   */
-  include_one_shot?: boolean;
-  /**
-   * Include automated sessions
-   */
-  include_automated?: boolean;
-  /**
-   * Start of window
-   */
-  since?: string;
-  /**
-   * End of window
-   */
-  until?: string;
-  /**
-   * Filter by agent
-   */
-  agent?: string;
-  /**
-   * Restrict to these projects
-   */
-  include_project?: string[];
-  /**
-   * Exclude these projects
-   */
-  exclude_project?: string[];
-  /**
-   * IANA timezone name
-   */
-  timezone?: string;
-  /**
-   * Compute only outcome_stats; other sections are zero-valued
-   */
-  outcomes_only?: boolean;
-  /**
-   * Include git-derived outcome stats
-   */
-  include_git_outcomes?: boolean;
-  /**
-   * Include GitHub PR outcome stats
-   */
-  include_github_outcomes?: boolean;
+/**
+ * Include one-shot sessions
+ */
+include_one_shot?: boolean;
+/**
+ * Include automated sessions
+ */
+include_automated?: boolean;
+/**
+ * Start of window
+ */
+since?: string;
+/**
+ * End of window
+ */
+until?: string;
+/**
+ * Filter by agent
+ */
+agent?: string;
+/**
+ * Restrict to these projects
+ */
+include_project?: string[];
+/**
+ * Exclude these projects
+ */
+exclude_project?: string[];
+/**
+ * IANA timezone name
+ */
+timezone?: string;
+/**
+ * Compute only outcome_stats; other sections are zero-valued
+ */
+outcomes_only?: boolean;
+/**
+ * Include git-derived outcome stats
+ */
+include_git_outcomes?: boolean;
+/**
+ * Include GitHub PR outcome stats
+ */
+include_github_outcomes?: boolean;
 };

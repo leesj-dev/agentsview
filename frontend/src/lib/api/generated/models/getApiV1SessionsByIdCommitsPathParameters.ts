@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1SessionsByIdCommitsPathParameters = {
-  id: string;
-};
+ id: string,
+ }

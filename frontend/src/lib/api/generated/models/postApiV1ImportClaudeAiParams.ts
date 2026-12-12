@@ -3,8 +3,8 @@
  */
 
 export type PostApiV1ImportClaudeAiParams = {
-  /**
-   * Session IDs whose archived messages this import may replace when the default import refuses the export; the previous version moves to the trash. Repeatable
-   */
-  replace?: string[];
+/**
+ * Session IDs whose archived messages this import may replace when the default import refuses the export; the previous version moves to the trash. Repeatable
+ */
+replace?: string[];
 };

@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1EmbeddingsStatusParams = {
-  store?: string;
+store?: string;
 };

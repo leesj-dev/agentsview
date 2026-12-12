@@ -23,7 +23,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} müşahidə edilmiş qovluq",
         "countPlural=other": "{countNumber} müşahidə edilmiş qovluq"
@@ -111,8 +113,14 @@
   "status_bar_sync_failed": "Sinxronizasiya uğursuz oldu",
   "status_bar_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} sessiya",
         "countPlural=other": "{countLabel} sessiya"
@@ -121,8 +129,14 @@
   ],
   "status_bar_messages": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} mesaj",
         "countPlural=other": "{countLabel} mesaj"
@@ -131,8 +145,14 @@
   ],
   "status_bar_projects": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} layihə",
         "countPlural=other": "{countLabel} layihə"
@@ -208,8 +228,14 @@
   "session_breadcrumb_total_cost": "Cəmi",
   "session_breadcrumb_total_cost_title": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} alt agent daxil olmaqla ümumi xərc",
         "countPlural=other": "{countLabel} alt agent daxil olmaqla ümumi xərc"
@@ -220,8 +246,14 @@
   "session_breadcrumb_usage_breakdown_loading": "İstifadə məlumatları yüklənir...",
   "session_breadcrumb_usage_breakdown_steps": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} addım",
         "countPlural=other": "{countLabel} addım"
@@ -249,8 +281,14 @@
   "session_breadcrumb_summary_mode_tooltip": "Bu yazışma mətnində alət nəticələri, düşünmə və diff-lər yoxdur. Tam məzmun üçün agy-reader köməkçi xidməti lazımdır, onu quraşdırın və ya artıq quraşdırılıbsa, sinxronlaşdırmanın tamamlanmasını gözləyin. Necə edildiyini öyrənmək üçün klikləyin.",
   "session_breadcrumb_malformed_lines": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} yanlış quruluşlu sətir",
         "countPlural=other": "{countLabel} yanlış quruluşlu sətir"
@@ -259,8 +297,14 @@
   ],
   "session_breadcrumb_malformed_lines_tooltip": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Mənbə faylındakı {countLabel} sətri təhlil etmək mümkün olmadı",
         "countPlural=other": "Mənbə faylındakı {countLabel} sətri təhlil etmək mümkün olmadı"
@@ -312,8 +356,14 @@
   "message_content_running_duration": "İcra olunur {duration}+",
   "message_content_turn_summary": [
     {
-      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input duration",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Növbə {duration} · {count} çağırış",
         "countPlural=other": "Növbə {duration} · {count} çağırış"
@@ -322,8 +372,14 @@
   ],
   "message_content_running_turn_summary": [
     {
-      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input duration",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "İcra olunur {duration}+ · {count} çağırış",
         "countPlural=other": "İcra olunur {duration}+ · {count} çağırış"
@@ -332,8 +388,13 @@
   ],
   "tool_call_group_call_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} alət çağırışı",
         "countPlural=other": "{count} alət çağırışı"
@@ -346,8 +407,13 @@
   "tool_call_group_running_duration": "İcra olunur {duration}+",
   "tool_call_group_show_more": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Daha {count} çağırış göstər",
         "countPlural=other": "Daha {count} çağırış göstər"
@@ -356,8 +422,13 @@
   ],
   "tool_call_group_show_all": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Bütün {count} çağırışı göstər",
         "countPlural=other": "Bütün {count} çağırışı göstər"
@@ -368,8 +439,13 @@
   "parallel_group_label": "Paralel",
   "parallel_group_call_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} çağırış",
         "countPlural=other": "{count} çağırış"
@@ -380,8 +456,13 @@
   "subagent_inline_label": "Alt agent sessiyası",
   "subagent_inline_message_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} mesaj",
         "countPlural=other": "{count} mesaj"
@@ -410,8 +491,13 @@
   "tool_block_show_less": "Daha az göstər",
   "tool_block_show_all_lines": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Bütün {count} sətri göstər",
         "countPlural=other": "Bütün {count} sətri göstər"
@@ -428,8 +514,13 @@
   "compact_boundary_label": "Kontekst sıxlaşdırılıb",
   "transcript_empty_messages": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} boş mesaj",
         "countPlural=other": "{count} boş mesaj"
@@ -440,8 +531,14 @@
   "compact_boundary_show_full_summary": "Tam xülasəni göstər",
   "sidebar_session_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} sessiya",
         "countPlural=other": "{countLabel} sessiya"
@@ -512,8 +609,14 @@
   "sidebar_row_rename": "Adını dəyişdir",
   "sidebar_row_prompt_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} sorğu",
         "countPlural=other": "{countLabel} sorğu"
@@ -575,8 +678,13 @@
   "shared_range_custom_range": "Fərdi aralıq",
   "shared_range_last_days": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Son {count} gün",
         "countPlural=other": "Son {count} gün"
@@ -671,8 +779,14 @@
   "analytics_tool_usage_title": "Alət istifadəsi",
   "analytics_tool_usage_call_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} çağırış",
         "countPlural=other": "{countLabel} çağırış"
@@ -685,8 +799,14 @@
   "analytics_tool_usage_top_tools": "Aparıcı alətlər",
   "analytics_tool_usage_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} sessiya",
         "countPlural=other": "{countLabel} sessiya"
@@ -708,8 +828,14 @@
   "analytics_projects_title": "Layihələr",
   "analytics_project_messages": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} mesaj",
         "countPlural=other": "{countLabel} mesaj"
@@ -718,8 +844,14 @@
   ],
   "analytics_project_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} sessiya",
         "countPlural=other": "{countLabel} sessiya"
@@ -757,7 +889,9 @@
         "input countLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{day} {hour}:00 - {countLabel} mesaj",
         "countPlural=other": "{day} {hour}:00 - {countLabel} mesaj"
@@ -769,8 +903,14 @@
   "analytics_session_shape_autonomy": "Avtonomiya",
   "analytics_session_shape_session_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} sessiya",
         "countPlural=other": "{countLabel} sessiya"
@@ -814,7 +954,9 @@
         "input pct",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{skill}: {countLabel} çağırış ({pct}%)",
         "countPlural=other": "{skill}: {countLabel} çağırış ({pct}%)"
@@ -831,7 +973,10 @@
         "local callsPlural = calls: plural",
         "local skillsPlural = skills: plural"
       ],
-      "selectors": ["callsPlural", "skillsPlural"],
+      "selectors": [
+        "callsPlural",
+        "skillsPlural"
+      ],
       "match": {
         "callsPlural=one, skillsPlural=one": "{callsLabel} çağırış · {skillsLabel} bacarıq",
         "callsPlural=one, skillsPlural=other": "{callsLabel} çağırış · {skillsLabel} bacarıq",
@@ -897,8 +1042,14 @@
   "usage_filter_deselect_all": "Bütün seçimləri ləğv et",
   "usage_filter_all_items": [
     {
-      "declarations": ["input label", "input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input label",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Bütün {label}",
         "countPlural=other": "Bütün {label}"
@@ -988,7 +1139,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} layihə",
         "countPlural=other": "{countNumber} layihə"
@@ -1002,7 +1155,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} sessiya",
         "countPlural=other": "{countNumber} sessiya"
@@ -1016,7 +1171,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} kompüter",
         "countPlural=other": "{countNumber} kompüter"
@@ -1030,7 +1187,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} qovluq təklifi",
         "countPlural=other": "{countNumber} qovluq təklifi"
@@ -1044,7 +1203,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Qaydalarla idarə olunan {countNumber} sessiya",
         "countPlural=other": "Qaydalarla idarə olunan {countNumber} sessiya"
@@ -1059,7 +1220,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} layihə seçilib",
         "countPlural=other": "{countNumber} layihə seçilib"
@@ -1075,7 +1238,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} layihə seçilib",
         "countPlural=other": "{countNumber} layihə seçilib"
@@ -1096,7 +1261,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} qovluq",
         "countPlural=other": "{countNumber} qovluq"
@@ -1112,7 +1279,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} düzəlişi yadda saxla",
         "countPlural=other": "{countNumber} düzəlişi yadda saxla"
@@ -1137,7 +1306,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} aktivləşdirilmiş qayda bu layihəni hədəfləyir",
         "countPlural=other": "{countNumber} aktivləşdirilmiş qayda bu layihəni hədəfləyir"
@@ -1171,7 +1342,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} sessiya",
         "countPlural=other": "{countNumber} sessiya"
@@ -1193,7 +1366,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} sessiya uyğun gəldi",
         "countPlural=other": "{countNumber} sessiya uyğun gəldi"
@@ -1207,7 +1382,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} sessiya dəyişəcək",
         "countPlural=other": "{countNumber} sessiya dəyişəcək"
@@ -1221,7 +1398,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} layihə",
         "countPlural=other": "{countNumber} layihə"
@@ -1237,7 +1416,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} sessiya",
         "countPlural=other": "{countNumber} sessiya"
@@ -1251,7 +1432,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} sessiya önbaxışı",
         "countPlural=other": "{countNumber} sessiya önbaxışı"
@@ -1365,8 +1548,14 @@
   "activity_no_sessions_selected_range": "Seçilmiş vaxt aralığında aktiv sessiya yoxdur.",
   "activity_output_tokens_value": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} çıxış tokeni",
         "countPlural=other": "{countLabel} çıxış tokeni"
@@ -1413,7 +1602,9 @@
         "input automated",
         "local subagentPlural = subagents: plural"
       ],
-      "selectors": ["subagentPlural"],
+      "selectors": [
+        "subagentPlural"
+      ],
       "match": {
         "subagentPlural=one": "{interactive} interaktiv / {subagentsLabel} alt agent / {automated} avtomatlaşdırılmış",
         "subagentPlural=other": "{interactive} interaktiv / {subagentsLabel} alt agent / {automated} avtomatlaşdırılmış"
@@ -1551,8 +1742,14 @@
   "call_group_parallel_label": "Paralel",
   "call_group_parallel_call_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} çağırış",
         "countPlural=other": "{countLabel} çağırış"
@@ -1569,7 +1766,10 @@
         "input running",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural", "running"],
+      "selectors": [
+        "countPlural",
+        "running"
+      ],
       "match": {
         "countPlural=one,running=true": "{countLabel} çağırış · icra olunur {duration}+",
         "countPlural=other,running=true": "{countLabel} çağırış · icra olunur {duration}+",
@@ -1581,8 +1781,14 @@
   "activity_lane_activity": "Fəaliyyət",
   "activity_lane_message_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} mesaj",
         "countPlural=other": "{countLabel} mesaj"
@@ -1727,7 +1933,10 @@
         "local countPlural = count: plural",
         "local runningPlural = runningCount: plural"
       ],
-      "selectors": ["countPlural", "runningPlural"],
+      "selectors": [
+        "countPlural",
+        "runningPlural"
+      ],
       "match": {
         "countPlural=one,runningPlural=one": "{countLabel} çağırış · {runningCount} icra olunur",
         "countPlural=other,runningPlural=one": "{countLabel} çağırış · {runningCount} icra olunur",
@@ -1906,7 +2115,9 @@
         "input totalLabel",
         "local totalPlural = total: plural"
       ],
-      "selectors": ["totalPlural"],
+      "selectors": [
+        "totalPlural"
+      ],
       "match": {
         "totalPlural=one": "{totalLabel} sessiyadan {affectedLabel} sessiyada bu deterministik qanunauyğunluq var.",
         "totalPlural=other": "{totalLabel} sessiyadan {affectedLabel} sessiyada bu deterministik qanunauyğunluq var."
@@ -1966,7 +2177,9 @@
         "input failureSignals",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} sessiya, {completedRate}% tamamlanıb, orta hesabla {failureSignals} uğursuzluq",
         "countPlural=other": "{countLabel} sessiya, {completedRate}% tamamlanıb, orta hesabla {failureSignals} uğursuzluq"
@@ -1975,8 +2188,14 @@
   ],
   "insights_page_driver_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} sessiya",
         "countPlural=other": "{countLabel} sessiya"
@@ -2223,8 +2442,14 @@
   "settings_embeddings_scanning_hint": "Sessiyalarda dəyişikliklər yoxlanılır, işin ümumi həcmi hələ məlum deyil.",
   "settings_embeddings_rate": [
     {
-      "declarations": ["input count", "input rateLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input rateLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{rateLabel} mətn hissəsi/san.",
         "countPlural=other": "{rateLabel} mətn hissəsi/san."
@@ -2362,8 +2587,14 @@
   "trash_empty_trash": "Zibil qutusunu boşalt",
   "trash_msgs": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} mesaj",
         "countPlural=other": "{countLabel} mesaj"
@@ -2479,8 +2710,14 @@
   "settings_image_cleanup_move_empty": "Bu seçimdə köçürüləcək PNG, JPEG, WebP və ya GIF şəkli yoxdur.",
   "settings_image_cleanup_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} sessiya seçildi",
         "countPlural=other": "{countLabel} sessiya seçildi"
@@ -2489,8 +2726,14 @@
   ],
   "settings_image_cleanup_payloads": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} şəkil məlumat yükü",
         "countPlural=other": "{countLabel} şəkil məlumat yükü"
@@ -2516,8 +2759,14 @@
   "settings_image_cleanup_applied": "Şəkillərin silinməsi tamamlandı.",
   "settings_image_cleanup_changed": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} sessiya dəyişdirildi",
         "countPlural=other": "{countLabel} sessiya dəyişdirildi"
@@ -2541,7 +2790,10 @@
         "local payloadsPlural = payloads: plural",
         "local sessionsPlural = sessions: plural"
       ],
-      "selectors": ["payloadsPlural", "sessionsPlural"],
+      "selectors": [
+        "payloadsPlural",
+        "sessionsPlural"
+      ],
       "match": {
         "payloadsPlural=one, sessionsPlural=one": "{sessionsLabel} sessiyada {payloadsLabel} şəkil köçürüldü",
         "payloadsPlural=one, sessionsPlural=other": "{sessionsLabel} sessiyada {payloadsLabel} şəkil köçürüldü",
@@ -2595,8 +2847,14 @@
   "tool_sequences_no_sequences": "Heç bir alət çağırışı xəta və ya boş nəticə qaytarmayıb.",
   "tool_sequences_sequence_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} ardıcıllıq",
         "countPlural=other": "{countLabel} ardıcıllıq"
@@ -2623,8 +2881,14 @@
   "tool_sequences_no_input": "Giriş qeydə alınmayıb.",
   "tool_sequences_byte_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} bayt",
         "countPlural=other": "{countLabel} bayt"
@@ -2635,8 +2899,14 @@
   "tool_sequences_result_unknown": "Bu nəticə mətn deyil, ona görə nəticə naməlumdur.",
   "tool_sequences_result_unavailable": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Saxlanmış {countLabel} bayt nəticə mətni burada əlçatan deyil.",
         "countPlural=other": "Saxlanmış {countLabel} bayt nəticə mətni burada əlçatan deyil."
@@ -2653,8 +2923,14 @@
   "tool_sequences_flag_tool_switch": "Alət dəyişdi",
   "tool_sequences_sequence_calls": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Ardıcıllıqlarda {countLabel} çağırış",
         "countPlural=other": "Ardıcıllıqlarda {countLabel} çağırış"
@@ -2663,8 +2939,14 @@
   ],
   "tool_sequences_session_calls": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Sessiyada {countLabel} alət çağırışı",
         "countPlural=other": "Sessiyada {countLabel} alət çağırışı"
@@ -2677,8 +2959,14 @@
   "tool_sequences_jump_label": "Mesaj {ordinal}: transkriptdə {tool} çağırışını aç",
   "tool_sequences_more_calls": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "+{countLabel} daha",
         "countPlural=other": "+{countLabel} daha"
@@ -2694,7 +2982,9 @@
         "input to",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{from} və {to} nömrəli mesajlar arasında daha {countLabel} çağırış göstərilmir.",
         "countPlural=other": "{from} və {to} nömrəli mesajlar arasında daha {countLabel} çağırış göstərilmir."
@@ -2703,8 +2993,14 @@
   ],
   "tool_sequences_calls_in_row": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Ardıcıl {countLabel} çağırış.",
         "countPlural=other": "Ardıcıl {countLabel} çağırış."
@@ -2719,7 +3015,9 @@
         "input shownLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} ardıcıllıqdan {shownLabel} göstərilir. Qalanları sessiyada daha sonra gəlir.",
         "countPlural=other": "{countLabel} ardıcıllıqdan {shownLabel} göstərilir. Qalanları sessiyada daha sonra gəlir."
@@ -2728,8 +3026,14 @@
   ],
   "tool_sequences_calls_not_shown": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Ardıcıllıqlardakı {countLabel} çağırış bu görünüşdə göstərilmir.",
         "countPlural=other": "Ardıcıllıqlardakı {countLabel} çağırış bu görünüşdə göstərilmir."
@@ -2744,7 +3048,9 @@
         "input shownLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Önbaxış {countLabel} baytdan {shownLabel} baytı göstərir.",
         "countPlural=other": "Önbaxış {countLabel} baytdan {shownLabel} baytı göstərir."
@@ -2795,7 +3101,9 @@
         "input keptLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} çağırış girişi ən çox {keptLabel} bayta qısaldıldı",
         "countPlural=other": "{countLabel} çağırış girişi ən çox {keptLabel} bayta qısaldıldı"
@@ -2810,7 +3118,9 @@
         "input keptLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} çağırış nəticəsi ən çox {keptLabel} bayta qısaldıldı",
         "countPlural=other": "{countLabel} çağırış nəticəsi ən çox {keptLabel} bayta qısaldıldı"
@@ -2819,8 +3129,14 @@
   ],
   "tool_effectiveness_omission_unretained": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} çağırış nəticəsi saxlanmayıb",
         "countPlural=other": "{countLabel} çağırış nəticəsi saxlanmayıb"
@@ -2829,8 +3145,14 @@
   ],
   "tool_effectiveness_omission_no_result": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Nəticəsi qeydə alınmamış {countLabel} çağırış",
         "countPlural=other": "Nəticəsi qeydə alınmamış {countLabel} çağırış"
@@ -2845,7 +3167,9 @@
         "input charsLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} mesaj {charsLabel} simvolluq önizləmə kimi göstərilib",
         "countPlural=other": "{countLabel} mesaj {charsLabel} simvolluq önizləmə kimi göstərilib"
@@ -2861,7 +3185,9 @@
         "input currentLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Bu hesabatdan sonra sessiya dəyişib: model {countLabel} çağırışı qiymətləndirib, sessiyada indi {currentLabel} var.",
         "countPlural=other": "Bu hesabatdan sonra sessiya dəyişib: model {countLabel} çağırışı qiymətləndirib, sessiyada indi {currentLabel} var."
@@ -2873,8 +3199,14 @@
   "tool_sequences_jump_call_label": "Mesaj {ordinal}, çağırış {callNumber}: transkriptdə {tool} çağırışını aç",
   "tool_effectiveness_calls_judged": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} çağırış qiymətləndirilib",
         "countPlural=other": "{countLabel} çağırış qiymətləndirilib"
@@ -2883,8 +3215,14 @@
   ],
   "tool_effectiveness_conclusion_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} nəticə",
         "countPlural=other": "{countLabel} nəticə"
@@ -2893,8 +3231,14 @@
   ],
   "tool_effectiveness_count_helped": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} kömək etdi",
         "countPlural=other": "{countLabel} kömək etdi"
@@ -2903,8 +3247,14 @@
   ],
   "tool_effectiveness_count_did_not_help": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} kömək etmədi",
         "countPlural=other": "{countLabel} kömək etmədi"
@@ -2913,8 +3263,14 @@
   ],
   "tool_effectiveness_count_unknown": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} aydın deyil",
         "countPlural=other": "{countLabel} aydın deyil"
@@ -2929,7 +3285,9 @@
         "input citedLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} çağırışdan {citedLabel} istinad edilib",
         "countPlural=other": "{countLabel} çağırışdan {citedLabel} istinad edilib"
@@ -2939,8 +3297,14 @@
   "tool_effectiveness_select_citation": "Çağırışları görmək üçün istinad seçin",
   "tool_effectiveness_citation_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} istinad",
         "countPlural=other": "{countLabel} istinad"
@@ -2952,8 +3316,14 @@
   "tool_effectiveness_left_out": "Modelin girişindən kənarda qalanlar",
   "tool_effectiveness_model_saw": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "model {countLabel} bayt gördü",
         "countPlural=other": "model {countLabel} bayt gördü"
@@ -2963,8 +3333,14 @@
   "tool_effectiveness_open_session": "Sessiyanı aç",
   "tool_effectiveness_message_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} mesaj",
         "countPlural=other": "{countLabel} mesaj"
@@ -2989,8 +3365,14 @@
   "analytics_tool_recovery_note": "Bərpa sonrakı çağırışın məzmun qaytarmasıdır. Bərpa faizi ardıcıllığı başlayan alətə aiddir.",
   "analytics_tool_evidence_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} sessiya",
         "countPlural=other": "{countLabel} sessiya"
@@ -3023,8 +3405,14 @@
   "plan_usage_five_hour_share": "Beş saatlıq Codex limitinin {percent}%-i",
   "plan_usage_credits": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} kredit",
         "countPlural=other": "{countLabel} kredit"
@@ -3039,8 +3427,14 @@
   "capture_tokens_live": "Tokenlər canlı tutulub, {time} vəziyyətinə",
   "capture_turns_not_captured": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} növbə tutulmayıb",
         "countPlural=other": "{countLabel} növbə tutulmayıb"
@@ -3055,7 +3449,9 @@
         "input time",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} növbə tutulmayıb; {time} tarixindən əvvəl baş veribsə, plan istifadəsi onu sayır",
         "countPlural=other": "{countLabel} növbə tutulmayıb; plan istifadəsi {time} tarixindən əvvəl baş verənləri sayır"
@@ -3065,8 +3461,14 @@
   "status_bar_codex_cloud_waiting": "Codex Cloud: ilk sinxronizasiya gözlənilir",
   "status_bar_codex_cloud_importing_found": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Codex Cloud: idxal edilir, indiyədək {countLabel} söhbət tapılıb",
         "countPlural=other": "Codex Cloud: idxal edilir, indiyədək {countLabel} söhbət tapılıb"
@@ -3077,8 +3479,14 @@
   "status_bar_codex_cloud_up_to_date": "Codex Cloud: {time} vəziyyətinə aktualdır",
   "status_bar_codex_cloud_retrying": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Codex Cloud: {countLabel} söhbət idxal edilə bilmədi",
         "countPlural=other": "Codex Cloud: {countLabel} söhbət idxal edilə bilmədi"
@@ -3136,7 +3544,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} icmal yaradıldı",
         "countPlural=other": "{countNumber} icmal yaradıldı"
@@ -3173,7 +3583,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} sessiyada uğursuz oldu",
         "countPlural=other": "{countNumber} sessiyada uğursuz oldu"
@@ -3188,7 +3600,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Skan edilən {countNumber} sessiyada heç nə qeyd olunmadı.",
         "countPlural=other": "Skan edilən {countNumber} sessiyada heç nə qeyd olunmadı."
@@ -3211,7 +3625,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} sessiya yoxlanıldı",
         "countPlural=other": "{countNumber} sessiya yoxlanıldı"
@@ -3229,7 +3645,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} dəfə",
         "countPlural=other": "{countNumber} dəfə"
@@ -3243,7 +3661,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} sessiya",
         "countPlural=other": "{countNumber} sessiya"
@@ -3267,7 +3687,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} kəsinti",
         "countPlural=other": "{countNumber} kəsinti"
@@ -3338,8 +3760,13 @@
   "meaning_hint": "Mənaya görə axtarış söndürülüb",
   "meaning_chunks": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "mətn hissəsi",
         "countPlural=other": "mətn hissəsi"
@@ -3439,8 +3866,14 @@
   "command_palette_semantic_copy_command": "Əmri kopyala",
   "transcript_worked_for": [
     {
-      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input duration",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{duration} işlədi · {count} addım",
         "countPlural=other": "{duration} işlədi · {count} addım"
@@ -3451,8 +3884,13 @@
   "message_show_less": "Daha az göstər",
   "transcript_worked_steps": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{count} iş addımı",
         "countPlural=other": "{count} iş addımı"
@@ -3461,8 +3899,14 @@
   ],
   "sidebar_row_user_message_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} istifadəçi mesajı",
         "countPlural=other": "{countLabel} istifadəçi mesajı"
@@ -3549,7 +3993,13 @@
   "agentsmeter_refresh_provider": "Refresh {provider}",
   "agentsmeter_retry": "Retry",
   "agentsmeter_period_label": "Period",
-  "agentsmeter_period_today": "Today",
+  "agentsmeter_period_24h": "24h",
+  "agentsmeter_period_24h_long": "Son 24 saat",
+  "agentsmeter_day_today": "Bu gün",
+  "agentsmeter_day_yesterday": "Dünən",
+  "agentsmeter_back_to_days": "Günlərə qayıt",
+  "agentsmeter_previous_day": "Əvvəlki gün",
+  "agentsmeter_next_day": "Növbəti gün",
   "agentsmeter_period_7d": "7d",
   "agentsmeter_period_30d": "30d",
   "agentsmeter_period_7d_long": "7 days",

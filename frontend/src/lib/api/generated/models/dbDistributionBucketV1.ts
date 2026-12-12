@@ -5,8 +5,8 @@
 export interface DbDistributionBucketV1 {
   count: number;
   /**
-   * @minItems 2
-   * @maxItems 2
-   */
+     * @minItems 2
+     * @maxItems 2
+     */
   edge: (number | null)[];
 }

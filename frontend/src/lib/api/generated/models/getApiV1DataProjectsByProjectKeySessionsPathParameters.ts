@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1DataProjectsByProjectKeySessionsPathParameters = {
-  projectKey: string;
-};
+ projectKey: string,
+ }

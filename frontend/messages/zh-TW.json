@@ -23,7 +23,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} 個已記錄的資料夾",
         "countPlural=other": "{countNumber} 個已記錄的資料夾"
@@ -111,8 +113,14 @@
   "status_bar_sync_failed": "同步失敗",
   "status_bar_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 個對話"
       }
@@ -120,8 +128,14 @@
   ],
   "status_bar_messages": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 則訊息"
       }
@@ -129,8 +143,14 @@
   ],
   "status_bar_projects": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 個專案"
       }
@@ -205,8 +225,14 @@
   "session_breadcrumb_total_cost": "總計",
   "session_breadcrumb_total_cost_title": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "包含 {countLabel} 個子代理的總成本",
         "countPlural=other": "包含 {countLabel} 個子代理的總成本"
@@ -217,8 +243,14 @@
   "session_breadcrumb_usage_breakdown_loading": "正在載入用量資料...",
   "session_breadcrumb_usage_breakdown_steps": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 個步驟"
       }
@@ -245,8 +277,14 @@
   "session_breadcrumb_summary_mode_tooltip": "此 transcript 缺少工具結果、思考內容和程式碼差異。需要 agy-reader sidecar 才能獲得完整保真度 — 請安裝它，若已安裝，請等待其同步完成。點擊了解如何操作。",
   "session_breadcrumb_malformed_lines": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 行格式錯誤"
       }
@@ -254,8 +292,14 @@
   ],
   "session_breadcrumb_malformed_lines_tooltip": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "來源檔案中有 {countLabel} 行無法解析"
       }
@@ -306,8 +350,14 @@
   "message_content_running_duration": "執行中 {duration}+",
   "message_content_turn_summary": [
     {
-      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input duration",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "turn {duration} · {count} 次調用"
       }
@@ -315,8 +365,14 @@
   ],
   "message_content_running_turn_summary": [
     {
-      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input duration",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "執行中 {duration}+ · {count} 次使用"
       }
@@ -324,8 +380,13 @@
   ],
   "tool_call_group_call_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{count} 次 tool call"
       }
@@ -337,8 +398,13 @@
   "tool_call_group_running_duration": "執行中 {duration}+",
   "tool_call_group_show_more": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "再顯示 {count} 個呼叫"
       }
@@ -346,8 +412,13 @@
   ],
   "tool_call_group_show_all": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "顯示全部 {count} 個呼叫"
       }
@@ -357,8 +428,13 @@
   "parallel_group_label": "並行",
   "parallel_group_call_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{count} 次使用"
       }
@@ -368,8 +444,13 @@
   "subagent_inline_label": "Subagent 對話",
   "subagent_inline_message_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{count} 則訊息"
       }
@@ -397,8 +478,13 @@
   "tool_block_show_less": "收起",
   "tool_block_show_all_lines": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "顯示全部 {count} 行"
       }
@@ -414,8 +500,13 @@
   "compact_boundary_label": "上下文已壓縮",
   "transcript_empty_messages": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{count} 則空訊息"
       }
@@ -425,8 +516,14 @@
   "compact_boundary_show_full_summary": "顯示完整摘要",
   "sidebar_session_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 個對話"
       }
@@ -496,8 +593,14 @@
   "sidebar_row_rename": "重新命名",
   "sidebar_row_prompt_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 則使用者訊息"
       }
@@ -558,8 +661,13 @@
   "shared_range_custom_range": "自定義範圍",
   "shared_range_last_days": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "最近 {count} 天"
       }
@@ -653,8 +761,14 @@
   "analytics_tool_usage_title": "工具使用",
   "analytics_tool_usage_call_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 次使用"
       }
@@ -666,8 +780,14 @@
   "analytics_tool_usage_top_tools": "熱門工具",
   "analytics_tool_usage_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 個對話"
       }
@@ -688,8 +808,14 @@
   "analytics_projects_title": "專案",
   "analytics_project_messages": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 則訊息"
       }
@@ -697,8 +823,14 @@
   ],
   "analytics_project_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 個對話"
       }
@@ -735,7 +867,9 @@
         "input countLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{day} {hour}:00 - {countLabel} 則訊息"
       }
@@ -746,8 +880,14 @@
   "analytics_session_shape_autonomy": "自主度",
   "analytics_session_shape_session_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 個對話"
       }
@@ -790,7 +930,9 @@
         "input pct",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{skill}：{countLabel} 次使用 ({pct}%)"
       }
@@ -806,7 +948,10 @@
         "local callsPlural = calls: plural",
         "local skillsPlural = skills: plural"
       ],
-      "selectors": ["callsPlural", "skillsPlural"],
+      "selectors": [
+        "callsPlural",
+        "skillsPlural"
+      ],
       "match": {
         "callsPlural=other, skillsPlural=other": "{callsLabel} 次使用 · {skillsLabel} 個 skill"
       }
@@ -867,8 +1012,14 @@
   "usage_filter_deselect_all": "取消全選",
   "usage_filter_all_items": [
     {
-      "declarations": ["input label", "input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input label",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "所有 {label}"
       }
@@ -957,7 +1108,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber} 個專案"
       }
@@ -970,7 +1123,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber} 個會話"
       }
@@ -983,7 +1138,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber} 台機器"
       }
@@ -996,7 +1153,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber} 個資料夾建議"
       }
@@ -1009,7 +1168,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber} 個會話受規則管理"
       }
@@ -1023,7 +1184,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "已選取 {countNumber} 個專案"
       }
@@ -1038,7 +1201,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "已選取 {countNumber} 個專案"
       }
@@ -1058,7 +1223,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber} 個資料夾"
       }
@@ -1073,7 +1240,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "儲存 {countNumber} 項更正"
       }
@@ -1097,7 +1266,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber} 條已啟用的規則以此專案為目標"
       }
@@ -1130,7 +1301,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber} 個工作階段"
       }
@@ -1151,7 +1324,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "符合 {countNumber} 個工作階段"
       }
@@ -1164,7 +1339,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "將變更 {countNumber} 個工作階段"
       }
@@ -1177,7 +1354,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber} 個項目"
       }
@@ -1192,7 +1371,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber} 個工作階段"
       }
@@ -1205,7 +1386,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countNumber} 個工作階段預覽",
         "countPlural=other": "{countNumber} 個工作階段預覽"
@@ -1319,8 +1502,14 @@
   "activity_no_sessions_selected_range": "所選時間範圍內沒有活躍對話。",
   "activity_output_tokens_value": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 輸出 token"
       }
@@ -1366,7 +1555,9 @@
         "input automated",
         "local subagentPlural = subagents: plural"
       ],
-      "selectors": ["subagentPlural"],
+      "selectors": [
+        "subagentPlural"
+      ],
       "match": {
         "subagentPlural=one": "{interactive} 交互式 / {subagentsLabel} 子代理 / {automated} 自動化",
         "subagentPlural=other": "{interactive} 交互式 / {subagentsLabel} 子代理 / {automated} 自動化"
@@ -1504,8 +1695,14 @@
   "call_group_parallel_label": "並行",
   "call_group_parallel_call_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 次調用"
       }
@@ -1521,7 +1718,10 @@
         "input running",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural", "running"],
+      "selectors": [
+        "countPlural",
+        "running"
+      ],
       "match": {
         "countPlural=other,running=true": "{countLabel} 次調用 · 執行中 {duration}+",
         "countPlural=other,running=false": "{countLabel} 次使用 · {duration}"
@@ -1531,8 +1731,14 @@
   "activity_lane_activity": "活動",
   "activity_lane_message_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 則訊息"
       }
@@ -1676,7 +1882,10 @@
         "local countPlural = count: plural",
         "local runningPlural = runningCount: plural"
       ],
-      "selectors": ["countPlural", "runningPlural"],
+      "selectors": [
+        "countPlural",
+        "runningPlural"
+      ],
       "match": {
         "countPlural=other,runningPlural=one": "{countLabel} 次調用 · {runningCount} 個執行中",
         "countPlural=other,runningPlural=other": "{countLabel} 次調用"
@@ -1853,7 +2062,9 @@
         "input totalLabel",
         "local totalPlural = total: plural"
       ],
-      "selectors": ["totalPlural"],
+      "selectors": [
+        "totalPlural"
+      ],
       "match": {
         "totalPlural=other": "{totalLabel} 個對話中有 {affectedLabel} 個觸發此確定性模式。"
       }
@@ -1912,7 +2123,9 @@
         "input failureSignals",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 個對話，{completedRate}% 已完成，平均 {failureSignals} 個失敗信號"
       }
@@ -1920,8 +2133,14 @@
   ],
   "insights_page_driver_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 個對話"
       }
@@ -2167,8 +2386,14 @@
   "settings_embeddings_scanning_hint": "正在掃描對話變更 - 總工作量尚未確定。",
   "settings_embeddings_rate": [
     {
-      "declarations": ["input count", "input rateLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input rateLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{rateLabel} 文字片段/秒"
       }
@@ -2305,8 +2530,14 @@
   "trash_empty_trash": "清空垃圾桶",
   "trash_msgs": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 則訊息"
       }
@@ -2423,8 +2654,14 @@
   "settings_image_cleanup_move_empty": "此選取範圍中沒有可移動的 PNG、JPEG、WebP 或 GIF 圖像。",
   "settings_image_cleanup_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "已選取 {countLabel} 個工作階段",
         "countPlural=other": "已選取 {countLabel} 個工作階段"
@@ -2433,8 +2670,14 @@
   ],
   "settings_image_cleanup_payloads": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} 個圖像有效載荷",
         "countPlural=other": "{countLabel} 個圖像有效載荷"
@@ -2460,8 +2703,14 @@
   "settings_image_cleanup_applied": "圖像刪除已完成。",
   "settings_image_cleanup_changed": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "已變更 {countLabel} 個工作階段",
         "countPlural=other": "已變更 {countLabel} 個工作階段"
@@ -2485,7 +2734,10 @@
         "local payloadsPlural = payloads: plural",
         "local sessionsPlural = sessions: plural"
       ],
-      "selectors": ["payloadsPlural", "sessionsPlural"],
+      "selectors": [
+        "payloadsPlural",
+        "sessionsPlural"
+      ],
       "match": {
         "payloadsPlural=one, sessionsPlural=one": "已在 {sessionsLabel} 個工作階段中移動 {payloadsLabel} 個影像",
         "payloadsPlural=one, sessionsPlural=other": "已在 {sessionsLabel} 個工作階段中移動 {payloadsLabel} 個影像",
@@ -2539,8 +2791,14 @@
   "tool_sequences_no_sequences": "沒有工具呼叫傳回錯誤或空結果。",
   "tool_sequences_sequence_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} 個序列",
         "countPlural=other": "{countLabel} 個序列"
@@ -2567,8 +2825,14 @@
   "tool_sequences_no_input": "未記錄輸入。",
   "tool_sequences_byte_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} 位元組",
         "countPlural=other": "{countLabel} 位元組"
@@ -2579,8 +2843,14 @@
   "tool_sequences_result_unknown": "此結果不是文字，因此結果未知。",
   "tool_sequences_result_unavailable": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "此處無法顯示保留的 {countLabel} 位元組結果文字。",
         "countPlural=other": "此處無法顯示保留的 {countLabel} 位元組結果文字。"
@@ -2597,8 +2867,14 @@
   "tool_sequences_flag_tool_switch": "切換了工具",
   "tool_sequences_sequence_calls": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "序列中 {countLabel} 次呼叫",
         "countPlural=other": "序列中 {countLabel} 次呼叫"
@@ -2607,8 +2883,14 @@
   ],
   "tool_sequences_session_calls": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "工作階段中 {countLabel} 次工具呼叫",
         "countPlural=other": "工作階段中 {countLabel} 次工具呼叫"
@@ -2621,8 +2903,14 @@
   "tool_sequences_jump_label": "訊息 {ordinal}：在對話中開啟 {tool} 呼叫",
   "tool_sequences_more_calls": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "+{countLabel} 次",
         "countPlural=other": "+{countLabel} 次"
@@ -2638,7 +2926,9 @@
         "input to",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "訊息 {from} 與訊息 {to} 之間還有 {countLabel} 次呼叫未顯示。",
         "countPlural=other": "訊息 {from} 與訊息 {to} 之間還有 {countLabel} 次呼叫未顯示。"
@@ -2647,8 +2937,14 @@
   ],
   "tool_sequences_calls_in_row": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "連續 {countLabel} 次呼叫。",
         "countPlural=other": "連續 {countLabel} 次呼叫。"
@@ -2663,7 +2959,9 @@
         "input shownLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "顯示 {countLabel} 個序列中的 {shownLabel} 個。其餘序列在工作階段後面。",
         "countPlural=other": "顯示 {countLabel} 個序列中的 {shownLabel} 個。其餘序列在工作階段後面。"
@@ -2672,8 +2970,14 @@
   ],
   "tool_sequences_calls_not_shown": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "此檢視未顯示序列中的 {countLabel} 次呼叫。",
         "countPlural=other": "此檢視未顯示序列中的 {countLabel} 次呼叫。"
@@ -2688,7 +2992,9 @@
         "input shownLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "預覽顯示 {countLabel} 位元組中的 {shownLabel} 位元組。",
         "countPlural=other": "預覽顯示 {countLabel} 位元組中的 {shownLabel} 位元組。"
@@ -2739,7 +3045,9 @@
         "input keptLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} 個呼叫輸入截斷為最多 {keptLabel} 位元組",
         "countPlural=other": "{countLabel} 個呼叫輸入截斷為最多 {keptLabel} 位元組"
@@ -2754,7 +3062,9 @@
         "input keptLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} 個呼叫結果截斷為最多 {keptLabel} 位元組",
         "countPlural=other": "{countLabel} 個呼叫結果截斷為最多 {keptLabel} 位元組"
@@ -2763,8 +3073,14 @@
   ],
   "tool_effectiveness_omission_unretained": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} 個呼叫結果未保留",
         "countPlural=other": "{countLabel} 個呼叫結果未保留"
@@ -2773,8 +3089,14 @@
   ],
   "tool_effectiveness_omission_no_result": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} 個呼叫沒有記錄到結果",
         "countPlural=other": "{countLabel} 個呼叫沒有記錄到結果"
@@ -2789,7 +3111,9 @@
         "input charsLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} 則訊息以 {charsLabel} 字元預覽顯示",
         "countPlural=other": "{countLabel} 則訊息以 {charsLabel} 字元預覽顯示"
@@ -2805,7 +3129,9 @@
         "input currentLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "此報告產生後工作階段已變更：模型評估了 {countLabel} 次呼叫，工作階段現在有 {currentLabel} 次。",
         "countPlural=other": "此報告產生後工作階段已變更：模型評估了 {countLabel} 次呼叫，工作階段現在有 {currentLabel} 次。"
@@ -2817,8 +3143,14 @@
   "tool_sequences_jump_call_label": "訊息 {ordinal}，呼叫 {callNumber}：在對話中開啟 {tool} 呼叫",
   "tool_effectiveness_calls_judged": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "已評估 {countLabel} 次呼叫",
         "countPlural=other": "已評估 {countLabel} 次呼叫"
@@ -2827,8 +3159,14 @@
   ],
   "tool_effectiveness_conclusion_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} 條結論",
         "countPlural=other": "{countLabel} 條結論"
@@ -2837,8 +3175,14 @@
   ],
   "tool_effectiveness_count_helped": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "有幫助 {countLabel}",
         "countPlural=other": "有幫助 {countLabel}"
@@ -2847,8 +3191,14 @@
   ],
   "tool_effectiveness_count_did_not_help": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "無幫助 {countLabel}",
         "countPlural=other": "無幫助 {countLabel}"
@@ -2857,8 +3207,14 @@
   ],
   "tool_effectiveness_count_unknown": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "不明確 {countLabel}",
         "countPlural=other": "不明確 {countLabel}"
@@ -2873,7 +3229,9 @@
         "input citedLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "引用了 {countLabel} 次呼叫中的 {citedLabel} 次",
         "countPlural=other": "引用了 {countLabel} 次呼叫中的 {citedLabel} 次"
@@ -2883,8 +3241,14 @@
   "tool_effectiveness_select_citation": "選擇引用以檢視呼叫",
   "tool_effectiveness_citation_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} 條引用",
         "countPlural=other": "{countLabel} 條引用"
@@ -2896,8 +3260,14 @@
   "tool_effectiveness_left_out": "未包含在模型輸入中",
   "tool_effectiveness_model_saw": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "模型看到 {countLabel} 位元組",
         "countPlural=other": "模型看到 {countLabel} 位元組"
@@ -2907,8 +3277,14 @@
   "tool_effectiveness_open_session": "開啟工作階段",
   "tool_effectiveness_message_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel} 則訊息",
         "countPlural=other": "{countLabel} 則訊息"
@@ -2933,8 +3309,14 @@
   "analytics_tool_recovery_note": "恢復表示後續呼叫傳回了內容。恢復率歸屬於開始該序列的工具。",
   "analytics_tool_evidence_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 個對話"
       }
@@ -2966,8 +3348,14 @@
   "plan_usage_five_hour_share": "Codex 五小時上限的 {percent}%",
   "plan_usage_credits": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 點數"
       }
@@ -2981,8 +3369,14 @@
   "capture_tokens_live": "即時擷取 token（截至 {time}）",
   "capture_turns_not_captured": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 輪未擷取"
       }
@@ -2996,7 +3390,9 @@
         "input time",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 輪未擷取；{time} 之前的輪次已計入方案用量"
       }
@@ -3005,8 +3401,14 @@
   "status_bar_codex_cloud_waiting": "Codex Cloud：等待首次同步",
   "status_bar_codex_cloud_importing_found": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "Codex Cloud：匯入中，目前已找到 {countLabel} 個聊天"
       }
@@ -3016,8 +3418,14 @@
   "status_bar_codex_cloud_up_to_date": "Codex Cloud：截至 {time} 已是最新",
   "status_bar_codex_cloud_retrying": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "Codex Cloud：{countLabel} 個聊天無法匯入"
       }
@@ -3074,7 +3482,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "已產生 {countNumber} 份摘要"
       }
@@ -3110,7 +3520,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "在 {countNumber} 個工作階段中失敗"
       }
@@ -3124,7 +3536,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "掃描的 {countNumber} 個工作階段中沒有標記任何問題。"
       }
@@ -3146,7 +3560,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "已掃描 {countNumber} 個對話"
       }
@@ -3163,7 +3579,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "出現 {countNumber} 次"
       }
@@ -3176,7 +3594,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber} 個對話"
       }
@@ -3199,7 +3619,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "中斷 {countNumber} 次"
       }
@@ -3269,8 +3691,13 @@
   "meaning_hint": "依含義搜尋已關閉",
   "meaning_chunks": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "文字片段",
         "countPlural=other": "文字片段"
@@ -3370,8 +3797,14 @@
   "command_palette_semantic_copy_command": "複製指令",
   "transcript_worked_for": [
     {
-      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input duration",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "工作 {duration} · {count} 步"
       }
@@ -3381,8 +3814,13 @@
   "message_show_less": "收合",
   "transcript_worked_steps": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{count} 步工作"
       }
@@ -3390,8 +3828,14 @@
   ],
   "sidebar_row_user_message_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 則使用者訊息"
       }
@@ -3477,7 +3921,13 @@
   "agentsmeter_refresh_provider": "Refresh {provider}",
   "agentsmeter_retry": "Retry",
   "agentsmeter_period_label": "Period",
-  "agentsmeter_period_today": "Today",
+  "agentsmeter_period_24h": "24h",
+  "agentsmeter_period_24h_long": "最近 24 小時",
+  "agentsmeter_day_today": "今天",
+  "agentsmeter_day_yesterday": "昨天",
+  "agentsmeter_back_to_days": "返回按天檢視",
+  "agentsmeter_previous_day": "前一天",
+  "agentsmeter_next_day": "後一天",
   "agentsmeter_period_7d": "7d",
   "agentsmeter_period_30d": "30d",
   "agentsmeter_period_7d_long": "7 days",

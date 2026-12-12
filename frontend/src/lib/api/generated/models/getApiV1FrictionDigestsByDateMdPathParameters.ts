@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1FrictionDigestsByDateMdPathParameters = {
-  date: string;
-};
+ date: string,
+ }

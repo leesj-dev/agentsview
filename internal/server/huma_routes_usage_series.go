@@ -25,6 +25,7 @@ const (
 type UsageSeriesInput struct {
 	UsageFilterInput
 	Bucket string `query:"bucket" enum:"hour,day" default:"day" doc:"Bucket size: hour for ranges up to 7 days, day otherwise"`
+	Hours  int    `query:"hours" minimum:"1" maximum:"168" doc:"Trailing hours ending at the current hour (hourly bucket only)"`
 }
 
 // UsageSeriesModel is one model's share of a bucket or of the whole range.
@@ -94,6 +95,19 @@ func (s *Server) humaUsageSeries(
 	}
 	in.Timezone = tz
 	today := time.Now().In(loc)
+	var startHour, endHour time.Time
+	if in.Hours > 0 {
+		if in.Bucket != usageSeriesBucketHour {
+			return nil, apiError(http.StatusBadRequest, "hours is only supported with bucket=hour")
+		}
+		if in.From != "" || in.To != "" {
+			return nil, apiError(http.StatusBadRequest, "hours cannot be combined with from or to")
+		}
+		endHour = time.Date(today.Year(), today.Month(), today.Day(), today.Hour(), 0, 0, 0, loc)
+		startHour = endHour.Add(-time.Duration(in.Hours-1) * time.Hour)
+		in.From = startHour.Format("2006-01-02")
+		in.To = today.Format("2006-01-02")
+	}
 	if in.To == "" {
 		in.To = today.Format("2006-01-02")
 	}
@@ -140,6 +154,9 @@ func (s *Server) humaUsageSeries(
 			return nil, usageSeriesError(herr)
 		}
 		for _, h := range res.Hours {
+			if in.Hours > 0 && (h.Start.Before(startHour) || h.Start.After(endHour)) {
+				continue
+			}
 			slots = append(slots, seriesSlot{start: h.Start, models: h.ModelBreakdowns, agents: h.AgentBreakdowns})
 		}
 	default:

@@ -15,84 +15,84 @@ import type {
   RecallExtractionStatusResponse,
   ReviewRecallEntryRequest,
   ServiceRecallQuery,
-  ServiceRecallQueryResult,
-} from "../models";
+  ServiceRecallQueryResult
+} from '../models';
 
-import { orvalFetch } from "../../runtime.ts";
+import { orvalFetch } from '../../runtime.ts';
 
-export const getGetApiV1RecallEntriesUrl = (params?: GetApiV1RecallEntriesParams) => {
+export const getGetApiV1RecallEntriesUrl = (params?: GetApiV1RecallEntriesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/recall/entries?${stringifiedParams}`
-    : `/api/v1/recall/entries`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/recall/entries?${stringifiedParams}` : `/api/v1/recall/entries`
+}
 
 /**
  * @summary List recall entries
  */
-export const getApiV1RecallEntries = async (
-  params?: GetApiV1RecallEntriesParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<RecallEntriesResponse> => {
-  return orvalFetch<RecallEntriesResponse>(getGetApiV1RecallEntriesUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1RecallEntries = async (params?: GetApiV1RecallEntriesParams, options?: Parameters<typeof orvalFetch>[1]): Promise<RecallEntriesResponse> => {
 
-export const getGetApiV1RecallEntriesByIdUrl = ({
-  id,
-}: GetApiV1RecallEntriesByIdPathParameters) => {
-  return `/api/v1/recall/entries/${encodeURIComponent(String(id))}`;
-};
+  return orvalFetch<RecallEntriesResponse>(getGetApiV1RecallEntriesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getGetApiV1RecallEntriesByIdUrl = ({ id }: GetApiV1RecallEntriesByIdPathParameters,) => {
+
+
+
+
+  return `/api/v1/recall/entries/${encodeURIComponent(String(id))}`
+}
 
 /**
  * @summary Get recall entry
  */
-export const getApiV1RecallEntriesById = async (
-  { id }: GetApiV1RecallEntriesByIdPathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DbRecallEntry> => {
-  return orvalFetch<DbRecallEntry>(getGetApiV1RecallEntriesByIdUrl({ id }), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1RecallEntriesById = async ({ id }: GetApiV1RecallEntriesByIdPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<DbRecallEntry> => {
 
-export const getPostApiV1RecallEntriesByIdReviewUrl = ({
-  id,
-}: PostApiV1RecallEntriesByIdReviewPathParameters) => {
-  return `/api/v1/recall/entries/${encodeURIComponent(String(id))}/review`;
-};
+  return orvalFetch<DbRecallEntry>(getGetApiV1RecallEntriesByIdUrl({ id }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getPostApiV1RecallEntriesByIdReviewUrl = ({ id }: PostApiV1RecallEntriesByIdReviewPathParameters,) => {
+
+
+
+
+  return `/api/v1/recall/entries/${encodeURIComponent(String(id))}/review`
+}
 
 /**
  * @summary Review recall entry
  */
-export const postApiV1RecallEntriesByIdReview = async (
-  { id }: PostApiV1RecallEntriesByIdReviewPathParameters,
-  reviewRecallEntryRequest: ReviewRecallEntryRequest,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DbRecallEntry> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1RecallEntriesByIdReview = async ({ id }: PostApiV1RecallEntriesByIdReviewPathParameters,
+    reviewRecallEntryRequest: ReviewRecallEntryRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DbRecallEntry> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -101,134 +101,142 @@ export const postApiV1RecallEntriesByIdReview = async (
     }
     return headers;
   };
-  return orvalFetch<DbRecallEntry>(getPostApiV1RecallEntriesByIdReviewUrl({ id }), {
+return orvalFetch<DbRecallEntry>(getPostApiV1RecallEntriesByIdReviewUrl({ id }),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(reviewRecallEntryRequest),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reviewRecallEntryRequest)
+  }
+);}
+
 
 export const getPostApiV1RecallExtractionActivateUrl = () => {
-  return `/api/v1/recall/extraction/activate`;
-};
+
+
+
+
+  return `/api/v1/recall/extraction/activate`
+}
 
 /**
  * @summary Activate recall extraction
  */
-export const postApiV1RecallExtractionActivate = async (
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  return orvalFetch<void>(getPostApiV1RecallExtractionActivateUrl(), {
-    ...options,
-    method: "POST",
-  });
-};
+export const postApiV1RecallExtractionActivate = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
 
-export const getPostApiV1RecallExtractionGenerationsByFingerprintRetireUrl = ({
-  fingerprint,
-}: PostApiV1RecallExtractionGenerationsByFingerprintRetirePathParameters) => {
-  return `/api/v1/recall/extraction/generations/${encodeURIComponent(String(fingerprint))}/retire`;
-};
+  return orvalFetch<void>(getPostApiV1RecallExtractionActivateUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getPostApiV1RecallExtractionGenerationsByFingerprintRetireUrl = ({ fingerprint }: PostApiV1RecallExtractionGenerationsByFingerprintRetirePathParameters,) => {
+
+
+
+
+  return `/api/v1/recall/extraction/generations/${encodeURIComponent(String(fingerprint))}/retire`
+}
 
 /**
  * @summary Retire recall extraction
  */
-export const postApiV1RecallExtractionGenerationsByFingerprintRetire = async (
-  { fingerprint }: PostApiV1RecallExtractionGenerationsByFingerprintRetirePathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  return orvalFetch<void>(
-    getPostApiV1RecallExtractionGenerationsByFingerprintRetireUrl({ fingerprint }),
-    {
-      ...options,
-      method: "POST",
-    },
-  );
-};
+export const postApiV1RecallExtractionGenerationsByFingerprintRetire = async ({ fingerprint }: PostApiV1RecallExtractionGenerationsByFingerprintRetirePathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
 
-export const getGetApiV1RecallExtractionProgressUrl = (
-  params?: GetApiV1RecallExtractionProgressParams,
-) => {
+  return orvalFetch<void>(getPostApiV1RecallExtractionGenerationsByFingerprintRetireUrl({ fingerprint }),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getGetApiV1RecallExtractionProgressUrl = (params?: GetApiV1RecallExtractionProgressParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/recall/extraction/progress?${stringifiedParams}`
-    : `/api/v1/recall/extraction/progress`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/recall/extraction/progress?${stringifiedParams}` : `/api/v1/recall/extraction/progress`
+}
 
 /**
  * @summary Get recall extraction progress
  */
-export const getApiV1RecallExtractionProgress = async (
-  params?: GetApiV1RecallExtractionProgressParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<RecallExtractProgressResponse> => {
-  return orvalFetch<RecallExtractProgressResponse>(getGetApiV1RecallExtractionProgressUrl(params), {
+export const getApiV1RecallExtractionProgress = async (params?: GetApiV1RecallExtractionProgressParams, options?: Parameters<typeof orvalFetch>[1]): Promise<RecallExtractProgressResponse> => {
+
+  return orvalFetch<RecallExtractProgressResponse>(getGetApiV1RecallExtractionProgressUrl(params),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
 
 export const getGetApiV1RecallExtractionStatusUrl = () => {
-  return `/api/v1/recall/extraction/status`;
-};
+
+
+
+
+  return `/api/v1/recall/extraction/status`
+}
 
 /**
  * @summary Get recall extraction status
  */
-export const getApiV1RecallExtractionStatus = async (
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<RecallExtractionStatusResponse> => {
-  return orvalFetch<RecallExtractionStatusResponse>(getGetApiV1RecallExtractionStatusUrl(), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1RecallExtractionStatus = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<RecallExtractionStatusResponse> => {
 
-export const getPostApiV1RecallImportUrl = (params?: PostApiV1RecallImportParams) => {
+  return orvalFetch<RecallExtractionStatusResponse>(getGetApiV1RecallExtractionStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getPostApiV1RecallImportUrl = (params?: PostApiV1RecallImportParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/recall/import?${stringifiedParams}`
-    : `/api/v1/recall/import`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/recall/import?${stringifiedParams}` : `/api/v1/recall/import`
+}
 
 /**
  * @summary Import recall entries
  */
-export const postApiV1RecallImport = async (
-  postApiV1RecallImportBody: Blob,
-  params?: PostApiV1RecallImportParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DbRecallImportResult> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1RecallImport = async (postApiV1RecallImportBody: Blob,
+    params?: PostApiV1RecallImportParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DbRecallImportResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -237,36 +245,35 @@ export const postApiV1RecallImport = async (
     }
     return headers;
   };
-  return orvalFetch<DbRecallImportResult>(getPostApiV1RecallImportUrl(params), {
+return orvalFetch<DbRecallImportResult>(getPostApiV1RecallImportUrl(params),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/x-ndjson", ...getHeaders(options?.headers) },
-    body: postApiV1RecallImportBody,
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-ndjson', ...getHeaders(options?.headers) },
+    body: postApiV1RecallImportBody
+  }
+);}
+
 
 export const getPostApiV1RecallQueryUrl = () => {
-  return `/api/v1/recall/query`;
-};
+
+
+
+
+  return `/api/v1/recall/query`
+}
 
 /**
  * @summary Query recall entries
  */
-export const postApiV1RecallQuery = async (
-  serviceRecallQuery: ServiceRecallQuery,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<ServiceRecallQueryResult> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1RecallQuery = async (serviceRecallQuery: ServiceRecallQuery, options?: Parameters<typeof orvalFetch>[1]): Promise<ServiceRecallQueryResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -275,10 +282,13 @@ export const postApiV1RecallQuery = async (
     }
     return headers;
   };
-  return orvalFetch<ServiceRecallQueryResult>(getPostApiV1RecallQueryUrl(), {
+return orvalFetch<ServiceRecallQueryResult>(getPostApiV1RecallQueryUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(serviceRecallQuery),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(serviceRecallQuery)
+  }
+);}
+
+

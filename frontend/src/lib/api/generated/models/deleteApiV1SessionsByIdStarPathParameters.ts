@@ -3,5 +3,5 @@
  */
 
 export type DeleteApiV1SessionsByIdStarPathParameters = {
-  id: string;
-};
+ id: string,
+ }

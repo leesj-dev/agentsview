@@ -108,7 +108,7 @@
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     button {
       padding: 0 14px;
     }

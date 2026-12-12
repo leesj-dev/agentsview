@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1ImportClaudeAiSyncResultsByIdPathParameters = {
-  id: string;
-};
+ id: string,
+ }

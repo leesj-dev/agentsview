@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1RecallEntriesByIdPathParameters = {
-  id: string;
-};
+ id: string,
+ }

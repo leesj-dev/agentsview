@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1InsightsByIdMdPathParameters = {
-  id: number;
-};
+ id: number,
+ }

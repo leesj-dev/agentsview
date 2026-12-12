@@ -3,29 +3,29 @@
  */
 
 export type GetApiV1DataProjectsByProjectKeySessionsParams = {
-  /**
-   * Session activity range start, inclusive
-   */
-  date_from?: string;
-  /**
-   * Session activity range end, inclusive
-   */
-  date_to?: string;
-  /**
-   * Timezone for date bounds
-   */
-  timezone?: string;
-  /**
-   * Opaque pagination cursor
-   */
-  cursor?: string;
-  /**
-   * Maximum number of results per page
-   * @minimum 0
-   */
-  limit?: number;
-  /**
-   * Include automated sessions
-   */
-  include_automated?: boolean;
+/**
+ * Session activity range start, inclusive
+ */
+date_from?: string;
+/**
+ * Session activity range end, inclusive
+ */
+date_to?: string;
+/**
+ * Timezone for date bounds
+ */
+timezone?: string;
+/**
+ * Opaque pagination cursor
+ */
+cursor?: string;
+/**
+ * Maximum number of results per page
+ * @minimum 0
+ */
+limit?: number;
+/**
+ * Include automated sessions
+ */
+include_automated?: boolean;
 };

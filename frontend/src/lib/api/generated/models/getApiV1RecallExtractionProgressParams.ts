@@ -3,8 +3,8 @@
  */
 
 export type GetApiV1RecallExtractionProgressParams = {
-  generation?: string;
-  state?: string;
-  cursor?: string;
-  limit?: number;
+generation?: string;
+state?: string;
+cursor?: string;
+limit?: number;
 };

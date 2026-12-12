@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1SessionsByIdExportPathParameters = {
-  id: string;
-};
+ id: string,
+ }

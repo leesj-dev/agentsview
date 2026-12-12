@@ -3,5 +3,5 @@
  */
 
 export type PatchApiV1SessionsByIdRenamePathParameters = {
-  id: string;
-};
+ id: string,
+ }

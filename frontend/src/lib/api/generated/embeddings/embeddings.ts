@@ -13,34 +13,31 @@ import type {
   PostApiV1EmbeddingsGenerationsByIdActivatePathParameters,
   PostApiV1EmbeddingsGenerationsByIdRetireParams,
   PostApiV1EmbeddingsGenerationsByIdRetirePathParameters,
-  VectorBuildStatus,
-} from "../models";
+  VectorBuildStatus
+} from '../models';
 
-import { orvalFetch } from "../../runtime.ts";
-import { orvalRequest } from "../../runtime.ts";
+import { orvalFetch } from '../../runtime.ts';
+import { orvalRequest } from '../../runtime.ts';
 
 export const getPostApiV1EmbeddingsBuildUrl = () => {
-  return `/api/v1/embeddings/build`;
-};
+
+
+
+
+  return `/api/v1/embeddings/build`
+}
 
 /**
  * @summary Start an embeddings build
  */
-export const postApiV1EmbeddingsBuild = async (
-  embeddingsBuildRequest: EmbeddingsBuildRequest,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<EmbeddingsBuildResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1EmbeddingsBuild = async (embeddingsBuildRequest: EmbeddingsBuildRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<EmbeddingsBuildResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -49,84 +46,75 @@ export const postApiV1EmbeddingsBuild = async (
     }
     return headers;
   };
-  return orvalFetch<EmbeddingsBuildResponse>(getPostApiV1EmbeddingsBuildUrl(), {
+return orvalFetch<EmbeddingsBuildResponse>(getPostApiV1EmbeddingsBuildUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(embeddingsBuildRequest),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(embeddingsBuildRequest)
+  }
+);}
 
-export const getGetApiV1EmbeddingsGenerationsUrl = (
-  params?: GetApiV1EmbeddingsGenerationsParams,
-) => {
+
+export const getGetApiV1EmbeddingsGenerationsUrl = (params?: GetApiV1EmbeddingsGenerationsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/embeddings/generations?${stringifiedParams}`
-    : `/api/v1/embeddings/generations`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/embeddings/generations?${stringifiedParams}` : `/api/v1/embeddings/generations`
+}
 
 /**
  * @summary List embedding generations
  */
-export const getApiV1EmbeddingsGenerations = async (
-  params?: GetApiV1EmbeddingsGenerationsParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<EmbeddingsGenerationsResponse> => {
-  return orvalFetch<EmbeddingsGenerationsResponse>(getGetApiV1EmbeddingsGenerationsUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1EmbeddingsGenerations = async (params?: GetApiV1EmbeddingsGenerationsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<EmbeddingsGenerationsResponse> => {
 
-export const getPostApiV1EmbeddingsGenerationsByIdActivateUrl = (
-  { id }: PostApiV1EmbeddingsGenerationsByIdActivatePathParameters,
-  params?: PostApiV1EmbeddingsGenerationsByIdActivateParams,
-) => {
+  return orvalFetch<EmbeddingsGenerationsResponse>(getGetApiV1EmbeddingsGenerationsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getPostApiV1EmbeddingsGenerationsByIdActivateUrl = ({ id }: PostApiV1EmbeddingsGenerationsByIdActivatePathParameters,
+    params?: PostApiV1EmbeddingsGenerationsByIdActivateParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/embeddings/generations/${encodeURIComponent(String(id))}/activate?${stringifiedParams}`
-    : `/api/v1/embeddings/generations/${encodeURIComponent(String(id))}/activate`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/embeddings/generations/${encodeURIComponent(String(id))}/activate?${stringifiedParams}` : `/api/v1/embeddings/generations/${encodeURIComponent(String(id))}/activate`
+}
 
 /**
  * @summary Activate an embedding generation
  */
-export const postApiV1EmbeddingsGenerationsByIdActivate = async (
-  { id }: PostApiV1EmbeddingsGenerationsByIdActivatePathParameters,
-  embeddingsGenerationActionRequest: EmbeddingsGenerationActionRequest,
-  params?: PostApiV1EmbeddingsGenerationsByIdActivateParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1EmbeddingsGenerationsByIdActivate = async ({ id }: PostApiV1EmbeddingsGenerationsByIdActivatePathParameters,
+    embeddingsGenerationActionRequest: EmbeddingsGenerationActionRequest,
+    params?: PostApiV1EmbeddingsGenerationsByIdActivateParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -135,53 +123,45 @@ export const postApiV1EmbeddingsGenerationsByIdActivate = async (
     }
     return headers;
   };
-  return orvalFetch<void>(getPostApiV1EmbeddingsGenerationsByIdActivateUrl({ id }, params), {
+return orvalFetch<void>(getPostApiV1EmbeddingsGenerationsByIdActivateUrl({ id },params),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(embeddingsGenerationActionRequest),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(embeddingsGenerationActionRequest)
+  }
+);}
 
-export const getPostApiV1EmbeddingsGenerationsByIdRetireUrl = (
-  { id }: PostApiV1EmbeddingsGenerationsByIdRetirePathParameters,
-  params?: PostApiV1EmbeddingsGenerationsByIdRetireParams,
-) => {
+
+export const getPostApiV1EmbeddingsGenerationsByIdRetireUrl = ({ id }: PostApiV1EmbeddingsGenerationsByIdRetirePathParameters,
+    params?: PostApiV1EmbeddingsGenerationsByIdRetireParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/embeddings/generations/${encodeURIComponent(String(id))}/retire?${stringifiedParams}`
-    : `/api/v1/embeddings/generations/${encodeURIComponent(String(id))}/retire`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/embeddings/generations/${encodeURIComponent(String(id))}/retire?${stringifiedParams}` : `/api/v1/embeddings/generations/${encodeURIComponent(String(id))}/retire`
+}
 
 /**
  * @summary Retire an embedding generation
  */
-export const postApiV1EmbeddingsGenerationsByIdRetire = async (
-  { id }: PostApiV1EmbeddingsGenerationsByIdRetirePathParameters,
-  embeddingsGenerationActionRequest: EmbeddingsGenerationActionRequest,
-  params?: PostApiV1EmbeddingsGenerationsByIdRetireParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1EmbeddingsGenerationsByIdRetire = async ({ id }: PostApiV1EmbeddingsGenerationsByIdRetirePathParameters,
+    embeddingsGenerationActionRequest: EmbeddingsGenerationActionRequest,
+    params?: PostApiV1EmbeddingsGenerationsByIdRetireParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -190,36 +170,35 @@ export const postApiV1EmbeddingsGenerationsByIdRetire = async (
     }
     return headers;
   };
-  return orvalFetch<void>(getPostApiV1EmbeddingsGenerationsByIdRetireUrl({ id }, params), {
+return orvalFetch<void>(getPostApiV1EmbeddingsGenerationsByIdRetireUrl({ id },params),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(embeddingsGenerationActionRequest),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(embeddingsGenerationActionRequest)
+  }
+);}
+
 
 export const getPostApiV1EmbeddingsSetupUrl = () => {
-  return `/api/v1/embeddings/setup`;
-};
+
+
+
+
+  return `/api/v1/embeddings/setup`
+}
 
 /**
  * @summary Set up search by meaning
  */
-export const postApiV1EmbeddingsSetup = async (
-  embeddingsSetupInputBody: EmbeddingsSetupInputBody,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<EmbeddingsBuildResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1EmbeddingsSetup = async (embeddingsSetupInputBody: EmbeddingsSetupInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<EmbeddingsBuildResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -228,55 +207,66 @@ export const postApiV1EmbeddingsSetup = async (
     }
     return headers;
   };
-  return orvalFetch<EmbeddingsBuildResponse>(getPostApiV1EmbeddingsSetupUrl(), {
+return orvalFetch<EmbeddingsBuildResponse>(getPostApiV1EmbeddingsSetupUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(embeddingsSetupInputBody),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(embeddingsSetupInputBody)
+  }
+);}
 
-export const getGetApiV1EmbeddingsStatusUrl = (params?: GetApiV1EmbeddingsStatusParams) => {
+
+export const getGetApiV1EmbeddingsStatusUrl = (params?: GetApiV1EmbeddingsStatusParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/embeddings/status?${stringifiedParams}`
-    : `/api/v1/embeddings/status`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/embeddings/status?${stringifiedParams}` : `/api/v1/embeddings/status`
+}
 
 /**
  * @summary Embeddings build status
  */
-export const getApiV1EmbeddingsStatus = async (
-  params?: GetApiV1EmbeddingsStatusParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<VectorBuildStatus> => {
-  return orvalFetch<VectorBuildStatus>(getGetApiV1EmbeddingsStatusUrl(params), {
+export const getApiV1EmbeddingsStatus = async (params?: GetApiV1EmbeddingsStatusParams, options?: Parameters<typeof orvalFetch>[1]): Promise<VectorBuildStatus> => {
+
+  return orvalFetch<VectorBuildStatus>(getGetApiV1EmbeddingsStatusUrl(params),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
 
 export const getPostApiV1EmbeddingsSwitchDrainUrl = () => {
-  return `/api/v1/embeddings/switch-drain`;
-};
+
+
+
+
+  return `/api/v1/embeddings/switch-drain`
+}
 
 /**
  * @summary Wait for embeddings builds before switching
  */
-export const postApiV1EmbeddingsSwitchDrain = async (
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  return orvalRequest<Response>(getPostApiV1EmbeddingsSwitchDrainUrl(), {
+export const postApiV1EmbeddingsSwitchDrain = async ( options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
+
+  return orvalRequest<Response>(getPostApiV1EmbeddingsSwitchDrainUrl(),
+  {
     ...options,
-    method: "POST",
-  });
-};
+    method: 'POST'
+
+
+  }
+);}
+
+

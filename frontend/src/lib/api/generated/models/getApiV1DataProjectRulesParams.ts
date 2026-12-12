@@ -3,8 +3,8 @@
  */
 
 export type GetApiV1DataProjectRulesParams = {
-  /**
-   * Machine to list rules for
-   */
-  machine?: string;
+/**
+ * Machine to list rules for
+ */
+machine?: string;
 };

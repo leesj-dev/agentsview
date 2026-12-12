@@ -3,5 +3,5 @@
  */
 
 export type PutApiV1SettingsWorktreeMappingsByIdPathParameters = {
-  id: string;
-};
+ id: string,
+ }

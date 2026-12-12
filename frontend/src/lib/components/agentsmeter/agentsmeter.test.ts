@@ -134,18 +134,25 @@ describe("AgentsMeterStore", () => {
     expect(requests.at(-1)!.auth).toBe("Bearer synthetic-token");
   });
 
-  it("queries today by hour, then 7 and 30 days by day ending today in its timezone", async () => {
+  it("queries last 24h by trailing hours, 7 and 30 days by day, and drills into a day", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-11T20:00:00Z"));
     responder = () => json(seriesBody);
     const store = new AgentsMeterStore("Asia/Seoul");
     await store.loadSeries();
     await store.setPeriod("7d");
+    await store.selectDay("2026-12-10");
+    await store.stepDay(1);
+    await store.stepDay(1);
+    await store.stepDay(1); // clamped at today (2026-12-12)
     await store.setPeriod("30d");
     const queries = requests.map((r) => Object.fromEntries(r.url.searchParams));
     expect(queries).toEqual([
-      { bucket: "hour", timezone: "Asia/Seoul" },
+      { bucket: "hour", hours: "24", timezone: "Asia/Seoul" },
       { bucket: "day", from: "2026-12-06", to: "2026-12-12", timezone: "Asia/Seoul" },
+      { bucket: "hour", from: "2026-12-10", to: "2026-12-10", timezone: "Asia/Seoul" },
+      { bucket: "hour", from: "2026-12-11", to: "2026-12-11", timezone: "Asia/Seoul" },
+      { bucket: "hour", from: "2026-12-12", to: "2026-12-12", timezone: "Asia/Seoul" },
       { bucket: "day", from: "2026-11-13", to: "2026-12-12", timezone: "Asia/Seoul" },
     ]);
   });

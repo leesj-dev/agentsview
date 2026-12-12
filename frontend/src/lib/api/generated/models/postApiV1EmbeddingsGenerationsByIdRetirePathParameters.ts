@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1EmbeddingsGenerationsByIdRetirePathParameters = {
-  id: number;
-};
+ id: number,
+ }

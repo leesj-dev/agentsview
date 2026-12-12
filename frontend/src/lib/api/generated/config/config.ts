@@ -5,49 +5,53 @@ import type {
   GithubConfigResponse,
   SetGithubConfigInputBody,
   SetGithubConfigResponse,
-  TerminalConfigBody,
-} from "../models";
+  TerminalConfigBody
+} from '../models';
 
-import { orvalFetch } from "../../runtime.ts";
+import { orvalFetch } from '../../runtime.ts';
 
 export const getGetApiV1ConfigGithubUrl = () => {
-  return `/api/v1/config/github`;
-};
+
+
+
+
+  return `/api/v1/config/github`
+}
 
 /**
  * @summary Get GitHub config
  */
-export const getApiV1ConfigGithub = async (
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<GithubConfigResponse> => {
-  return orvalFetch<GithubConfigResponse>(getGetApiV1ConfigGithubUrl(), {
+export const getApiV1ConfigGithub = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<GithubConfigResponse> => {
+
+  return orvalFetch<GithubConfigResponse>(getGetApiV1ConfigGithubUrl(),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
 
 export const getPostApiV1ConfigGithubUrl = () => {
-  return `/api/v1/config/github`;
-};
+
+
+
+
+  return `/api/v1/config/github`
+}
 
 /**
  * @summary Set GitHub config
  */
-export const postApiV1ConfigGithub = async (
-  setGithubConfigInputBody: SetGithubConfigInputBody,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<SetGithubConfigResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1ConfigGithub = async (setGithubConfigInputBody: SetGithubConfigInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<SetGithubConfigResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -56,52 +60,58 @@ export const postApiV1ConfigGithub = async (
     }
     return headers;
   };
-  return orvalFetch<SetGithubConfigResponse>(getPostApiV1ConfigGithubUrl(), {
+return orvalFetch<SetGithubConfigResponse>(getPostApiV1ConfigGithubUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(setGithubConfigInputBody),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(setGithubConfigInputBody)
+  }
+);}
+
 
 export const getGetApiV1ConfigTerminalUrl = () => {
-  return `/api/v1/config/terminal`;
-};
+
+
+
+
+  return `/api/v1/config/terminal`
+}
 
 /**
  * @summary Get terminal config
  */
-export const getApiV1ConfigTerminal = async (
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<TerminalConfigBody> => {
-  return orvalFetch<TerminalConfigBody>(getGetApiV1ConfigTerminalUrl(), {
+export const getApiV1ConfigTerminal = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<TerminalConfigBody> => {
+
+  return orvalFetch<TerminalConfigBody>(getGetApiV1ConfigTerminalUrl(),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
 
 export const getPostApiV1ConfigTerminalUrl = () => {
-  return `/api/v1/config/terminal`;
-};
+
+
+
+
+  return `/api/v1/config/terminal`
+}
 
 /**
  * @summary Set terminal config
  */
-export const postApiV1ConfigTerminal = async (
-  terminalConfigBody: TerminalConfigBody,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<TerminalConfigBody> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1ConfigTerminal = async (terminalConfigBody: TerminalConfigBody, options?: Parameters<typeof orvalFetch>[1]): Promise<TerminalConfigBody> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -110,10 +120,13 @@ export const postApiV1ConfigTerminal = async (
     }
     return headers;
   };
-  return orvalFetch<TerminalConfigBody>(getPostApiV1ConfigTerminalUrl(), {
+return orvalFetch<TerminalConfigBody>(getPostApiV1ConfigTerminalUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(terminalConfigBody),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(terminalConfigBody)
+  }
+);}
+
+

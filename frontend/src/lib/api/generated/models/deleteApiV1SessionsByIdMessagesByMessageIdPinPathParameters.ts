@@ -3,6 +3,6 @@
  */
 
 export type DeleteApiV1SessionsByIdMessagesByMessageIdPinPathParameters = {
-  id: string;
-  messageId: number;
-};
+ id: string,
+    messageId: number,
+ }

@@ -6,34 +6,31 @@ import type {
   RemotesyncManifest,
   RemotesyncOriginMetadataRequest,
   RemotesyncOriginMetadataResponse,
-  RemotesyncTargetSet,
-} from "../models";
+  RemotesyncTargetSet
+} from '../models';
 
-import { orvalRequest } from "../../runtime.ts";
-import { orvalFetch } from "../../runtime.ts";
+import { orvalRequest } from '../../runtime.ts';
+import { orvalFetch } from '../../runtime.ts';
 
 export const getPostApiV1RemoteSyncArchiveUrl = () => {
-  return `/api/v1/remote-sync/archive`;
-};
+
+
+
+
+  return `/api/v1/remote-sync/archive`
+}
 
 /**
  * @summary Download remote source archive
  */
-export const postApiV1RemoteSyncArchive = async (
-  remotesyncArchiveRequest: RemotesyncArchiveRequest,
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1RemoteSyncArchive = async (remotesyncArchiveRequest: RemotesyncArchiveRequest, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -42,36 +39,35 @@ export const postApiV1RemoteSyncArchive = async (
     }
     return headers;
   };
-  return orvalRequest<Response>(getPostApiV1RemoteSyncArchiveUrl(), {
+return orvalRequest<Response>(getPostApiV1RemoteSyncArchiveUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(remotesyncArchiveRequest),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remotesyncArchiveRequest)
+  }
+);}
+
 
 export const getPostApiV1RemoteSyncManifestUrl = () => {
-  return `/api/v1/remote-sync/manifest`;
-};
+
+
+
+
+  return `/api/v1/remote-sync/manifest`
+}
 
 /**
  * @summary Read remote source manifest
  */
-export const postApiV1RemoteSyncManifest = async (
-  remotesyncTargetSet: RemotesyncTargetSet,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<RemotesyncManifest> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1RemoteSyncManifest = async (remotesyncTargetSet: RemotesyncTargetSet, options?: Parameters<typeof orvalFetch>[1]): Promise<RemotesyncManifest> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -80,36 +76,35 @@ export const postApiV1RemoteSyncManifest = async (
     }
     return headers;
   };
-  return orvalFetch<RemotesyncManifest>(getPostApiV1RemoteSyncManifestUrl(), {
+return orvalFetch<RemotesyncManifest>(getPostApiV1RemoteSyncManifestUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(remotesyncTargetSet),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remotesyncTargetSet)
+  }
+);}
+
 
 export const getPostApiV1RemoteSyncOriginMetadataUrl = () => {
-  return `/api/v1/remote-sync/origin-metadata`;
-};
+
+
+
+
+  return `/api/v1/remote-sync/origin-metadata`
+}
 
 /**
  * @summary Read originating-machine project metadata
  */
-export const postApiV1RemoteSyncOriginMetadata = async (
-  remotesyncOriginMetadataRequest: RemotesyncOriginMetadataRequest,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<RemotesyncOriginMetadataResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1RemoteSyncOriginMetadata = async (remotesyncOriginMetadataRequest: RemotesyncOriginMetadataRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<RemotesyncOriginMetadataResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -118,26 +113,36 @@ export const postApiV1RemoteSyncOriginMetadata = async (
     }
     return headers;
   };
-  return orvalFetch<RemotesyncOriginMetadataResponse>(getPostApiV1RemoteSyncOriginMetadataUrl(), {
+return orvalFetch<RemotesyncOriginMetadataResponse>(getPostApiV1RemoteSyncOriginMetadataUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(remotesyncOriginMetadataRequest),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remotesyncOriginMetadataRequest)
+  }
+);}
+
 
 export const getGetApiV1RemoteSyncTargetsUrl = () => {
-  return `/api/v1/remote-sync/targets`;
-};
+
+
+
+
+  return `/api/v1/remote-sync/targets`
+}
 
 /**
  * @summary Resolve remote sync targets
  */
-export const getApiV1RemoteSyncTargets = async (
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<RemotesyncTargetSet> => {
-  return orvalFetch<RemotesyncTargetSet>(getGetApiV1RemoteSyncTargetsUrl(), {
+export const getApiV1RemoteSyncTargets = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<RemotesyncTargetSet> => {
+
+  return orvalFetch<RemotesyncTargetSet>(getGetApiV1RemoteSyncTargetsUrl(),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+

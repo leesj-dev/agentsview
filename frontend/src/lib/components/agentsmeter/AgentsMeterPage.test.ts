@@ -286,4 +286,56 @@ describe("AgentsMeterPage", () => {
     expect(screen.queryByRole("tablist")).toBeNull();
     expect(await screen.findByText("laptop history synced 2 h ago")).toBeTruthy();
   });
+
+  it("drills into a day from 7d and steps between days with < and >", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-11T20:00:00Z")); // 2026-12-12 in Asia/Seoul
+    stubViewport(true);
+    const dailySeries = {
+      bucket: "day",
+      from: "2026-12-06",
+      to: "2026-12-12",
+      timezone: "Asia/Seoul",
+      total: { tokens: 1000, cost: 1 },
+      buckets: Array.from({ length: 7 }, (_, i) => ({
+        start: `2026-12-${String(6 + i).padStart(2, "0")}T00:00:00+09:00`,
+        tokens: 100,
+        cost: 0.1,
+        models: [{ model: "opus-synthetic", tokens: 100, cost: 0.1 }],
+      })),
+      models: [{ model: "opus-synthetic", tokens: 700, cost: 0.7 }],
+      agents: [{ agent: "claude", tokens: 700, cost: 0.7 }],
+    };
+    vi.stubGlobal("fetch", async (input: string) => {
+      const url = new URL(input, "http://localhost");
+      if (url.pathname === "/api/v1/limits/refresh") return json(limits());
+      if (url.pathname === "/api/v1/limits") return json(limits());
+      if (url.pathname === "/api/v1/sync/status") return json({ remote_hosts: [] });
+      if (url.pathname === "/api/v1/usage/series") {
+        return json(url.searchParams.get("bucket") === "day" ? dailySeries : series());
+      }
+      return json({}, 404);
+    });
+
+    render(AgentsMeterPage, { store: new AgentsMeterStore("Asia/Seoul") });
+    await fireEvent.click(await screen.findByRole("button", { name: "7 days" }));
+    const dayChart = await screen.findByRole("group", { name: "Usage by day" });
+    const dayBars = within(dayChart).getAllByRole("button");
+    // Click the last bar (2026-12-12 = Today)
+    await fireEvent.click(dayBars[6]!);
+    expect(await screen.findByText("Today")).toBeTruthy();
+    const nextBtn = screen.getByRole("button", { name: "Next day" }) as HTMLButtonElement;
+    expect(nextBtn.disabled).toBe(true);
+
+    await fireEvent.click(screen.getByRole("button", { name: "Previous day" }));
+    expect(await screen.findByText("Yesterday")).toBeTruthy();
+    expect(nextBtn.disabled).toBe(false);
+
+    await fireEvent.click(screen.getByRole("button", { name: "Previous day" }));
+    expect(await screen.findByText("2026/12/10 Thu")).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole("button", { name: "Back to days" }));
+    expect(screen.queryByRole("button", { name: "Previous day" })).toBeNull();
+    vi.useRealTimers();
+  });
 });

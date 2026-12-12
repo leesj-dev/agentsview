@@ -6,9 +6,9 @@ export interface DbConceptEvidence {
   concept: string;
   ordinal: number;
   /**
-   * @minItems 2
-   * @maxItems 2
-   */
+     * @minItems 2
+     * @maxItems 2
+     */
   ordinal_range: number[];
   score: number;
   snippet: string;

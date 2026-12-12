@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1RecallEntriesByIdReviewPathParameters = {
-  id: string;
-};
+ id: string,
+ }

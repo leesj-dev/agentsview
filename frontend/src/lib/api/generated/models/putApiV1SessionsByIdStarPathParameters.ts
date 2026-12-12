@@ -3,5 +3,5 @@
  */
 
 export type PutApiV1SessionsByIdStarPathParameters = {
-  id: string;
-};
+ id: string,
+ }

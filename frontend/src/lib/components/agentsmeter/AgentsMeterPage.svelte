@@ -31,7 +31,7 @@
     new URLSearchParams(window.location.search).get("tab") === "tokens" ? "tokens" : "limits",
   );
 
-  const WIDE_QUERY = "(min-width: 1024px)";
+  const WIDE_QUERY = "(min-width: 1280px)";
   let desktop = $state(false);
   let now = $state(Date.now());
 
@@ -305,6 +305,7 @@
     --am-hot: #dc2626;
     --am-tip-bg: #111318;
     --am-tip-ink: #f4f4f2;
+    --am-tip-border: rgba(17, 19, 24, 0.08);
 
     position: fixed;
     inset: 0;
@@ -338,8 +339,9 @@
     --am-pace: #f4f4f2;
     --am-warn: #ffb224;
     --am-hot: #ff5c47;
-    --am-tip-bg: #f4f4f2;
-    --am-tip-ink: #111318;
+    --am-tip-bg: rgba(32, 32, 34, 0.94);
+    --am-tip-ink: #f4f4f2;
+    --am-tip-border: rgba(255, 255, 255, 0.14);
   }
 
   .page {
@@ -557,7 +559,7 @@
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     .am {
       --am-ground: radial-gradient(90% 60% at 50% -15%, #c9dcff 0%, #e3eaf6 45%, #eceef2 75%);
     }

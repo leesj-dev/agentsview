@@ -7,15 +7,18 @@ import {
   dateInZone,
   formatAxisTick,
   formatCost,
+  formatFocusDay,
   formatShare,
   formatTokens,
   groupAgents,
   groupModels,
+  hourlyXLabels,
   lastActiveBucket,
   niceAxis,
   seriesQuery,
   splitBigNumber,
   splitChipRows,
+  tooltipOrigin,
   weekdayLabel,
 } from "./tokens.js";
 
@@ -27,7 +30,8 @@ describe("formatTokens", () => {
     [842, "842"],
     [0, "0"],
     [999_600, "1.0M"],
-    [1_200_000_000, "1.2B"],
+    [1_200_000_000, "1.20B"],
+    [1_234_000_000, "1.23B"],
   ])("%s reads %s", (tokens, want) => {
     expect(formatTokens(tokens)).toBe(want);
   });
@@ -233,11 +237,43 @@ describe("dates and series queries", () => {
     expect(addDays("2026-01-03", -6)).toBe("2025-12-28");
   });
 
-  it("asks for today by hour and leaves the range to the server", () => {
-    expect(seriesQuery("today", new Date("2026-12-11T20:00:00Z"), "Asia/Seoul")).toEqual({
+  it("asks for last 24h by trailing 24 hours, or a focused day by hour", () => {
+    const now = new Date("2026-12-11T20:00:00Z");
+    expect(seriesQuery("24h", now, "Asia/Seoul")).toEqual({
       bucket: "hour",
+      hours: 24,
       timezone: "Asia/Seoul",
     });
+    expect(seriesQuery("7d", now, "Asia/Seoul", "2026-12-10")).toEqual({
+      bucket: "hour",
+      from: "2026-12-10",
+      to: "2026-12-10",
+      timezone: "Asia/Seoul",
+    });
+  });
+
+  it("formats focused day labels as Today, Yesterday, or YYYY/MM/DD Weekday", () => {
+    const labels = { today: "Today", yesterday: "Yesterday" };
+    expect(formatFocusDay("2026-12-12", "2026-12-12", labels)).toBe("Today");
+    expect(formatFocusDay("2026-12-11", "2026-12-12", labels)).toBe("Yesterday");
+    expect(formatFocusDay("2026-12-02", "2026-12-12", labels)).toBe("2026/12/02 Wed");
+  });
+
+  it("places tooltips opposite the pointer side and clamps within the plot", () => {
+    const size = { width: 140, height: 60 };
+    const container = { width: 400, height: 160 };
+    expect(tooltipOrigin({ x: 80, y: 40 }, size, container)).toEqual({ x: 92, y: 40 });
+    expect(tooltipOrigin({ x: 300, y: 40 }, size, container)).toEqual({ x: 148, y: 40 });
+    expect(tooltipOrigin({ x: 395, y: 150 }, size, container)).toEqual({ x: 243, y: 92 });
+  });
+
+  it("computes rolling 24h and calendar-day X labels", () => {
+    const rolling = Array.from({ length: 24 }, (_, i) => {
+      const h = (22 + i) % 24;
+      return { start: `2026-12-11T${String(h).padStart(2, "0")}:00:00+09:00` };
+    });
+    expect(hourlyXLabels(rolling, true)).toEqual(["22", "04", "10", "16", "22"]);
+    expect(hourlyXLabels(rolling, false)).toEqual(["00", "06", "12", "18", "24"]);
   });
 
   it("asks for 7 and 30 days by day ending today in the timezone", () => {

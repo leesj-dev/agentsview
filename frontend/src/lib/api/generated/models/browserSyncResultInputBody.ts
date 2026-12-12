@@ -7,8 +7,8 @@ export interface BrowserSyncResultInputBody {
   error?: string;
   retry_after?: string;
   /**
-   * @minimum 0
-   * @maximum 599
-   */
+     * @minimum 0
+     * @maximum 599
+     */
   status: number;
 }

@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1AssetsByFilenamePathParameters = {
-  filename: string;
-};
+ filename: string,
+ }

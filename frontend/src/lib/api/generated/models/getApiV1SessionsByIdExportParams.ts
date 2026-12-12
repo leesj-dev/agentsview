@@ -3,8 +3,8 @@
  */
 
 export type GetApiV1SessionsByIdExportParams = {
-  /**
-   * Export unredacted secret values; localhost callers only
-   */
-  reveal?: boolean;
+/**
+ * Export unredacted secret values; localhost callers only
+ */
+reveal?: boolean;
 };

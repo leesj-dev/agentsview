@@ -3,24 +3,24 @@
  */
 
 export type PostApiV1SecretsScanParams = {
-  /**
-   * Backfill all matching sessions
-   */
-  backfill?: boolean;
-  /**
-   * Filter by project
-   */
-  project?: string;
-  /**
-   * Filter by agent
-   */
-  agent?: string;
-  /**
-   * Filter start date
-   */
-  date_from?: string;
-  /**
-   * Filter end date
-   */
-  date_to?: string;
+/**
+ * Backfill all matching sessions
+ */
+backfill?: boolean;
+/**
+ * Filter by project
+ */
+project?: string;
+/**
+ * Filter by agent
+ */
+agent?: string;
+/**
+ * Filter start date
+ */
+date_from?: string;
+/**
+ * Filter end date
+ */
+date_to?: string;
 };

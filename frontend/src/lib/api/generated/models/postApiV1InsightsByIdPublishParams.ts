@@ -3,8 +3,8 @@
  */
 
 export type PostApiV1InsightsByIdPublishParams = {
-  /**
-   * Create a secret gist instead of a public one
-   */
-  secret?: boolean;
+/**
+ * Create a secret gist instead of a public one
+ */
+secret?: boolean;
 };

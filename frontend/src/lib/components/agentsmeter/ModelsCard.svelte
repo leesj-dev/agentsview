@@ -106,7 +106,7 @@
     text-align: right;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     .card {
       padding: 14px 22px 6px;
     }

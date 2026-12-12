@@ -23,7 +23,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "관찰된 폴더 {countNumber}개",
         "countPlural=other": "관찰된 폴더 {countNumber}개"
@@ -111,8 +113,14 @@
   "status_bar_sync_failed": "동기화 실패",
   "status_bar_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countLabel}개"
       }
@@ -120,8 +128,14 @@
   ],
   "status_bar_messages": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "메시지 {countLabel}개"
       }
@@ -129,8 +143,14 @@
   ],
   "status_bar_projects": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "프로젝트 {countLabel}개"
       }
@@ -205,8 +225,14 @@
   "session_breadcrumb_total_cost": "합계",
   "session_breadcrumb_total_cost_title": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "하위 에이전트 {countLabel}개를 포함한 총 비용",
         "countPlural=other": "하위 에이전트 {countLabel}개를 포함한 총 비용"
@@ -217,8 +243,14 @@
   "session_breadcrumb_usage_breakdown_loading": "사용량 불러오는 중...",
   "session_breadcrumb_usage_breakdown_steps": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel}개 단계"
       }
@@ -245,8 +277,14 @@
   "session_breadcrumb_summary_mode_tooltip": "이 transcript에는 도구 결과, 사고 내용, 변경 사항(diff)이 없습니다. 전체 충실도를 보려면 agy-reader 사이드카가 필요합니다 — 설치하거나, 이미 설치했다면 따라잡을 때까지 기다리세요. 방법을 알아보려면 클릭하세요.",
   "session_breadcrumb_malformed_lines": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "형식 오류가 있는 {countLabel}줄"
       }
@@ -254,8 +292,14 @@
   ],
   "session_breadcrumb_malformed_lines_tooltip": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "소스 파일에서 {countLabel}줄을 구문 분석할 수 없습니다"
       }
@@ -306,8 +350,14 @@
   "message_content_running_duration": "실행 중 {duration}+",
   "message_content_turn_summary": [
     {
-      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input duration",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "턴 {duration} · 호출 {count}회"
       }
@@ -315,8 +365,14 @@
   ],
   "message_content_running_turn_summary": [
     {
-      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input duration",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "실행 중 {duration}+ · 호출 {count}회"
       }
@@ -324,8 +380,13 @@
   ],
   "tool_call_group_call_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "도구 호출 {count}회"
       }
@@ -337,8 +398,13 @@
   "tool_call_group_running_duration": "실행 중 {duration}+",
   "tool_call_group_show_more": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{count}개 더 표시"
       }
@@ -346,8 +412,13 @@
   ],
   "tool_call_group_show_all": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "전체 {count}개 표시"
       }
@@ -357,8 +428,13 @@
   "parallel_group_label": "병렬",
   "parallel_group_call_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{count}회 호출"
       }
@@ -368,8 +444,13 @@
   "subagent_inline_label": "서브에이전트 세션",
   "subagent_inline_message_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "메시지 {count}개"
       }
@@ -397,8 +478,13 @@
   "tool_block_show_less": "간략히 보기",
   "tool_block_show_all_lines": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "전체 {count}줄 표시"
       }
@@ -414,8 +500,13 @@
   "compact_boundary_label": "컨텍스트 컴팩션됨",
   "transcript_empty_messages": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "빈 메시지 {count}개"
       }
@@ -425,8 +516,14 @@
   "compact_boundary_show_full_summary": "전체 요약 표시",
   "sidebar_session_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countLabel}개"
       }
@@ -496,8 +593,14 @@
   "sidebar_row_rename": "이름 변경",
   "sidebar_row_prompt_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "사용자 메시지 {countLabel}개"
       }
@@ -558,8 +661,13 @@
   "shared_range_custom_range": "사용자 지정 범위",
   "shared_range_last_days": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "최근 {count}일"
       }
@@ -653,8 +761,14 @@
   "analytics_tool_usage_title": "도구 사용량",
   "analytics_tool_usage_call_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel}회 호출"
       }
@@ -666,8 +780,14 @@
   "analytics_tool_usage_top_tools": "상위 도구",
   "analytics_tool_usage_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countLabel}개"
       }
@@ -688,8 +808,14 @@
   "analytics_projects_title": "프로젝트",
   "analytics_project_messages": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel}개 메시지"
       }
@@ -697,8 +823,14 @@
   ],
   "analytics_project_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel}개 세션"
       }
@@ -735,7 +867,9 @@
         "input countLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{day} {hour}:00 - {countLabel}개 메시지"
       }
@@ -746,8 +880,14 @@
   "analytics_session_shape_autonomy": "자율성",
   "analytics_session_shape_session_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel}개 세션"
       }
@@ -790,7 +930,9 @@
         "input pct",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{skill}: {countLabel}회 호출 ({pct}%)"
       }
@@ -806,7 +948,10 @@
         "local callsPlural = calls: plural",
         "local skillsPlural = skills: plural"
       ],
-      "selectors": ["callsPlural", "skillsPlural"],
+      "selectors": [
+        "callsPlural",
+        "skillsPlural"
+      ],
       "match": {
         "callsPlural=other, skillsPlural=other": "{callsLabel}회 호출 · {skillsLabel}개 스킬"
       }
@@ -869,8 +1014,14 @@
   "usage_filter_deselect_all": "전체 선택 해제",
   "usage_filter_all_items": [
     {
-      "declarations": ["input label", "input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input label",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "모든 {label}"
       }
@@ -959,7 +1110,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "프로젝트 {countNumber}개"
       }
@@ -972,7 +1125,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countNumber}개"
       }
@@ -985,7 +1140,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "머신 {countNumber}대"
       }
@@ -998,7 +1155,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "폴더 제안 {countNumber}개"
       }
@@ -1011,7 +1170,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "규칙이 적용된 세션 {countNumber}개"
       }
@@ -1025,7 +1186,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "프로젝트 {countNumber}개 선택됨"
       }
@@ -1040,7 +1203,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "프로젝트 {countNumber}개 선택됨"
       }
@@ -1060,7 +1225,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "폴더 {countNumber}개"
       }
@@ -1075,7 +1242,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "수정 {countNumber}개 저장"
       }
@@ -1099,7 +1268,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "활성화된 규칙 {countNumber}개가 이 프로젝트를 대상으로 함"
       }
@@ -1132,7 +1303,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countNumber}개"
       }
@@ -1153,7 +1326,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countNumber}개 일치"
       }
@@ -1166,7 +1341,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countNumber}개 변경 예정"
       }
@@ -1179,7 +1356,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "프로젝트 {countNumber}개"
       }
@@ -1194,7 +1373,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countNumber}개"
       }
@@ -1207,7 +1388,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "세션 미리보기 {countNumber}개",
         "countPlural=other": "세션 미리보기 {countNumber}개"
@@ -1321,8 +1504,14 @@
   "activity_no_sessions_selected_range": "선택한 시간 범위에 활성 세션이 없습니다.",
   "activity_output_tokens_value": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 출력 토큰"
       }
@@ -1368,7 +1557,9 @@
         "input automated",
         "local subagentPlural = subagents: plural"
       ],
-      "selectors": ["subagentPlural"],
+      "selectors": [
+        "subagentPlural"
+      ],
       "match": {
         "subagentPlural=one": "{interactive} 대화형 / {subagentsLabel} 서브에이전트 / {automated} 자동화",
         "subagentPlural=other": "{interactive} 대화형 / {subagentsLabel} 서브에이전트 / {automated} 자동화"
@@ -1506,8 +1697,14 @@
   "call_group_parallel_label": "병렬",
   "call_group_parallel_call_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel}회 호출"
       }
@@ -1523,7 +1720,10 @@
         "input running",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural", "running"],
+      "selectors": [
+        "countPlural",
+        "running"
+      ],
       "match": {
         "countPlural=other,running=true": "{countLabel}회 호출 · 실행 중 {duration}+",
         "countPlural=other,running=false": "{countLabel}회 호출 · {duration}"
@@ -1533,8 +1733,14 @@
   "activity_lane_activity": "활동",
   "activity_lane_message_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "메시지 {countLabel}개"
       }
@@ -1678,7 +1884,10 @@
         "local countPlural = count: plural",
         "local runningPlural = runningCount: plural"
       ],
-      "selectors": ["countPlural", "runningPlural"],
+      "selectors": [
+        "countPlural",
+        "runningPlural"
+      ],
       "match": {
         "countPlural=other,runningPlural=one": "{countLabel}회 호출 · {runningCount}개 실행 중",
         "countPlural=other,runningPlural=other": "{countLabel}회 호출"
@@ -1855,7 +2064,9 @@
         "input totalLabel",
         "local totalPlural = total: plural"
       ],
-      "selectors": ["totalPlural"],
+      "selectors": [
+        "totalPlural"
+      ],
       "match": {
         "totalPlural=other": "{totalLabel}개 세션 중 {affectedLabel}개에서 이 결정론적 패턴이 발생했습니다."
       }
@@ -1914,7 +2125,9 @@
         "input failureSignals",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countLabel}개, {completedRate}% 완료, 평균 실패 신호 {failureSignals}개"
       }
@@ -1922,8 +2135,14 @@
   ],
   "insights_page_driver_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countLabel}개"
       }
@@ -2169,8 +2388,14 @@
   "settings_embeddings_scanning_hint": "세션 변경 사항을 스캔하는 중입니다 - 전체 작업량은 아직 알 수 없습니다.",
   "settings_embeddings_rate": [
     {
-      "declarations": ["input count", "input rateLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input rateLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "초당 {rateLabel} 텍스트 구간"
       }
@@ -2307,8 +2532,14 @@
   "trash_empty_trash": "휴지통 비우기",
   "trash_msgs": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "메시지 {countLabel}개"
       }
@@ -2423,8 +2654,14 @@
   "settings_image_cleanup_move_empty": "이 선택 항목에 옮길 PNG, JPEG, WebP, GIF 이미지가 없습니다.",
   "settings_image_cleanup_sessions": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel}개 세션 선택됨",
         "countPlural=other": "{countLabel}개 세션 선택됨"
@@ -2433,8 +2670,14 @@
   ],
   "settings_image_cleanup_payloads": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "이미지 페이로드 {countLabel}개",
         "countPlural=other": "이미지 페이로드 {countLabel}개"
@@ -2460,8 +2703,14 @@
   "settings_image_cleanup_applied": "이미지 제거가 완료되었습니다.",
   "settings_image_cleanup_changed": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel}개 세션 변경됨",
         "countPlural=other": "{countLabel}개 세션 변경됨"
@@ -2485,7 +2734,10 @@
         "local payloadsPlural = payloads: plural",
         "local sessionsPlural = sessions: plural"
       ],
-      "selectors": ["payloadsPlural", "sessionsPlural"],
+      "selectors": [
+        "payloadsPlural",
+        "sessionsPlural"
+      ],
       "match": {
         "payloadsPlural=one, sessionsPlural=one": "세션 {sessionsLabel}개에서 이미지 {payloadsLabel}개를 이동했습니다",
         "payloadsPlural=one, sessionsPlural=other": "세션 {sessionsLabel}개에서 이미지 {payloadsLabel}개를 이동했습니다",
@@ -2539,8 +2791,14 @@
   "tool_sequences_no_sequences": "오류나 빈 결과를 반환한 도구 호출이 없습니다.",
   "tool_sequences_sequence_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "시퀀스 {countLabel}개",
         "countPlural=other": "시퀀스 {countLabel}개"
@@ -2567,8 +2825,14 @@
   "tool_sequences_no_input": "기록된 입력이 없습니다.",
   "tool_sequences_byte_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "{countLabel}바이트",
         "countPlural=other": "{countLabel}바이트"
@@ -2579,8 +2843,14 @@
   "tool_sequences_result_unknown": "이 결과는 텍스트가 아니어서 결과를 알 수 없습니다.",
   "tool_sequences_result_unavailable": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "보관된 결과 텍스트 {countLabel}바이트를 여기서 사용할 수 없습니다.",
         "countPlural=other": "보관된 결과 텍스트 {countLabel}바이트를 여기서 사용할 수 없습니다."
@@ -2597,8 +2867,14 @@
   "tool_sequences_flag_tool_switch": "도구 전환",
   "tool_sequences_sequence_calls": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "시퀀스 내 호출 {countLabel}회",
         "countPlural=other": "시퀀스 내 호출 {countLabel}회"
@@ -2607,8 +2883,14 @@
   ],
   "tool_sequences_session_calls": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "세션 내 도구 호출 {countLabel}회",
         "countPlural=other": "세션 내 도구 호출 {countLabel}회"
@@ -2621,8 +2903,14 @@
   "tool_sequences_jump_label": "메시지 {ordinal}: 대화에서 {tool} 호출 열기",
   "tool_sequences_more_calls": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "+{countLabel}개 더",
         "countPlural=other": "+{countLabel}개 더"
@@ -2638,7 +2926,9 @@
         "input to",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "메시지 {from}과 {to} 사이의 호출 {countLabel}회는 표시되지 않습니다.",
         "countPlural=other": "메시지 {from}과 {to} 사이의 호출 {countLabel}회는 표시되지 않습니다."
@@ -2647,8 +2937,14 @@
   ],
   "tool_sequences_calls_in_row": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "연속 호출 {countLabel}회.",
         "countPlural=other": "연속 호출 {countLabel}회."
@@ -2663,7 +2959,9 @@
         "input shownLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "시퀀스 {countLabel}개 중 {shownLabel}개를 표시합니다. 나머지는 세션 후반에 있습니다.",
         "countPlural=other": "시퀀스 {countLabel}개 중 {shownLabel}개를 표시합니다. 나머지는 세션 후반에 있습니다."
@@ -2672,8 +2970,14 @@
   ],
   "tool_sequences_calls_not_shown": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "이 보기에는 시퀀스 내 호출 {countLabel}회가 표시되지 않습니다.",
         "countPlural=other": "이 보기에는 시퀀스 내 호출 {countLabel}회가 표시되지 않습니다."
@@ -2688,7 +2992,9 @@
         "input shownLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "미리보기는 {countLabel}바이트 중 {shownLabel}바이트를 보여 줍니다.",
         "countPlural=other": "미리보기는 {countLabel}바이트 중 {shownLabel}바이트를 보여 줍니다."
@@ -2739,7 +3045,9 @@
         "input keptLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "호출 입력 {countLabel}개가 최대 {keptLabel}바이트로 잘림",
         "countPlural=other": "호출 입력 {countLabel}개가 최대 {keptLabel}바이트로 잘림"
@@ -2754,7 +3062,9 @@
         "input keptLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "호출 결과 {countLabel}개가 최대 {keptLabel}바이트로 잘림",
         "countPlural=other": "호출 결과 {countLabel}개가 최대 {keptLabel}바이트로 잘림"
@@ -2763,8 +3073,14 @@
   ],
   "tool_effectiveness_omission_unretained": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "호출 결과 {countLabel}개가 보존되지 않음",
         "countPlural=other": "호출 결과 {countLabel}개가 보존되지 않음"
@@ -2773,8 +3089,14 @@
   ],
   "tool_effectiveness_omission_no_result": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "결과가 기록되지 않은 호출 {countLabel}개",
         "countPlural=other": "결과가 기록되지 않은 호출 {countLabel}개"
@@ -2789,7 +3111,9 @@
         "input charsLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "메시지 {countLabel}개가 {charsLabel}자 미리보기로 표시됨",
         "countPlural=other": "메시지 {countLabel}개가 {charsLabel}자 미리보기로 표시됨"
@@ -2805,7 +3129,9 @@
         "input currentLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "이 보고서 이후 세션이 변경되었습니다: 모델은 {countLabel}개 호출을 평가했고 현재 세션에는 {currentLabel}개가 있습니다.",
         "countPlural=other": "이 보고서 이후 세션이 변경되었습니다: 모델은 {countLabel}개 호출을 평가했고 현재 세션에는 {currentLabel}개가 있습니다."
@@ -2817,8 +3143,14 @@
   "tool_sequences_jump_call_label": "메시지 {ordinal}, 호출 {callNumber}: 대화에서 {tool} 호출 열기",
   "tool_effectiveness_calls_judged": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "호출 {countLabel}개 평가",
         "countPlural=other": "호출 {countLabel}개 평가"
@@ -2827,8 +3159,14 @@
   ],
   "tool_effectiveness_conclusion_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "결론 {countLabel}개",
         "countPlural=other": "결론 {countLabel}개"
@@ -2837,8 +3175,14 @@
   ],
   "tool_effectiveness_count_helped": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "도움됨 {countLabel}",
         "countPlural=other": "도움됨 {countLabel}"
@@ -2847,8 +3191,14 @@
   ],
   "tool_effectiveness_count_did_not_help": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "도움 안 됨 {countLabel}",
         "countPlural=other": "도움 안 됨 {countLabel}"
@@ -2857,8 +3207,14 @@
   ],
   "tool_effectiveness_count_unknown": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "불분명 {countLabel}",
         "countPlural=other": "불분명 {countLabel}"
@@ -2873,7 +3229,9 @@
         "input citedLabel",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "호출 {countLabel}개 중 {citedLabel}개 인용",
         "countPlural=other": "호출 {countLabel}개 중 {citedLabel}개 인용"
@@ -2883,8 +3241,14 @@
   "tool_effectiveness_select_citation": "인용을 선택하면 호출이 표시됩니다",
   "tool_effectiveness_citation_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "인용 {countLabel}개",
         "countPlural=other": "인용 {countLabel}개"
@@ -2896,8 +3260,14 @@
   "tool_effectiveness_left_out": "모델 입력에서 생략됨",
   "tool_effectiveness_model_saw": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "모델이 본 양 {countLabel}바이트",
         "countPlural=other": "모델이 본 양 {countLabel}바이트"
@@ -2907,8 +3277,14 @@
   "tool_effectiveness_open_session": "세션 열기",
   "tool_effectiveness_message_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "메시지 {countLabel}개",
         "countPlural=other": "메시지 {countLabel}개"
@@ -2933,8 +3309,14 @@
   "analytics_tool_recovery_note": "복구는 이후 호출이 내용을 반환했다는 뜻입니다. 복구율은 시퀀스를 시작한 도구에 귀속됩니다.",
   "analytics_tool_evidence_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countLabel}개"
       }
@@ -2966,8 +3348,14 @@
   "plan_usage_five_hour_share": "Codex 5시간 한도의 {percent}%",
   "plan_usage_credits": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countLabel} 크레딧"
       }
@@ -2981,8 +3369,14 @@
   "capture_tokens_live": "토큰 실시간 수집 ({time} 기준)",
   "capture_turns_not_captured": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "수집되지 않은 턴 {countLabel}개"
       }
@@ -2996,7 +3390,9 @@
         "input time",
         "local countPlural = count: plural"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "수집되지 않은 턴 {countLabel}개, {time} 이전의 턴은 플랜 사용량에 포함됨"
       }
@@ -3005,8 +3401,14 @@
   "status_bar_codex_cloud_waiting": "Codex Cloud: 첫 동기화 대기 중",
   "status_bar_codex_cloud_importing_found": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "Codex Cloud: 가져오는 중, 지금까지 채팅 {countLabel}개 발견"
       }
@@ -3016,8 +3418,14 @@
   "status_bar_codex_cloud_up_to_date": "Codex Cloud: {time} 기준 최신",
   "status_bar_codex_cloud_retrying": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "Codex Cloud: 채팅 {countLabel}개를 가져오지 못함"
       }
@@ -3074,7 +3482,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "다이제스트 {countNumber}개를 생성했습니다"
       }
@@ -3110,7 +3520,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber}개 세션에서 실패"
       }
@@ -3124,7 +3536,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "스캔한 {countNumber}개 세션에서 표시된 항목이 없습니다."
       }
@@ -3146,7 +3560,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countNumber}개 검사"
       }
@@ -3163,7 +3579,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{countNumber}회 발생"
       }
@@ -3176,7 +3594,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "세션 {countNumber}개"
       }
@@ -3199,7 +3619,9 @@
         "local countPlural = count: plural",
         "local countNumber = count: number"
       ],
-      "selectors": ["countPlural"],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "중단 {countNumber}회"
       }
@@ -3269,8 +3691,13 @@
   "meaning_hint": "의미 검색이 꺼져 있습니다",
   "meaning_chunks": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "텍스트 구간",
         "countPlural=other": "텍스트 구간"
@@ -3370,8 +3797,14 @@
   "command_palette_semantic_copy_command": "명령어 복사",
   "transcript_worked_for": [
     {
-      "declarations": ["input count", "input duration", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input duration",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "{duration} 동안 작업 · {count}단계"
       }
@@ -3381,8 +3814,13 @@
   "message_show_less": "접기",
   "transcript_worked_steps": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "작업 {count}단계"
       }
@@ -3390,8 +3828,14 @@
   ],
   "sidebar_row_user_message_count": [
     {
-      "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input countLabel",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=other": "사용자 메시지 {countLabel}개"
       }
@@ -3477,7 +3921,13 @@
   "agentsmeter_refresh_provider": "Refresh {provider}",
   "agentsmeter_retry": "Retry",
   "agentsmeter_period_label": "Period",
-  "agentsmeter_period_today": "Today",
+  "agentsmeter_period_24h": "24h",
+  "agentsmeter_period_24h_long": "최근 24시간",
+  "agentsmeter_day_today": "오늘",
+  "agentsmeter_day_yesterday": "어제",
+  "agentsmeter_back_to_days": "일별 보기로",
+  "agentsmeter_previous_day": "이전 날짜",
+  "agentsmeter_next_day": "다음 날짜",
   "agentsmeter_period_7d": "7d",
   "agentsmeter_period_30d": "30d",
   "agentsmeter_period_7d_long": "7 days",

@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1SessionsByIdToolSequencesPathParameters = {
-  id: string;
-};
+ id: string,
+ }

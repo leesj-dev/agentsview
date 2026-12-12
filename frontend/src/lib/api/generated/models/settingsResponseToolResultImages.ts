@@ -5,11 +5,11 @@
 /**
  * Inline tool-result image retention applied to ingestion after a daemon restart
  */
-export type SettingsResponseToolResultImages =
-  (typeof SettingsResponseToolResultImages)[keyof typeof SettingsResponseToolResultImages];
+export type SettingsResponseToolResultImages = typeof SettingsResponseToolResultImages[keyof typeof SettingsResponseToolResultImages];
+
 
 export const SettingsResponseToolResultImages = {
-  keep: "keep",
-  drop: "drop",
-  offload: "offload",
+  keep: 'keep',
+  drop: 'drop',
+  offload: 'offload',
 } as const;

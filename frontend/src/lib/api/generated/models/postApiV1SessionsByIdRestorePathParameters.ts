@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1SessionsByIdRestorePathParameters = {
-  id: string;
-};
+ id: string,
+ }

@@ -12,7 +12,7 @@ import {
   type UsageSeriesResponse,
 } from "../../api/generated/index.js";
 import { ApiError, generatedErrorMessage } from "../../api/runtime.js";
-import { seriesQuery, type Metric, type Period } from "./tokens.js";
+import { addDays, dateInZone, seriesQuery, type Metric, type Period } from "./tokens.js";
 
 /** Reads older than this are fetched again when the page becomes visible. */
 export const VISIBLE_REFETCH_MS = 60_000;
@@ -37,7 +37,8 @@ export class AgentsMeterStore {
   /** The refresh endpoint is running. */
   refreshing = $state(false);
 
-  period: Period = $state("today");
+  period: Period = $state("24h");
+  focusDay: string | null = $state(null);
   metric: Metric = $state("tokens");
   series: UsageSeriesResponse | null = $state(null);
   seriesError: string | null = $state(null);
@@ -95,7 +96,7 @@ export class AgentsMeterStore {
     this.seriesLoading = true;
     try {
       const response = await UsageService.getApiV1UsageSeries(
-        seriesQuery(this.period, new Date(), this.timezone),
+        seriesQuery(this.period, new Date(), this.timezone, this.focusDay),
       );
       if (request !== this.#seriesRequest) return;
       this.series = response;
@@ -148,9 +149,24 @@ export class AgentsMeterStore {
   }
 
   async setPeriod(period: Period): Promise<void> {
-    if (period === this.period) return;
+    if (period === this.period && this.focusDay === null) return;
     this.period = period;
+    this.focusDay = null;
     await this.loadSeries();
+  }
+
+  async selectDay(day: string | null): Promise<void> {
+    if (day === this.focusDay) return;
+    this.focusDay = day;
+    await this.loadSeries();
+  }
+
+  async stepDay(delta: number): Promise<void> {
+    if (!this.focusDay) return;
+    const next = addDays(this.focusDay, delta);
+    const today = dateInZone(new Date(), this.timezone);
+    if (next > today) return;
+    await this.selectDay(next);
   }
 
   setMetric(metric: Metric): void {

@@ -3,5 +3,5 @@
  */
 
 export type PutApiV1SettingsRemoteByHostsHostPathParameters = {
-  host: string;
-};
+ host: string,
+ }

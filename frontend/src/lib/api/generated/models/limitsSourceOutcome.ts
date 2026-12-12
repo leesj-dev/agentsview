@@ -5,13 +5,14 @@
 /**
  * Result of the last run
  */
-export type LimitsSourceOutcome = (typeof LimitsSourceOutcome)[keyof typeof LimitsSourceOutcome];
+export type LimitsSourceOutcome = typeof LimitsSourceOutcome[keyof typeof LimitsSourceOutcome];
+
 
 export const LimitsSourceOutcome = {
-  off: "off",
-  ok: "ok",
-  no_data: "no_data",
-  config_error: "config_error",
-  failed: "failed",
-  unknown_schema: "unknown_schema",
+  off: 'off',
+  ok: 'ok',
+  no_data: 'no_data',
+  config_error: 'config_error',
+  failed: 'failed',
+  unknown_schema: 'unknown_schema',
 } as const;

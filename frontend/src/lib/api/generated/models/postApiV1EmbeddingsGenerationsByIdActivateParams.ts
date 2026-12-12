@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1EmbeddingsGenerationsByIdActivateParams = {
-  store?: string;
+store?: string;
 };

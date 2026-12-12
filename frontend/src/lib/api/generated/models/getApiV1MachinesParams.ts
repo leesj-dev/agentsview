@@ -3,16 +3,16 @@
  */
 
 export type GetApiV1MachinesParams = {
-  /**
-   * Include one-shot sessions
-   */
-  include_one_shot?: boolean;
-  /**
-   * Include automated sessions
-   */
-  include_automated?: boolean;
-  /**
-   * Exact machine ID or alias, comma-separated IDs or aliases, or a unique whole display label (case-sensitive). Blank means all machines; unknown or ambiguous values return HTTP 400.
-   */
-  machine?: string;
+/**
+ * Include one-shot sessions
+ */
+include_one_shot?: boolean;
+/**
+ * Include automated sessions
+ */
+include_automated?: boolean;
+/**
+ * Exact machine ID or alias, comma-separated IDs or aliases, or a unique whole display label (case-sensitive). Blank means all machines; unknown or ambiguous values return HTTP 400.
+ */
+machine?: string;
 };

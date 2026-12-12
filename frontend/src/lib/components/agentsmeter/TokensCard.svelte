@@ -13,15 +13,19 @@
   import {
     bucketRange,
     bucketSegments,
+    dateInZone,
     formatAxisTick,
+    formatFocusDay,
     formatMetric,
     groupAgents,
     groupModels,
+    hourlyXLabels,
     lastActiveBucket,
     metricValue,
     niceAxis,
     splitBigNumber,
     splitChipRows,
+    tooltipOrigin,
     weekdayLabel,
     type Metric,
     type Period,
@@ -52,15 +56,32 @@
 
   // A new series clears the selection; hovering, focusing or clicking a bar selects it.
   let selected: number | null = $state(null);
+  let pointer: { x: number; y: number } | null = $state(null);
+  let plotW = $state(0);
+  let plotH = $state(0);
+  let tipW = $state(168);
+  let tipH = $state(80);
   $effect(() => {
     void series;
     selected = null;
+    pointer = null;
   });
 
   let focusIndex = $derived(selected ?? Math.max(0, lastActiveBucket(buckets, metric)));
 
-  function pick(i: number): void {
+  function pick(i: number, fromPointer = false): void {
     selected = totals[i]! > 0 ? i : null;
+    if (!fromPointer) pointer = null;
+  }
+
+  function onBarClick(i: number): void {
+    if (kind === "day" && !store.focusDay && buckets[i]) {
+      selected = null;
+      pointer = null;
+      void store.selectDay(buckets[i]!.start.slice(0, 10));
+      return;
+    }
+    pick(i);
   }
 
   let plot: HTMLDivElement | undefined = $state();
@@ -83,6 +104,18 @@
   let tooltip = $derived.by(() => {
     if (selected === null || !bars[selected]) return null;
     const bar = bars[selected]!;
+    const anchor = pointer ?? {
+      x: ((selected + 0.5) / Math.max(1, buckets.length)) * plotW,
+      y: 8,
+    };
+    const pos =
+      plotW > 0 && plotH > 0
+        ? tooltipOrigin(
+            anchor,
+            { width: tipW || 168, height: tipH || 80 },
+            { width: plotW, height: plotH },
+          )
+        : { x: 8, y: 8 };
     return {
       range: bar.range,
       total: formatMetric(bar.total, metric),
@@ -94,7 +127,8 @@
           value: bar.segments[i]!,
         }))
         .filter((row) => row.value > 0),
-      x: ((selected + 0.5) / buckets.length) * 100,
+      x: pos.x,
+      y: pos.y,
     };
   });
 
@@ -105,7 +139,7 @@
   let agentRows = $derived(splitChipRows(agents));
 
   let periodOptions = $derived([
-    { value: "today" as Period, label: m.agentsmeter_period_today() },
+    { value: "24h" as Period, label: desktop ? m.agentsmeter_period_24h_long() : m.agentsmeter_period_24h() },
     { value: "7d" as Period, label: desktop ? m.agentsmeter_period_7d_long() : m.agentsmeter_period_7d() },
     { value: "30d" as Period, label: desktop ? m.agentsmeter_period_30d_long() : m.agentsmeter_period_30d() },
   ]);
@@ -114,9 +148,19 @@
     { value: "cost" as Metric, label: m.agentsmeter_metric_cost() },
   ]);
 
-  // X-axis labels: clock hours for today, weekdays under 7 bars, five dates for 30.
+  let today = $derived(dateInZone(new Date(), store.timezone));
+  let focusDayLabel = $derived(
+    store.focusDay
+      ? formatFocusDay(store.focusDay, today, {
+          today: m.agentsmeter_day_today(),
+          yesterday: m.agentsmeter_day_yesterday(),
+        })
+      : "",
+  );
+
+  // X-axis labels: clock hours for hourly, weekdays under 7 bars, five dates for 30.
   let xLabels = $derived.by(() => {
-    if (kind === "hour") return ["00", "06", "12", "18", "24"];
+    if (kind === "hour") return hourlyXLabels(buckets, store.period === "24h" && !store.focusDay);
     if (buckets.length <= 7) return buckets.map((bucket) => weekdayLabel(bucket.start));
     const last = buckets.length - 1;
     return [0, 1, 2, 3, 4].map((i) =>
@@ -153,6 +197,36 @@
     </div>
   {/if}
 
+  {#if store.focusDay}
+    <div class="day-nav">
+      <button
+        type="button"
+        class="day-back"
+        aria-label={m.agentsmeter_back_to_days()}
+        onclick={() => void store.selectDay(null)}
+      >
+        ‹ {store.period === "7d" ? m.agentsmeter_period_7d() : m.agentsmeter_period_30d()}
+      </button>
+      <div class="day-pager">
+        <button
+          type="button"
+          class="day-step"
+          aria-label={m.agentsmeter_previous_day()}
+          onclick={() => void store.stepDay(-1)}
+        >‹</button>
+        <span class="day-title">{focusDayLabel}</span>
+        <button
+          type="button"
+          class="day-step"
+          aria-label={m.agentsmeter_next_day()}
+          disabled={store.focusDay >= today}
+          onclick={() => void store.stepDay(1)}
+        >›</button>
+      </div>
+      <span aria-hidden="true"></span>
+    </div>
+  {/if}
+
   <div class="headline">
     <div class="big-col">
       <span class="big num">
@@ -177,52 +251,74 @@
     <div
       class="plot"
       bind:this={plot}
+      bind:clientWidth={plotW}
+      bind:clientHeight={plotH}
       role="group"
       aria-label={kind === "hour" ? m.agentsmeter_chart_hourly() : m.agentsmeter_chart_daily()}
-      onmouseleave={() => (selected = null)}
+      onpointermove={(event) => {
+        if (event.pointerType === "touch") return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      }}
+      onmouseleave={() => {
+        selected = null;
+        pointer = null;
+      }}
       onfocusout={(event) => {
         const next = event.relatedTarget;
-        if (!(next instanceof Node) || !event.currentTarget.contains(next)) selected = null;
+        if (!(next instanceof Node) || !event.currentTarget.contains(next)) {
+          selected = null;
+          pointer = null;
+        }
       }}
     >
       <div class="grid" aria-hidden="true">
         <span class="dash"></span><span class="dash"></span><span class="dash"></span><span class="base"></span>
       </div>
-      <div
-        class="bars"
-        style:grid-template-columns={`repeat(${Math.max(1, buckets.length)}, minmax(0, 1fr))`}
-      >
-        {#each bars as bar, i (i)}
-          <button
-            type="button"
-            class="bar"
-            class:faded={selected !== null && selected !== i && bar.total > 0}
-            tabindex={i === focusIndex ? 0 : -1}
-            aria-label={bar.total > 0
-              ? m.agentsmeter_bar_aria({ range: bar.range, total: formatMetric(bar.total, metric) })
-              : m.agentsmeter_bar_none({ range: bar.range })}
-            onmouseenter={() => pick(i)}
-            onfocus={() => pick(i)}
-            onclick={() => pick(i)}
-            onkeydown={(event) => onkeydown(event, i)}
-          >
-            {#each bar.segments as value, g (g)}
-              {#if value > 0}
-                <span
-                  class="seg-fill"
-                  style:height={`${(value / axis.top) * 100}%`}
-                  style:background={grouping.groups[g]?.color}
-                ></span>
-              {/if}
-            {/each}
-          </button>
-        {/each}
-      </div>
+      {#key `${store.period}:${store.focusDay ?? ""}`}
+        <div
+          class="bars"
+          style:grid-template-columns={`repeat(${Math.max(1, buckets.length)}, minmax(0, 1fr))`}
+        >
+          {#each bars as bar, i (i)}
+            <button
+              type="button"
+              class="bar"
+              class:faded={selected !== null && selected !== i && bar.total > 0}
+              tabindex={i === focusIndex ? 0 : -1}
+              aria-label={bar.total > 0
+                ? m.agentsmeter_bar_aria({ range: bar.range, total: formatMetric(bar.total, metric) })
+                : m.agentsmeter_bar_none({ range: bar.range })}
+              onmouseenter={() => pick(i, true)}
+              onfocus={() => pick(i)}
+              onclick={() => onBarClick(i)}
+              onkeydown={(event) => onkeydown(event, i)}
+            >
+              {#each bar.segments as value, g (g)}
+                {#if value > 0}
+                  <span
+                    class="seg-fill"
+                    style:height={`${(value / axis.top) * 100}%`}
+                    style:background={grouping.groups[g]?.color}
+                  ></span>
+                {/if}
+              {/each}
+            </button>
+          {/each}
+        </div>
+      {/key}
       {#if series && series.total.tokens === 0 && series.total.cost === 0}
         <p class="empty">{m.agentsmeter_no_usage()}</p>
       {/if}
       {#if tooltip}
-        <div class="tip" role="status" style:--x={`${tooltip.x}%`}>
+        <div
+          class="tip"
+          role="status"
+          bind:offsetWidth={tipW}
+          bind:offsetHeight={tipH}
+          style:left={`${tooltip.x}px`}
+          style:top={`${tooltip.y}px`}
+        >
           <div class="tip-head num"><span>{tooltip.range}</span><span>{tooltip.total}</span></div>
           {#each tooltip.rows as row (row.index)}
             <div class="tip-row num">
@@ -317,6 +413,66 @@
     font-weight: 600;
     color: var(--am-ink);
     cursor: pointer;
+  }
+
+  .day-nav {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .day-back,
+  .day-step {
+    border: 0;
+    background: transparent;
+    color: var(--am-muted);
+    font: inherit;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .day-back {
+    justify-self: start;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .day-pager {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .day-step {
+    min-width: 28px;
+    min-height: 28px;
+    font-size: 16px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .day-step:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .day-back:hover,
+  .day-step:not(:disabled):hover {
+    color: var(--am-ink);
+    background: var(--am-inset);
+  }
+
+  .day-title {
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 
   .headline {
@@ -457,20 +613,22 @@
 
   .tip {
     position: absolute;
-    top: 0;
-    left: clamp(calc(var(--tip-w) / 2), var(--x), calc(100% - var(--tip-w) / 2));
-    transform: translateX(-50%);
-    width: var(--tip-w);
+    min-width: 144px;
+    max-width: min(220px, calc(100% - 16px));
     box-sizing: border-box;
     border-radius: 14px;
     padding: 10px 12px;
     background: var(--am-tip-bg);
     color: var(--am-tip-ink);
+    border: 1px solid var(--am-tip-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.5);
     display: flex;
     flex-direction: column;
     gap: 5px;
     pointer-events: none;
+    z-index: 2;
   }
 
   .tip-head {
@@ -564,7 +722,7 @@
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     .card {
       padding: 20px 24px;
       gap: 18px;

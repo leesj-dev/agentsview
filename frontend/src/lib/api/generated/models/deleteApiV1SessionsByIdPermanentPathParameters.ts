@@ -3,5 +3,5 @@
  */
 
 export type DeleteApiV1SessionsByIdPermanentPathParameters = {
-  id: string;
-};
+ id: string,
+ }

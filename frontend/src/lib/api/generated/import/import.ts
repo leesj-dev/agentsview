@@ -16,13 +16,13 @@ import type {
   PostApiV1ImportClaudeAiBody,
   PostApiV1ImportClaudeAiParams,
   PostApiV1ImportClaudeAiSyncResultsByIdPathParameters,
-  PostApiV1ImportGeminiAppsBody,
-} from "../models";
+  PostApiV1ImportGeminiAppsBody
+} from '../models';
 
-import { orvalRequest } from "../../runtime.ts";
-import { orvalFetch } from "../../runtime.ts";
+import { orvalRequest } from '../../runtime.ts';
+import { orvalFetch } from '../../runtime.ts';
 
-export const getPostApiV1ImportChatgptUrl = (params?: PostApiV1ImportChatgptParams) => {
+export const getPostApiV1ImportChatgptUrl = (params?: PostApiV1ImportChatgptParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -30,77 +30,81 @@ export const getPostApiV1ImportChatgptUrl = (params?: PostApiV1ImportChatgptPara
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
-        normalizedParams.append(key, v === null ? "null" : String(v));
+        normalizedParams.append(key, v === null ? 'null' : String(v));
       });
       return;
     }
+
+
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/import/chatgpt?${stringifiedParams}`
-    : `/api/v1/import/chatgpt`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/import/chatgpt?${stringifiedParams}` : `/api/v1/import/chatgpt`
+}
 
 /**
  * @summary Import ChatGPT archive
  */
-export const postApiV1ImportChatgpt = async (
-  postApiV1ImportChatgptBody?: PostApiV1ImportChatgptBody,
-  params?: PostApiV1ImportChatgptParams,
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  const formData = new FormData();
-  if (postApiV1ImportChatgptBody?.file !== undefined) {
-    formData.append(`file`, postApiV1ImportChatgptBody.file);
-  }
+export const postApiV1ImportChatgpt = async (postApiV1ImportChatgptBody?: PostApiV1ImportChatgptBody,
+    params?: PostApiV1ImportChatgptParams, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
+    const formData = new FormData();
+if(postApiV1ImportChatgptBody?.file !== undefined) {
+ formData.append(`file`, postApiV1ImportChatgptBody.file);
+ }
 
-  return orvalRequest<Response>(getPostApiV1ImportChatgptUrl(params), {
+  return orvalRequest<Response>(getPostApiV1ImportChatgptUrl(params),
+  {
     ...options,
-    method: "POST",
-    body: formData,
-  });
-};
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
 
 export const getGetApiV1ImportChatgptProjectsUrl = () => {
-  return `/api/v1/import/chatgpt/projects`;
-};
+
+
+
+
+  return `/api/v1/import/chatgpt/projects`
+}
 
 /**
  * @summary List saved ChatGPT Projects
  */
-export const getApiV1ImportChatgptProjects = async (
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<ChatGPTProjectState> => {
-  return orvalFetch<ChatGPTProjectState>(getGetApiV1ImportChatgptProjectsUrl(), {
+export const getApiV1ImportChatgptProjects = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<ChatGPTProjectState> => {
+
+  return orvalFetch<ChatGPTProjectState>(getGetApiV1ImportChatgptProjectsUrl(),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
 
 export const getPostApiV1ImportChatgptProjectsUrl = () => {
-  return `/api/v1/import/chatgpt/projects`;
-};
+
+
+
+
+  return `/api/v1/import/chatgpt/projects`
+}
 
 /**
  * @summary Save a ChatGPT Project
  */
-export const postApiV1ImportChatgptProjects = async (
-  chatGPTProjectSaveInputBody: ChatGPTProjectSaveInputBody,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<ChatGPTProjectConfig> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1ImportChatgptProjects = async (chatGPTProjectSaveInputBody: ChatGPTProjectSaveInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<ChatGPTProjectConfig> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -109,36 +113,35 @@ export const postApiV1ImportChatgptProjects = async (
     }
     return headers;
   };
-  return orvalFetch<ChatGPTProjectConfig>(getPostApiV1ImportChatgptProjectsUrl(), {
+return orvalFetch<ChatGPTProjectConfig>(getPostApiV1ImportChatgptProjectsUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(chatGPTProjectSaveInputBody),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chatGPTProjectSaveInputBody)
+  }
+);}
+
 
 export const getPutApiV1ImportChatgptProjectsSelectionUrl = () => {
-  return `/api/v1/import/chatgpt/projects/selection`;
-};
+
+
+
+
+  return `/api/v1/import/chatgpt/projects/selection`
+}
 
 /**
  * @summary Save the selected ChatGPT Projects
  */
-export const putApiV1ImportChatgptProjectsSelection = async (
-  chatGPTProjectSelectionInputBody: ChatGPTProjectSelectionInputBody,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const putApiV1ImportChatgptProjectsSelection = async (chatGPTProjectSelectionInputBody: ChatGPTProjectSelectionInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -147,34 +150,40 @@ export const putApiV1ImportChatgptProjectsSelection = async (
     }
     return headers;
   };
-  return orvalFetch<void>(getPutApiV1ImportChatgptProjectsSelectionUrl(), {
+return orvalFetch<void>(getPutApiV1ImportChatgptProjectsSelectionUrl(),
+  {
     ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(chatGPTProjectSelectionInputBody),
-  });
-};
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chatGPTProjectSelectionInputBody)
+  }
+);}
 
-export const getDeleteApiV1ImportChatgptProjectsByIdUrl = ({
-  id,
-}: DeleteApiV1ImportChatgptProjectsByIdPathParameters) => {
-  return `/api/v1/import/chatgpt/projects/${encodeURIComponent(String(id))}`;
-};
+
+export const getDeleteApiV1ImportChatgptProjectsByIdUrl = ({ id }: DeleteApiV1ImportChatgptProjectsByIdPathParameters,) => {
+
+
+
+
+  return `/api/v1/import/chatgpt/projects/${encodeURIComponent(String(id))}`
+}
 
 /**
  * @summary Remove a saved ChatGPT Project
  */
-export const deleteApiV1ImportChatgptProjectsById = async (
-  { id }: DeleteApiV1ImportChatgptProjectsByIdPathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  return orvalFetch<void>(getDeleteApiV1ImportChatgptProjectsByIdUrl({ id }), {
-    ...options,
-    method: "DELETE",
-  });
-};
+export const deleteApiV1ImportChatgptProjectsById = async ({ id }: DeleteApiV1ImportChatgptProjectsByIdPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
 
-export const getPostApiV1ImportClaudeAiUrl = (params?: PostApiV1ImportClaudeAiParams) => {
+  return orvalFetch<void>(getDeleteApiV1ImportChatgptProjectsByIdUrl({ id }),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getPostApiV1ImportClaudeAiUrl = (params?: PostApiV1ImportClaudeAiParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -182,80 +191,82 @@ export const getPostApiV1ImportClaudeAiUrl = (params?: PostApiV1ImportClaudeAiPa
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
-        normalizedParams.append(key, v === null ? "null" : String(v));
+        normalizedParams.append(key, v === null ? 'null' : String(v));
       });
       return;
     }
+
+
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/import/claude-ai?${stringifiedParams}`
-    : `/api/v1/import/claude-ai`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/import/claude-ai?${stringifiedParams}` : `/api/v1/import/claude-ai`
+}
 
 /**
  * @summary Import Claude.ai archive
  */
-export const postApiV1ImportClaudeAi = async (
-  postApiV1ImportClaudeAiBody?: PostApiV1ImportClaudeAiBody,
-  params?: PostApiV1ImportClaudeAiParams,
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  const formData = new FormData();
-  if (postApiV1ImportClaudeAiBody?.file !== undefined) {
-    formData.append(`file`, postApiV1ImportClaudeAiBody.file);
-  }
+export const postApiV1ImportClaudeAi = async (postApiV1ImportClaudeAiBody?: PostApiV1ImportClaudeAiBody,
+    params?: PostApiV1ImportClaudeAiParams, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
+    const formData = new FormData();
+if(postApiV1ImportClaudeAiBody?.file !== undefined) {
+ formData.append(`file`, postApiV1ImportClaudeAiBody.file);
+ }
 
-  return orvalRequest<Response>(getPostApiV1ImportClaudeAiUrl(params), {
+  return orvalRequest<Response>(getPostApiV1ImportClaudeAiUrl(params),
+  {
     ...options,
-    method: "POST",
-    body: formData,
-  });
-};
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
 
 export const getGetApiV1ImportClaudeAiChromeUrl = () => {
-  return `/api/v1/import/claude-ai/chrome`;
-};
+
+
+
+
+  return `/api/v1/import/claude-ai/chrome`
+}
 
 /**
  * @summary Get Chrome Sync status
  */
-export const getApiV1ImportClaudeAiChrome = async (
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<ChromeStatusOutputBody> => {
-  return orvalFetch<ChromeStatusOutputBody>(getGetApiV1ImportClaudeAiChromeUrl(), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1ImportClaudeAiChrome = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<ChromeStatusOutputBody> => {
 
-export const getPostApiV1ImportClaudeAiSyncResultsByIdUrl = ({
-  id,
-}: PostApiV1ImportClaudeAiSyncResultsByIdPathParameters) => {
-  return `/api/v1/import/claude-ai/sync/results/${encodeURIComponent(String(id))}`;
-};
+  return orvalFetch<ChromeStatusOutputBody>(getGetApiV1ImportClaudeAiChromeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getPostApiV1ImportClaudeAiSyncResultsByIdUrl = ({ id }: PostApiV1ImportClaudeAiSyncResultsByIdPathParameters,) => {
+
+
+
+
+  return `/api/v1/import/claude-ai/sync/results/${encodeURIComponent(String(id))}`
+}
 
 /**
  * @summary Answer Claude.ai browser fetch
  */
-export const postApiV1ImportClaudeAiSyncResultsById = async (
-  { id }: PostApiV1ImportClaudeAiSyncResultsByIdPathParameters,
-  browserSyncResultInputBody: BrowserSyncResultInputBody,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1ImportClaudeAiSyncResultsById = async ({ id }: PostApiV1ImportClaudeAiSyncResultsByIdPathParameters,
+    browserSyncResultInputBody: BrowserSyncResultInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -264,66 +275,72 @@ export const postApiV1ImportClaudeAiSyncResultsById = async (
     }
     return headers;
   };
-  return orvalFetch<void>(getPostApiV1ImportClaudeAiSyncResultsByIdUrl({ id }), {
+return orvalFetch<void>(getPostApiV1ImportClaudeAiSyncResultsByIdUrl({ id }),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(browserSyncResultInputBody),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(browserSyncResultInputBody)
+  }
+);}
+
 
 export const getPostApiV1ImportGeminiAppsUrl = () => {
-  return `/api/v1/import/gemini-apps`;
-};
+
+
+
+
+  return `/api/v1/import/gemini-apps`
+}
 
 /**
  * @summary Import Gemini Apps Takeout archive
  */
-export const postApiV1ImportGeminiApps = async (
-  postApiV1ImportGeminiAppsBody?: PostApiV1ImportGeminiAppsBody,
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  const formData = new FormData();
-  if (postApiV1ImportGeminiAppsBody?.file !== undefined) {
-    postApiV1ImportGeminiAppsBody?.file.forEach((value) => formData.append(`file`, value));
-  }
+export const postApiV1ImportGeminiApps = async (postApiV1ImportGeminiAppsBody?: PostApiV1ImportGeminiAppsBody, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
+    const formData = new FormData();
+if(postApiV1ImportGeminiAppsBody?.file !== undefined) {
+ postApiV1ImportGeminiAppsBody?.file.forEach(value => formData.append(`file`, value));
+ }
 
-  return orvalRequest<Response>(getPostApiV1ImportGeminiAppsUrl(), {
+  return orvalRequest<Response>(getPostApiV1ImportGeminiAppsUrl(),
+  {
     ...options,
-    method: "POST",
-    body: formData,
-  });
-};
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
 
-export const getPostApiV1ImportByPlatformSyncUrl = (
-  { platform }: PostApiV1ImportByPlatformSyncPathParameters,
-  params?: PostApiV1ImportByPlatformSyncParams,
-) => {
+
+export const getPostApiV1ImportByPlatformSyncUrl = ({ platform }: PostApiV1ImportByPlatformSyncPathParameters,
+    params?: PostApiV1ImportByPlatformSyncParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/import/${encodeURIComponent(String(platform))}/sync?${stringifiedParams}`
-    : `/api/v1/import/${encodeURIComponent(String(platform))}/sync`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/import/${encodeURIComponent(String(platform))}/sync?${stringifiedParams}` : `/api/v1/import/${encodeURIComponent(String(platform))}/sync`
+}
 
 /**
  * @summary Sync browser conversations
  */
-export const postApiV1ImportByPlatformSync = async (
-  { platform }: PostApiV1ImportByPlatformSyncPathParameters,
-  params?: PostApiV1ImportByPlatformSyncParams,
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  return orvalRequest<Response>(getPostApiV1ImportByPlatformSyncUrl({ platform }, params), {
+export const postApiV1ImportByPlatformSync = async ({ platform }: PostApiV1ImportByPlatformSyncPathParameters,
+    params?: PostApiV1ImportByPlatformSyncParams, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
+
+  return orvalRequest<Response>(getPostApiV1ImportByPlatformSyncUrl({ platform },params),
+  {
     ...options,
-    method: "POST",
-  });
-};
+    method: 'POST'
+
+
+  }
+);}
+
+

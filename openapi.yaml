@@ -29103,6 +29103,16 @@ paths:
               - hour
               - day
             type: string
+        - description: Trailing hours ending at the current hour (hourly bucket only)
+          explode: false
+          in: query
+          name: hours
+          schema:
+            description: Trailing hours ending at the current hour (hourly bucket only)
+            format: int64
+            maximum: 168
+            minimum: 1
+            type: integer
       responses:
         "200":
           content:

@@ -154,6 +154,8 @@ func TestUsageSeriesDefaultsAndValidation(t *testing.T) {
 
 	for _, query := range []string{
 		"bucket=week",
+		"bucket=day&hours=24",
+		"bucket=hour&hours=24&from=2026-12-11",
 		"bucket=hour&from=2026-12-01&to=2026-12-20",
 		"bucket=day&from=2025-01-01&to=2026-12-20",
 		"from=2026-12-12&to=2026-12-01",
@@ -163,4 +165,29 @@ func TestUsageSeriesDefaultsAndValidation(t *testing.T) {
 		w := te.get(t, "/api/v1/usage/series?"+query)
 		assert.Equal(t, http.StatusBadRequest, w.Code, "%s: %s", query, w.Body.String())
 	}
+}
+
+func TestUsageSeriesTrailingHours(t *testing.T) {
+	te := setup(t)
+	now := time.Now().UTC().Truncate(time.Hour)
+	inWindow := now.Add(-2 * time.Hour).Format(time.RFC3339)
+	outsideWindow := now.Add(-30 * time.Hour).Format(time.RFC3339)
+	te.seedSession(t, "s-24h", "proj", 2, func(s *db.Session) { s.Agent = "claude" })
+	require.NoError(t, te.db.ReplaceSessionMessages(t.Context(), "s-24h", []db.Message{
+		{
+			SessionID: "s-24h", Ordinal: 0, Role: "assistant", Content: "reply",
+			ContentLength: 5, Timestamp: inWindow, Model: "model-a",
+			TokenUsage: jsontext.Value(`{"input_tokens":100,"output_tokens":50}`),
+		},
+		{
+			SessionID: "s-24h", Ordinal: 1, Role: "assistant", Content: "reply",
+			ContentLength: 5, Timestamp: outsideWindow, Model: "model-a",
+			TokenUsage: jsontext.Value(`{"input_tokens":900,"output_tokens":0}`),
+		},
+	}))
+
+	got := getSeries(t, te, "bucket=hour&hours=24&timezone=UTC&include_automated=true")
+	require.Len(t, got.Buckets, 24)
+	assert.Equal(t, 150, got.Total.Tokens)
+	assert.Equal(t, 150, got.Buckets[21].Tokens)
 }

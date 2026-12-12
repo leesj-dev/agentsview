@@ -4,8 +4,8 @@
 
 export interface EmbeddingsSetupInputBody {
   /**
-   * Download size the user saw; a larger download is declined
-   * @minimum 0
-   */
+     * Download size the user saw; a larger download is declined
+     * @minimum 0
+     */
   approved_bytes?: number;
 }

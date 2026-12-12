@@ -3,8 +3,8 @@
  */
 
 export type GetApiV1PinsParams = {
-  /**
-   * Filter by project
-   */
-  project?: string;
+/**
+ * Filter by project
+ */
+project?: string;
 };

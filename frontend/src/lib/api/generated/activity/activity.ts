@@ -5,73 +5,71 @@ import type {
   ActivityReportSessionsResponse,
   GetApiV1ActivityReportByReportIdSessionsParams,
   GetApiV1ActivityReportByReportIdSessionsPathParameters,
-  GetApiV1ActivityReportParams,
-} from "../models";
+  GetApiV1ActivityReportParams
+} from '../models';
 
-import { orvalRequest } from "../../runtime.ts";
-import { orvalFetch } from "../../runtime.ts";
+import { orvalRequest } from '../../runtime.ts';
+import { orvalFetch } from '../../runtime.ts';
 
-export const getGetApiV1ActivityReportUrl = (params?: GetApiV1ActivityReportParams) => {
+export const getGetApiV1ActivityReportUrl = (params?: GetApiV1ActivityReportParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/activity/report?${stringifiedParams}`
-    : `/api/v1/activity/report`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/activity/report?${stringifiedParams}` : `/api/v1/activity/report`
+}
 
 /**
  * @summary Get activity report
  */
-export const getApiV1ActivityReport = async (
-  params?: GetApiV1ActivityReportParams,
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  return orvalRequest<Response>(getGetApiV1ActivityReportUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1ActivityReport = async (params?: GetApiV1ActivityReportParams, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
 
-export const getGetApiV1ActivityReportByReportIdSessionsUrl = (
-  { reportId }: GetApiV1ActivityReportByReportIdSessionsPathParameters,
-  params?: GetApiV1ActivityReportByReportIdSessionsParams,
-) => {
+  return orvalRequest<Response>(getGetApiV1ActivityReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getGetApiV1ActivityReportByReportIdSessionsUrl = ({ reportId }: GetApiV1ActivityReportByReportIdSessionsPathParameters,
+    params?: GetApiV1ActivityReportByReportIdSessionsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/activity/report/${encodeURIComponent(String(reportId))}/sessions?${stringifiedParams}`
-    : `/api/v1/activity/report/${encodeURIComponent(String(reportId))}/sessions`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/activity/report/${encodeURIComponent(String(reportId))}/sessions?${stringifiedParams}` : `/api/v1/activity/report/${encodeURIComponent(String(reportId))}/sessions`
+}
 
 /**
  * @summary Page activity report sessions
  */
-export const getApiV1ActivityReportByReportIdSessions = async (
-  { reportId }: GetApiV1ActivityReportByReportIdSessionsPathParameters,
-  params?: GetApiV1ActivityReportByReportIdSessionsParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<ActivityReportSessionsResponse> => {
-  return orvalFetch<ActivityReportSessionsResponse>(
-    getGetApiV1ActivityReportByReportIdSessionsUrl({ reportId }, params),
-    {
-      ...options,
-      method: "GET",
-    },
-  );
-};
+export const getApiV1ActivityReportByReportIdSessions = async ({ reportId }: GetApiV1ActivityReportByReportIdSessionsPathParameters,
+    params?: GetApiV1ActivityReportByReportIdSessionsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ActivityReportSessionsResponse> => {
+
+  return orvalFetch<ActivityReportSessionsResponse>(getGetApiV1ActivityReportByReportIdSessionsUrl({ reportId },params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+

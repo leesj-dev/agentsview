@@ -21,34 +21,31 @@ import type {
   GetApiV1FrictionFindingsParams,
   GetApiV1FrictionPatternsParams,
   PostApiV1FrictionPatternsByFingerprintIssuePathParameters,
-  PutApiV1FrictionPatternsByFingerprintIssuePathParameters,
-} from "../models";
+  PutApiV1FrictionPatternsByFingerprintIssuePathParameters
+} from '../models';
 
-import { orvalFetch } from "../../runtime.ts";
-import { orvalRequest } from "../../runtime.ts";
+import { orvalFetch } from '../../runtime.ts';
+import { orvalRequest } from '../../runtime.ts';
 
 export const getPostApiV1DiagnosticsUrl = () => {
-  return `/api/v1/diagnostics`;
-};
+
+
+
+
+  return `/api/v1/diagnostics`
+}
 
 /**
  * @summary Append a diagnostic
  */
-export const postApiV1Diagnostics = async (
-  diagnosticAppendInputBody: DiagnosticAppendInputBody,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DbDiagnosticEvent> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1Diagnostics = async (diagnosticAppendInputBody: DiagnosticAppendInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<DbDiagnosticEvent> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -57,183 +54,195 @@ export const postApiV1Diagnostics = async (
     }
     return headers;
   };
-  return orvalFetch<DbDiagnosticEvent>(getPostApiV1DiagnosticsUrl(), {
+return orvalFetch<DbDiagnosticEvent>(getPostApiV1DiagnosticsUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(diagnosticAppendInputBody),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(diagnosticAppendInputBody)
+  }
+);}
 
-export const getGetApiV1FrictionDigestsUrl = (params?: GetApiV1FrictionDigestsParams) => {
+
+export const getGetApiV1FrictionDigestsUrl = (params?: GetApiV1FrictionDigestsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/friction/digests?${stringifiedParams}`
-    : `/api/v1/friction/digests`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/friction/digests?${stringifiedParams}` : `/api/v1/friction/digests`
+}
 
 /**
  * @summary List friction digests
  */
-export const getApiV1FrictionDigests = async (
-  params?: GetApiV1FrictionDigestsParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<FrictionDigestsResponse> => {
-  return orvalFetch<FrictionDigestsResponse>(getGetApiV1FrictionDigestsUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1FrictionDigests = async (params?: GetApiV1FrictionDigestsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<FrictionDigestsResponse> => {
 
-export const getGetApiV1FrictionDigestsByDateUrl = ({
-  date,
-}: GetApiV1FrictionDigestsByDatePathParameters) => {
-  return `/api/v1/friction/digests/${encodeURIComponent(String(date))}`;
-};
+  return orvalFetch<FrictionDigestsResponse>(getGetApiV1FrictionDigestsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getGetApiV1FrictionDigestsByDateUrl = ({ date }: GetApiV1FrictionDigestsByDatePathParameters,) => {
+
+
+
+
+  return `/api/v1/friction/digests/${encodeURIComponent(String(date))}`
+}
 
 /**
  * @summary Get friction digest
  */
-export const getApiV1FrictionDigestsByDate = async (
-  { date }: GetApiV1FrictionDigestsByDatePathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<FrictionDigestResponse> => {
-  return orvalFetch<FrictionDigestResponse>(getGetApiV1FrictionDigestsByDateUrl({ date }), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1FrictionDigestsByDate = async ({ date }: GetApiV1FrictionDigestsByDatePathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<FrictionDigestResponse> => {
 
-export const getGetApiV1FrictionDigestsByDateMdUrl = ({
-  date,
-}: GetApiV1FrictionDigestsByDateMdPathParameters) => {
-  return `/api/v1/friction/digests/${encodeURIComponent(String(date))}/md`;
-};
+  return orvalFetch<FrictionDigestResponse>(getGetApiV1FrictionDigestsByDateUrl({ date }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getGetApiV1FrictionDigestsByDateMdUrl = ({ date }: GetApiV1FrictionDigestsByDateMdPathParameters,) => {
+
+
+
+
+  return `/api/v1/friction/digests/${encodeURIComponent(String(date))}/md`
+}
 
 /**
  * @summary Get friction digest as Markdown
  */
-export const getApiV1FrictionDigestsByDateMd = async (
-  { date }: GetApiV1FrictionDigestsByDateMdPathParameters,
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  return orvalRequest<Response>(getGetApiV1FrictionDigestsByDateMdUrl({ date }), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1FrictionDigestsByDateMd = async ({ date }: GetApiV1FrictionDigestsByDateMdPathParameters, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
 
-export const getGetApiV1FrictionFindingsUrl = (params?: GetApiV1FrictionFindingsParams) => {
+  return orvalRequest<Response>(getGetApiV1FrictionDigestsByDateMdUrl({ date }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getGetApiV1FrictionFindingsUrl = (params?: GetApiV1FrictionFindingsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/friction/findings?${stringifiedParams}`
-    : `/api/v1/friction/findings`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/friction/findings?${stringifiedParams}` : `/api/v1/friction/findings`
+}
 
 /**
  * @summary List friction findings
  */
-export const getApiV1FrictionFindings = async (
-  params?: GetApiV1FrictionFindingsParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<FrictionFindingsResponse> => {
-  return orvalFetch<FrictionFindingsResponse>(getGetApiV1FrictionFindingsUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1FrictionFindings = async (params?: GetApiV1FrictionFindingsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<FrictionFindingsResponse> => {
 
-export const getGetApiV1FrictionPatternsUrl = (params?: GetApiV1FrictionPatternsParams) => {
+  return orvalFetch<FrictionFindingsResponse>(getGetApiV1FrictionFindingsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getGetApiV1FrictionPatternsUrl = (params?: GetApiV1FrictionPatternsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/friction/patterns?${stringifiedParams}`
-    : `/api/v1/friction/patterns`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/friction/patterns?${stringifiedParams}` : `/api/v1/friction/patterns`
+}
 
 /**
  * @summary List friction patterns
  */
-export const getApiV1FrictionPatterns = async (
-  params?: GetApiV1FrictionPatternsParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<FrictionPatternsResponse> => {
-  return orvalFetch<FrictionPatternsResponse>(getGetApiV1FrictionPatternsUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1FrictionPatterns = async (params?: GetApiV1FrictionPatternsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<FrictionPatternsResponse> => {
 
-export const getDeleteApiV1FrictionPatternsByFingerprintIssueUrl = ({
-  fingerprint,
-}: DeleteApiV1FrictionPatternsByFingerprintIssuePathParameters) => {
-  return `/api/v1/friction/patterns/${encodeURIComponent(String(fingerprint))}/issue`;
-};
+  return orvalFetch<FrictionPatternsResponse>(getGetApiV1FrictionPatternsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getDeleteApiV1FrictionPatternsByFingerprintIssueUrl = ({ fingerprint }: DeleteApiV1FrictionPatternsByFingerprintIssuePathParameters,) => {
+
+
+
+
+  return `/api/v1/friction/patterns/${encodeURIComponent(String(fingerprint))}/issue`
+}
 
 /**
  * @summary Remove a friction pattern's Kata issue link
  */
-export const deleteApiV1FrictionPatternsByFingerprintIssue = async (
-  { fingerprint }: DeleteApiV1FrictionPatternsByFingerprintIssuePathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  return orvalFetch<void>(getDeleteApiV1FrictionPatternsByFingerprintIssueUrl({ fingerprint }), {
-    ...options,
-    method: "DELETE",
-  });
-};
+export const deleteApiV1FrictionPatternsByFingerprintIssue = async ({ fingerprint }: DeleteApiV1FrictionPatternsByFingerprintIssuePathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
 
-export const getPostApiV1FrictionPatternsByFingerprintIssueUrl = ({
-  fingerprint,
-}: PostApiV1FrictionPatternsByFingerprintIssuePathParameters) => {
-  return `/api/v1/friction/patterns/${encodeURIComponent(String(fingerprint))}/issue`;
-};
+  return orvalFetch<void>(getDeleteApiV1FrictionPatternsByFingerprintIssueUrl({ fingerprint }),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getPostApiV1FrictionPatternsByFingerprintIssueUrl = ({ fingerprint }: PostApiV1FrictionPatternsByFingerprintIssuePathParameters,) => {
+
+
+
+
+  return `/api/v1/friction/patterns/${encodeURIComponent(String(fingerprint))}/issue`
+}
 
 /**
  * @summary File a friction pattern to Kata
  */
-export const postApiV1FrictionPatternsByFingerprintIssue = async (
-  { fingerprint }: PostApiV1FrictionPatternsByFingerprintIssuePathParameters,
-  frictionFileInputBody: FrictionFileInputBody,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<FrictionFileResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1FrictionPatternsByFingerprintIssue = async ({ fingerprint }: PostApiV1FrictionPatternsByFingerprintIssuePathParameters,
+    frictionFileInputBody: FrictionFileInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<FrictionFileResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -242,42 +251,36 @@ export const postApiV1FrictionPatternsByFingerprintIssue = async (
     }
     return headers;
   };
-  return orvalFetch<FrictionFileResponse>(
-    getPostApiV1FrictionPatternsByFingerprintIssueUrl({ fingerprint }),
-    {
-      ...options,
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-      body: JSON.stringify(frictionFileInputBody),
-    },
-  );
-};
+return orvalFetch<FrictionFileResponse>(getPostApiV1FrictionPatternsByFingerprintIssueUrl({ fingerprint }),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(frictionFileInputBody)
+  }
+);}
 
-export const getPutApiV1FrictionPatternsByFingerprintIssueUrl = ({
-  fingerprint,
-}: PutApiV1FrictionPatternsByFingerprintIssuePathParameters) => {
-  return `/api/v1/friction/patterns/${encodeURIComponent(String(fingerprint))}/issue`;
-};
+
+export const getPutApiV1FrictionPatternsByFingerprintIssueUrl = ({ fingerprint }: PutApiV1FrictionPatternsByFingerprintIssuePathParameters,) => {
+
+
+
+
+  return `/api/v1/friction/patterns/${encodeURIComponent(String(fingerprint))}/issue`
+}
 
 /**
  * @summary Link a friction pattern to a Kata issue
  */
-export const putApiV1FrictionPatternsByFingerprintIssue = async (
-  { fingerprint }: PutApiV1FrictionPatternsByFingerprintIssuePathParameters,
-  frictionLinkInputBody: FrictionLinkInputBody,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<FrictionLinkResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const putApiV1FrictionPatternsByFingerprintIssue = async ({ fingerprint }: PutApiV1FrictionPatternsByFingerprintIssuePathParameters,
+    frictionLinkInputBody: FrictionLinkInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<FrictionLinkResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -286,39 +289,35 @@ export const putApiV1FrictionPatternsByFingerprintIssue = async (
     }
     return headers;
   };
-  return orvalFetch<FrictionLinkResponse>(
-    getPutApiV1FrictionPatternsByFingerprintIssueUrl({ fingerprint }),
-    {
-      ...options,
-      method: "PUT",
-      headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-      body: JSON.stringify(frictionLinkInputBody),
-    },
-  );
-};
+return orvalFetch<FrictionLinkResponse>(getPutApiV1FrictionPatternsByFingerprintIssueUrl({ fingerprint }),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(frictionLinkInputBody)
+  }
+);}
+
 
 export const getPostApiV1FrictionRunUrl = () => {
-  return `/api/v1/friction/run`;
-};
+
+
+
+
+  return `/api/v1/friction/run`
+}
 
 /**
  * @summary Run friction review
  */
-export const postApiV1FrictionRun = async (
-  frictionRunRequest: FrictionRunRequest,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<FrictionRunResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1FrictionRun = async (frictionRunRequest: FrictionRunRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<FrictionRunResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -327,10 +326,13 @@ export const postApiV1FrictionRun = async (
     }
     return headers;
   };
-  return orvalFetch<FrictionRunResponse>(getPostApiV1FrictionRunUrl(), {
+return orvalFetch<FrictionRunResponse>(getPostApiV1FrictionRunUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(frictionRunRequest),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(frictionRunRequest)
+  }
+);}
+
+

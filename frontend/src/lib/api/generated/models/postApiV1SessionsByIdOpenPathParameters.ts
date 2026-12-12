@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1SessionsByIdOpenPathParameters = {
-  id: string;
-};
+ id: string,
+ }

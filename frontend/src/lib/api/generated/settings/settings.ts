@@ -27,49 +27,53 @@ import type {
   WorktreeMappingsResponse,
   WorktreeReclassificationApplyRequest,
   WorktreeReclassificationApplyResponse,
-  WorktreeReclassificationRequest,
-} from "../models";
+  WorktreeReclassificationRequest
+} from '../models';
 
-import { orvalFetch } from "../../runtime.ts";
+import { orvalFetch } from '../../runtime.ts';
 
 export const getGetApiV1SettingsUrl = () => {
-  return `/api/v1/settings`;
-};
+
+
+
+
+  return `/api/v1/settings`
+}
 
 /**
  * @summary Get settings
  */
-export const getApiV1Settings = async (
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<SettingsResponse> => {
-  return orvalFetch<SettingsResponse>(getGetApiV1SettingsUrl(), {
+export const getApiV1Settings = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsResponse> => {
+
+  return orvalFetch<SettingsResponse>(getGetApiV1SettingsUrl(),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
 
 export const getPutApiV1SettingsUrl = () => {
-  return `/api/v1/settings`;
-};
+
+
+
+
+  return `/api/v1/settings`
+}
 
 /**
  * @summary Update settings
  */
-export const putApiV1Settings = async (
-  settingsUpdateRequest: SettingsUpdateRequest,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<SettingsResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const putApiV1Settings = async (settingsUpdateRequest: SettingsUpdateRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -78,55 +82,59 @@ export const putApiV1Settings = async (
     }
     return headers;
   };
-  return orvalFetch<SettingsResponse>(getPutApiV1SettingsUrl(), {
+return orvalFetch<SettingsResponse>(getPutApiV1SettingsUrl(),
+  {
     ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(settingsUpdateRequest),
-  });
-};
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(settingsUpdateRequest)
+  }
+);}
+
 
 export const getGetApiV1SettingsDevicesUrl = () => {
-  return `/api/v1/settings/devices`;
-};
+
+
+
+
+  return `/api/v1/settings/devices`
+}
 
 /**
  * @summary List devices and remote hosts
  */
-export const getApiV1SettingsDevices = async (
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DevicesResponse> => {
-  return orvalFetch<DevicesResponse>(getGetApiV1SettingsDevicesUrl(), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1SettingsDevices = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<DevicesResponse> => {
 
-export const getPutApiV1SettingsDevicesByIdLabelUrl = ({
-  id,
-}: PutApiV1SettingsDevicesByIdLabelPathParameters) => {
-  return `/api/v1/settings/devices/${encodeURIComponent(String(id))}/label`;
-};
+  return orvalFetch<DevicesResponse>(getGetApiV1SettingsDevicesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getPutApiV1SettingsDevicesByIdLabelUrl = ({ id }: PutApiV1SettingsDevicesByIdLabelPathParameters,) => {
+
+
+
+
+  return `/api/v1/settings/devices/${encodeURIComponent(String(id))}/label`
+}
 
 /**
  * @summary Update device display label
  */
-export const putApiV1SettingsDevicesByIdLabel = async (
-  { id }: PutApiV1SettingsDevicesByIdLabelPathParameters,
-  deviceLabelUpdateInputBody: DeviceLabelUpdateInputBody,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DevicesResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const putApiV1SettingsDevicesByIdLabel = async ({ id }: PutApiV1SettingsDevicesByIdLabelPathParameters,
+    deviceLabelUpdateInputBody: DeviceLabelUpdateInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<DevicesResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -135,36 +143,35 @@ export const putApiV1SettingsDevicesByIdLabel = async (
     }
     return headers;
   };
-  return orvalFetch<DevicesResponse>(getPutApiV1SettingsDevicesByIdLabelUrl({ id }), {
+return orvalFetch<DevicesResponse>(getPutApiV1SettingsDevicesByIdLabelUrl({ id }),
+  {
     ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(deviceLabelUpdateInputBody),
-  });
-};
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(deviceLabelUpdateInputBody)
+  }
+);}
+
 
 export const getPostApiV1SettingsRemoteHostsUrl = () => {
-  return `/api/v1/settings/remote-hosts`;
-};
+
+
+
+
+  return `/api/v1/settings/remote-hosts`
+}
 
 /**
  * @summary Add remote host
  */
-export const postApiV1SettingsRemoteHosts = async (
-  remoteHostSpec: RemoteHostSpec,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DevicesResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1SettingsRemoteHosts = async (remoteHostSpec: RemoteHostSpec, options?: Parameters<typeof orvalFetch>[1]): Promise<DevicesResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -173,36 +180,35 @@ export const postApiV1SettingsRemoteHosts = async (
     }
     return headers;
   };
-  return orvalFetch<DevicesResponse>(getPostApiV1SettingsRemoteHostsUrl(), {
+return orvalFetch<DevicesResponse>(getPostApiV1SettingsRemoteHostsUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(remoteHostSpec),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteHostSpec)
+  }
+);}
+
 
 export const getPostApiV1SettingsRemoteHostsTestUrl = () => {
-  return `/api/v1/settings/remote-hosts/test`;
-};
+
+
+
+
+  return `/api/v1/settings/remote-hosts/test`
+}
 
 /**
  * @summary Test remote host connection
  */
-export const postApiV1SettingsRemoteHostsTest = async (
-  remoteHostSpec: RemoteHostSpec,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<RemoteHostTestResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1SettingsRemoteHostsTest = async (remoteHostSpec: RemoteHostSpec, options?: Parameters<typeof orvalFetch>[1]): Promise<RemoteHostTestResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -211,58 +217,59 @@ export const postApiV1SettingsRemoteHostsTest = async (
     }
     return headers;
   };
-  return orvalFetch<RemoteHostTestResponse>(getPostApiV1SettingsRemoteHostsTestUrl(), {
+return orvalFetch<RemoteHostTestResponse>(getPostApiV1SettingsRemoteHostsTestUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(remoteHostSpec),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteHostSpec)
+  }
+);}
 
-export const getDeleteApiV1SettingsRemoteByHostsHostUrl = ({
-  host,
-}: DeleteApiV1SettingsRemoteByHostsHostPathParameters) => {
-  return `/api/v1/settings/remote-hosts/${encodeURIComponent(String(host))}`;
-};
+
+export const getDeleteApiV1SettingsRemoteByHostsHostUrl = ({ host }: DeleteApiV1SettingsRemoteByHostsHostPathParameters,) => {
+
+
+
+
+  return `/api/v1/settings/remote-hosts/${encodeURIComponent(String(host))}`
+}
 
 /**
  * @summary Delete remote host
  */
-export const deleteApiV1SettingsRemoteByHostsHost = async (
-  { host }: DeleteApiV1SettingsRemoteByHostsHostPathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DevicesResponse> => {
-  return orvalFetch<DevicesResponse>(getDeleteApiV1SettingsRemoteByHostsHostUrl({ host }), {
-    ...options,
-    method: "DELETE",
-  });
-};
+export const deleteApiV1SettingsRemoteByHostsHost = async ({ host }: DeleteApiV1SettingsRemoteByHostsHostPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<DevicesResponse> => {
 
-export const getPutApiV1SettingsRemoteByHostsHostUrl = ({
-  host,
-}: PutApiV1SettingsRemoteByHostsHostPathParameters) => {
-  return `/api/v1/settings/remote-hosts/${encodeURIComponent(String(host))}`;
-};
+  return orvalFetch<DevicesResponse>(getDeleteApiV1SettingsRemoteByHostsHostUrl({ host }),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getPutApiV1SettingsRemoteByHostsHostUrl = ({ host }: PutApiV1SettingsRemoteByHostsHostPathParameters,) => {
+
+
+
+
+  return `/api/v1/settings/remote-hosts/${encodeURIComponent(String(host))}`
+}
 
 /**
  * @summary Update remote host
  */
-export const putApiV1SettingsRemoteByHostsHost = async (
-  { host }: PutApiV1SettingsRemoteByHostsHostPathParameters,
-  remoteHostSpec: RemoteHostSpec,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DevicesResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const putApiV1SettingsRemoteByHostsHost = async ({ host }: PutApiV1SettingsRemoteByHostsHostPathParameters,
+    remoteHostSpec: RemoteHostSpec, options?: Parameters<typeof orvalFetch>[1]): Promise<DevicesResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -271,61 +278,59 @@ export const putApiV1SettingsRemoteByHostsHost = async (
     }
     return headers;
   };
-  return orvalFetch<DevicesResponse>(getPutApiV1SettingsRemoteByHostsHostUrl({ host }), {
+return orvalFetch<DevicesResponse>(getPutApiV1SettingsRemoteByHostsHostUrl({ host }),
+  {
     ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(remoteHostSpec),
-  });
-};
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteHostSpec)
+  }
+);}
 
-export const getDeleteApiV1SettingsSessionProjectAssignmentsBySessionIdUrl = ({
-  sessionId,
-}: DeleteApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters) => {
-  return `/api/v1/settings/session-project-assignments/${encodeURIComponent(String(sessionId))}`;
-};
+
+export const getDeleteApiV1SettingsSessionProjectAssignmentsBySessionIdUrl = ({ sessionId }: DeleteApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters,) => {
+
+
+
+
+  return `/api/v1/settings/session-project-assignments/${encodeURIComponent(String(sessionId))}`
+}
 
 /**
  * @summary Use automatic project assignment for one session
  */
-export const deleteApiV1SettingsSessionProjectAssignmentsBySessionId = async (
-  { sessionId }: DeleteApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DbClearedSessionProjectAssignment> => {
-  return orvalFetch<DbClearedSessionProjectAssignment>(
-    getDeleteApiV1SettingsSessionProjectAssignmentsBySessionIdUrl({ sessionId }),
-    {
-      ...options,
-      method: "DELETE",
-    },
-  );
-};
+export const deleteApiV1SettingsSessionProjectAssignmentsBySessionId = async ({ sessionId }: DeleteApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<DbClearedSessionProjectAssignment> => {
 
-export const getPutApiV1SettingsSessionProjectAssignmentsBySessionIdUrl = ({
-  sessionId,
-}: PutApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters) => {
-  return `/api/v1/settings/session-project-assignments/${encodeURIComponent(String(sessionId))}`;
-};
+  return orvalFetch<DbClearedSessionProjectAssignment>(getDeleteApiV1SettingsSessionProjectAssignmentsBySessionIdUrl({ sessionId }),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getPutApiV1SettingsSessionProjectAssignmentsBySessionIdUrl = ({ sessionId }: PutApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters,) => {
+
+
+
+
+  return `/api/v1/settings/session-project-assignments/${encodeURIComponent(String(sessionId))}`
+}
 
 /**
  * @summary Assign one session to a project
  */
-export const putApiV1SettingsSessionProjectAssignmentsBySessionId = async (
-  { sessionId }: PutApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters,
-  sessionProjectAssignmentRequest: SessionProjectAssignmentRequest,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DbSessionProjectAssignment> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const putApiV1SettingsSessionProjectAssignmentsBySessionId = async ({ sessionId }: PutApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters,
+    sessionProjectAssignmentRequest: SessionProjectAssignmentRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DbSessionProjectAssignment> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -334,70 +339,65 @@ export const putApiV1SettingsSessionProjectAssignmentsBySessionId = async (
     }
     return headers;
   };
-  return orvalFetch<DbSessionProjectAssignment>(
-    getPutApiV1SettingsSessionProjectAssignmentsBySessionIdUrl({ sessionId }),
-    {
-      ...options,
-      method: "PUT",
-      headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-      body: JSON.stringify(sessionProjectAssignmentRequest),
-    },
-  );
-};
+return orvalFetch<DbSessionProjectAssignment>(getPutApiV1SettingsSessionProjectAssignmentsBySessionIdUrl({ sessionId }),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(sessionProjectAssignmentRequest)
+  }
+);}
 
-export const getGetApiV1SettingsWorktreeMappingsUrl = (
-  params?: GetApiV1SettingsWorktreeMappingsParams,
-) => {
+
+export const getGetApiV1SettingsWorktreeMappingsUrl = (params?: GetApiV1SettingsWorktreeMappingsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/settings/worktree-mappings?${stringifiedParams}`
-    : `/api/v1/settings/worktree-mappings`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/settings/worktree-mappings?${stringifiedParams}` : `/api/v1/settings/worktree-mappings`
+}
 
 /**
  * @summary List worktree mappings
  */
-export const getApiV1SettingsWorktreeMappings = async (
-  params?: GetApiV1SettingsWorktreeMappingsParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<WorktreeMappingsResponse> => {
-  return orvalFetch<WorktreeMappingsResponse>(getGetApiV1SettingsWorktreeMappingsUrl(params), {
+export const getApiV1SettingsWorktreeMappings = async (params?: GetApiV1SettingsWorktreeMappingsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<WorktreeMappingsResponse> => {
+
+  return orvalFetch<WorktreeMappingsResponse>(getGetApiV1SettingsWorktreeMappingsUrl(params),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
 
 export const getPostApiV1SettingsWorktreeMappingsUrl = () => {
-  return `/api/v1/settings/worktree-mappings`;
-};
+
+
+
+
+  return `/api/v1/settings/worktree-mappings`
+}
 
 /**
  * @summary Create worktree mapping
  */
-export const postApiV1SettingsWorktreeMappings = async (
-  worktreeMappingRequest: WorktreeMappingRequest,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DbWorktreeProjectMapping> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1SettingsWorktreeMappings = async (worktreeMappingRequest: WorktreeMappingRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DbWorktreeProjectMapping> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -406,36 +406,35 @@ export const postApiV1SettingsWorktreeMappings = async (
     }
     return headers;
   };
-  return orvalFetch<DbWorktreeProjectMapping>(getPostApiV1SettingsWorktreeMappingsUrl(), {
+return orvalFetch<DbWorktreeProjectMapping>(getPostApiV1SettingsWorktreeMappingsUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(worktreeMappingRequest),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(worktreeMappingRequest)
+  }
+);}
+
 
 export const getPostApiV1SettingsWorktreeMappingsApplyUrl = () => {
-  return `/api/v1/settings/worktree-mappings/apply`;
-};
+
+
+
+
+  return `/api/v1/settings/worktree-mappings/apply`
+}
 
 /**
  * @summary Apply worktree mappings
  */
-export const postApiV1SettingsWorktreeMappingsApply = async (
-  applyWorktreeMappingsRequest: ApplyWorktreeMappingsRequest,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<ApplyWorktreeMappingsResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1SettingsWorktreeMappingsApply = async (applyWorktreeMappingsRequest: ApplyWorktreeMappingsRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<ApplyWorktreeMappingsResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -444,36 +443,35 @@ export const postApiV1SettingsWorktreeMappingsApply = async (
     }
     return headers;
   };
-  return orvalFetch<ApplyWorktreeMappingsResponse>(getPostApiV1SettingsWorktreeMappingsApplyUrl(), {
+return orvalFetch<ApplyWorktreeMappingsResponse>(getPostApiV1SettingsWorktreeMappingsApplyUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(applyWorktreeMappingsRequest),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(applyWorktreeMappingsRequest)
+  }
+);}
+
 
 export const getPostApiV1SettingsWorktreeMappingsPreviewUrl = () => {
-  return `/api/v1/settings/worktree-mappings/preview`;
-};
+
+
+
+
+  return `/api/v1/settings/worktree-mappings/preview`
+}
 
 /**
  * @summary Preview worktree project reclassification
  */
-export const postApiV1SettingsWorktreeMappingsPreview = async (
-  worktreeReclassificationRequest: WorktreeReclassificationRequest,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DbWorktreeReclassificationPreview> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1SettingsWorktreeMappingsPreview = async (worktreeReclassificationRequest: WorktreeReclassificationRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DbWorktreeReclassificationPreview> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -482,39 +480,35 @@ export const postApiV1SettingsWorktreeMappingsPreview = async (
     }
     return headers;
   };
-  return orvalFetch<DbWorktreeReclassificationPreview>(
-    getPostApiV1SettingsWorktreeMappingsPreviewUrl(),
-    {
-      ...options,
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-      body: JSON.stringify(worktreeReclassificationRequest),
-    },
-  );
-};
+return orvalFetch<DbWorktreeReclassificationPreview>(getPostApiV1SettingsWorktreeMappingsPreviewUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(worktreeReclassificationRequest)
+  }
+);}
+
 
 export const getPostApiV1SettingsWorktreeMappingsReclassifyUrl = () => {
-  return `/api/v1/settings/worktree-mappings/reclassify`;
-};
+
+
+
+
+  return `/api/v1/settings/worktree-mappings/reclassify`
+}
 
 /**
  * @summary Apply worktree project reclassification
  */
-export const postApiV1SettingsWorktreeMappingsReclassify = async (
-  worktreeReclassificationApplyRequest: WorktreeReclassificationApplyRequest,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<WorktreeReclassificationApplyResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1SettingsWorktreeMappingsReclassify = async (worktreeReclassificationApplyRequest: WorktreeReclassificationApplyRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<WorktreeReclassificationApplyResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -523,61 +517,59 @@ export const postApiV1SettingsWorktreeMappingsReclassify = async (
     }
     return headers;
   };
-  return orvalFetch<WorktreeReclassificationApplyResponse>(
-    getPostApiV1SettingsWorktreeMappingsReclassifyUrl(),
-    {
-      ...options,
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-      body: JSON.stringify(worktreeReclassificationApplyRequest),
-    },
-  );
-};
+return orvalFetch<WorktreeReclassificationApplyResponse>(getPostApiV1SettingsWorktreeMappingsReclassifyUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(worktreeReclassificationApplyRequest)
+  }
+);}
 
-export const getDeleteApiV1SettingsWorktreeMappingsByIdUrl = ({
-  id,
-}: DeleteApiV1SettingsWorktreeMappingsByIdPathParameters) => {
-  return `/api/v1/settings/worktree-mappings/${encodeURIComponent(String(id))}`;
-};
+
+export const getDeleteApiV1SettingsWorktreeMappingsByIdUrl = ({ id }: DeleteApiV1SettingsWorktreeMappingsByIdPathParameters,) => {
+
+
+
+
+  return `/api/v1/settings/worktree-mappings/${encodeURIComponent(String(id))}`
+}
 
 /**
  * @summary Delete worktree mapping
  */
-export const deleteApiV1SettingsWorktreeMappingsById = async (
-  { id }: DeleteApiV1SettingsWorktreeMappingsByIdPathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  return orvalFetch<void>(getDeleteApiV1SettingsWorktreeMappingsByIdUrl({ id }), {
-    ...options,
-    method: "DELETE",
-  });
-};
+export const deleteApiV1SettingsWorktreeMappingsById = async ({ id }: DeleteApiV1SettingsWorktreeMappingsByIdPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
 
-export const getPutApiV1SettingsWorktreeMappingsByIdUrl = ({
-  id,
-}: PutApiV1SettingsWorktreeMappingsByIdPathParameters) => {
-  return `/api/v1/settings/worktree-mappings/${encodeURIComponent(String(id))}`;
-};
+  return orvalFetch<void>(getDeleteApiV1SettingsWorktreeMappingsByIdUrl({ id }),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getPutApiV1SettingsWorktreeMappingsByIdUrl = ({ id }: PutApiV1SettingsWorktreeMappingsByIdPathParameters,) => {
+
+
+
+
+  return `/api/v1/settings/worktree-mappings/${encodeURIComponent(String(id))}`
+}
 
 /**
  * @summary Update worktree mapping
  */
-export const putApiV1SettingsWorktreeMappingsById = async (
-  { id }: PutApiV1SettingsWorktreeMappingsByIdPathParameters,
-  worktreeMappingRequest: WorktreeMappingRequest,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DbWorktreeProjectMapping> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const putApiV1SettingsWorktreeMappingsById = async ({ id }: PutApiV1SettingsWorktreeMappingsByIdPathParameters,
+    worktreeMappingRequest: WorktreeMappingRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DbWorktreeProjectMapping> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -586,10 +578,13 @@ export const putApiV1SettingsWorktreeMappingsById = async (
     }
     return headers;
   };
-  return orvalFetch<DbWorktreeProjectMapping>(getPutApiV1SettingsWorktreeMappingsByIdUrl({ id }), {
+return orvalFetch<DbWorktreeProjectMapping>(getPutApiV1SettingsWorktreeMappingsByIdUrl({ id }),
+  {
     ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(worktreeMappingRequest),
-  });
-};
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(worktreeMappingRequest)
+  }
+);}
+
+

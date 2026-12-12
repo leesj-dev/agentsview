@@ -3,8 +3,8 @@
  */
 
 export type GetApiV1ChangesStreamParams = {
-  /**
-   * Cursor from the last changes event's to field. Empty, foreign, or invalid cursors restart from the beginning of the archive.
-   */
-  after?: string;
+/**
+ * Cursor from the last changes event's to field. Empty, foreign, or invalid cursors restart from the beginning of the archive.
+ */
+after?: string;
 };

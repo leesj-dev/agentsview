@@ -3,8 +3,8 @@
  */
 
 export type PostApiV1RecallImportParams = {
-  dry_run?: boolean;
-  require_existing_sessions?: boolean;
-  allow_placeholder_sessions?: boolean;
-  allow_production_import?: boolean;
+dry_run?: boolean;
+require_existing_sessions?: boolean;
+allow_placeholder_sessions?: boolean;
+allow_production_import?: boolean;
 };

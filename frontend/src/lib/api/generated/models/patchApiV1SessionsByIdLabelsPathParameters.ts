@@ -3,5 +3,5 @@
  */
 
 export type PatchApiV1SessionsByIdLabelsPathParameters = {
-  id: string;
-};
+ id: string,
+ }

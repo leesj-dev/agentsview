@@ -5,11 +5,11 @@
 /**
  * retry: waiting for the next attempt; needs_person: file or link it by hand; paused: a person removed its link
  */
-export type FrictionFilingItemState =
-  (typeof FrictionFilingItemState)[keyof typeof FrictionFilingItemState];
+export type FrictionFilingItemState = typeof FrictionFilingItemState[keyof typeof FrictionFilingItemState];
+
 
 export const FrictionFilingItemState = {
-  retry: "retry",
-  needs_person: "needs_person",
-  paused: "paused",
+  retry: 'retry',
+  needs_person: 'needs_person',
+  paused: 'paused',
 } as const;

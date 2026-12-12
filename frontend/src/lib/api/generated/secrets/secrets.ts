@@ -4,64 +4,69 @@
 import type {
   GetApiV1SecretsParams,
   PostApiV1SecretsScanParams,
-  ServiceSecretFindingList,
-} from "../models";
+  ServiceSecretFindingList
+} from '../models';
 
-import { orvalFetch } from "../../runtime.ts";
-import { orvalRequest } from "../../runtime.ts";
+import { orvalFetch } from '../../runtime.ts';
+import { orvalRequest } from '../../runtime.ts';
 
-export const getGetApiV1SecretsUrl = (params?: GetApiV1SecretsParams) => {
+export const getGetApiV1SecretsUrl = (params?: GetApiV1SecretsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/secrets?${stringifiedParams}` : `/api/v1/secrets`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/secrets?${stringifiedParams}` : `/api/v1/secrets`
+}
 
 /**
  * @summary List secret findings
  */
-export const getApiV1Secrets = async (
-  params?: GetApiV1SecretsParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<ServiceSecretFindingList> => {
-  return orvalFetch<ServiceSecretFindingList>(getGetApiV1SecretsUrl(params), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1Secrets = async (params?: GetApiV1SecretsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ServiceSecretFindingList> => {
 
-export const getPostApiV1SecretsScanUrl = (params?: PostApiV1SecretsScanParams) => {
+  return orvalFetch<ServiceSecretFindingList>(getGetApiV1SecretsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getPostApiV1SecretsScanUrl = (params?: PostApiV1SecretsScanParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/secrets/scan?${stringifiedParams}`
-    : `/api/v1/secrets/scan`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/secrets/scan?${stringifiedParams}` : `/api/v1/secrets/scan`
+}
 
 /**
  * @summary Scan secrets
  */
-export const postApiV1SecretsScan = async (
-  params?: PostApiV1SecretsScanParams,
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  return orvalRequest<Response>(getPostApiV1SecretsScanUrl(params), {
+export const postApiV1SecretsScan = async (params?: PostApiV1SecretsScanParams, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
+
+  return orvalRequest<Response>(getPostApiV1SecretsScanUrl(params),
+  {
     ...options,
-    method: "POST",
-  });
-};
+    method: 'POST'
+
+
+  }
+);}
+
+

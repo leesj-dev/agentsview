@@ -5,11 +5,11 @@
 /**
  * Terminal launch mode
  */
-export type TerminalConfigBodyMode =
-  (typeof TerminalConfigBodyMode)[keyof typeof TerminalConfigBodyMode];
+export type TerminalConfigBodyMode = typeof TerminalConfigBodyMode[keyof typeof TerminalConfigBodyMode];
+
 
 export const TerminalConfigBodyMode = {
-  auto: "auto",
-  custom: "custom",
-  clipboard: "clipboard",
+  auto: 'auto',
+  custom: 'custom',
+  clipboard: 'clipboard',
 } as const;

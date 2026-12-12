@@ -5,85 +5,99 @@ import type {
   BulkStarInputBody,
   DeleteApiV1SessionsByIdStarPathParameters,
   PutApiV1SessionsByIdStarPathParameters,
-  StarredResponse,
-} from "../models";
+  StarredResponse
+} from '../models';
 
-import { orvalFetch } from "../../runtime.ts";
+import { orvalFetch } from '../../runtime.ts';
 
-export const getDeleteApiV1SessionsByIdStarUrl = ({
-  id,
-}: DeleteApiV1SessionsByIdStarPathParameters) => {
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/star`;
-};
+export const getDeleteApiV1SessionsByIdStarUrl = ({ id }: DeleteApiV1SessionsByIdStarPathParameters,) => {
+
+
+
+
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/star`
+}
 
 /**
  * @summary Unstar session
  */
-export const deleteApiV1SessionsByIdStar = async (
-  { id }: DeleteApiV1SessionsByIdStarPathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  return orvalFetch<void>(getDeleteApiV1SessionsByIdStarUrl({ id }), {
-    ...options,
-    method: "DELETE",
-  });
-};
+export const deleteApiV1SessionsByIdStar = async ({ id }: DeleteApiV1SessionsByIdStarPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
 
-export const getPutApiV1SessionsByIdStarUrl = ({ id }: PutApiV1SessionsByIdStarPathParameters) => {
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/star`;
-};
+  return orvalFetch<void>(getDeleteApiV1SessionsByIdStarUrl({ id }),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getPutApiV1SessionsByIdStarUrl = ({ id }: PutApiV1SessionsByIdStarPathParameters,) => {
+
+
+
+
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/star`
+}
 
 /**
  * @summary Star session
  */
-export const putApiV1SessionsByIdStar = async (
-  { id }: PutApiV1SessionsByIdStarPathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  return orvalFetch<void>(getPutApiV1SessionsByIdStarUrl({ id }), {
+export const putApiV1SessionsByIdStar = async ({ id }: PutApiV1SessionsByIdStarPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+
+  return orvalFetch<void>(getPutApiV1SessionsByIdStarUrl({ id }),
+  {
     ...options,
-    method: "PUT",
-  });
-};
+    method: 'PUT'
+
+
+  }
+);}
+
 
 export const getGetApiV1StarredUrl = () => {
-  return `/api/v1/starred`;
-};
+
+
+
+
+  return `/api/v1/starred`
+}
 
 /**
  * @summary List starred sessions
  */
-export const getApiV1Starred = async (
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<StarredResponse> => {
-  return orvalFetch<StarredResponse>(getGetApiV1StarredUrl(), {
+export const getApiV1Starred = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<StarredResponse> => {
+
+  return orvalFetch<StarredResponse>(getGetApiV1StarredUrl(),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
 
 export const getPostApiV1StarredBulkUrl = () => {
-  return `/api/v1/starred/bulk`;
-};
+
+
+
+
+  return `/api/v1/starred/bulk`
+}
 
 /**
  * @summary Bulk star sessions
  */
-export const postApiV1StarredBulk = async (
-  bulkStarInputBody: BulkStarInputBody,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1StarredBulk = async (bulkStarInputBody: BulkStarInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -92,10 +106,13 @@ export const postApiV1StarredBulk = async (
     }
     return headers;
   };
-  return orvalFetch<void>(getPostApiV1StarredBulkUrl(), {
+return orvalFetch<void>(getPostApiV1StarredBulkUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(bulkStarInputBody),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(bulkStarInputBody)
+  }
+);}
+
+

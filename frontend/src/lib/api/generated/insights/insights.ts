@@ -12,63 +12,61 @@ import type {
   InsightsResponse,
   PostApiV1InsightsByIdPublishParams,
   PostApiV1InsightsByIdPublishPathParameters,
-  PublishResponse,
-} from "../models";
+  PublishResponse
+} from '../models';
 
-import { orvalFetch } from "../../runtime.ts";
-import { orvalRequest } from "../../runtime.ts";
+import { orvalFetch } from '../../runtime.ts';
+import { orvalRequest } from '../../runtime.ts';
 
-export const getGetApiV1InsightsUrl = (params?: GetApiV1InsightsParams) => {
+export const getGetApiV1InsightsUrl = (params?: GetApiV1InsightsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/insights?${stringifiedParams}`
-    : `/api/v1/insights`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/insights?${stringifiedParams}` : `/api/v1/insights`
+}
 
 /**
  * @summary List insights
  */
-export const getApiV1Insights = async (
-  params?: GetApiV1InsightsParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<InsightsResponse> => {
-  return orvalFetch<InsightsResponse>(getGetApiV1InsightsUrl(params), {
+export const getApiV1Insights = async (params?: GetApiV1InsightsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<InsightsResponse> => {
+
+  return orvalFetch<InsightsResponse>(getGetApiV1InsightsUrl(params),
+  {
     ...options,
-    method: "GET",
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
 
 export const getPostApiV1InsightsGenerateUrl = () => {
-  return `/api/v1/insights/generate`;
-};
+
+
+
+
+  return `/api/v1/insights/generate`
+}
 
 /**
  * @summary Generate insight
  */
-export const postApiV1InsightsGenerate = async (
-  generateInsightRequest: GenerateInsightRequest,
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
+export const postApiV1InsightsGenerate = async (generateInsightRequest: GenerateInsightRequest, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -77,113 +75,137 @@ export const postApiV1InsightsGenerate = async (
     }
     return headers;
   };
-  return orvalRequest<Response>(getPostApiV1InsightsGenerateUrl(), {
+return orvalRequest<Response>(getPostApiV1InsightsGenerateUrl(),
+  {
     ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(generateInsightRequest),
-  });
-};
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(generateInsightRequest)
+  }
+);}
 
-export const getDeleteApiV1InsightsByIdUrl = ({ id }: DeleteApiV1InsightsByIdPathParameters) => {
-  return `/api/v1/insights/${encodeURIComponent(String(id))}`;
-};
+
+export const getDeleteApiV1InsightsByIdUrl = ({ id }: DeleteApiV1InsightsByIdPathParameters,) => {
+
+
+
+
+  return `/api/v1/insights/${encodeURIComponent(String(id))}`
+}
 
 /**
  * @summary Delete insight
  */
-export const deleteApiV1InsightsById = async (
-  { id }: DeleteApiV1InsightsByIdPathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<void> => {
-  return orvalFetch<void>(getDeleteApiV1InsightsByIdUrl({ id }), {
-    ...options,
-    method: "DELETE",
-  });
-};
+export const deleteApiV1InsightsById = async ({ id }: DeleteApiV1InsightsByIdPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
 
-export const getGetApiV1InsightsByIdUrl = ({ id }: GetApiV1InsightsByIdPathParameters) => {
-  return `/api/v1/insights/${encodeURIComponent(String(id))}`;
-};
+  return orvalFetch<void>(getDeleteApiV1InsightsByIdUrl({ id }),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getGetApiV1InsightsByIdUrl = ({ id }: GetApiV1InsightsByIdPathParameters,) => {
+
+
+
+
+  return `/api/v1/insights/${encodeURIComponent(String(id))}`
+}
 
 /**
  * @summary Get insight
  */
-export const getApiV1InsightsById = async (
-  { id }: GetApiV1InsightsByIdPathParameters,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<DbInsight> => {
-  return orvalFetch<DbInsight>(getGetApiV1InsightsByIdUrl({ id }), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1InsightsById = async ({ id }: GetApiV1InsightsByIdPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<DbInsight> => {
 
-export const getGetApiV1InsightsByIdExportUrl = ({
-  id,
-}: GetApiV1InsightsByIdExportPathParameters) => {
-  return `/api/v1/insights/${encodeURIComponent(String(id))}/export`;
-};
+  return orvalFetch<DbInsight>(getGetApiV1InsightsByIdUrl({ id }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getGetApiV1InsightsByIdExportUrl = ({ id }: GetApiV1InsightsByIdExportPathParameters,) => {
+
+
+
+
+  return `/api/v1/insights/${encodeURIComponent(String(id))}/export`
+}
 
 /**
  * @summary Export insight as HTML
  */
-export const getApiV1InsightsByIdExport = async (
-  { id }: GetApiV1InsightsByIdExportPathParameters,
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  return orvalRequest<Response>(getGetApiV1InsightsByIdExportUrl({ id }), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1InsightsByIdExport = async ({ id }: GetApiV1InsightsByIdExportPathParameters, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
 
-export const getGetApiV1InsightsByIdMdUrl = ({ id }: GetApiV1InsightsByIdMdPathParameters) => {
-  return `/api/v1/insights/${encodeURIComponent(String(id))}/md`;
-};
+  return orvalRequest<Response>(getGetApiV1InsightsByIdExportUrl({ id }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getGetApiV1InsightsByIdMdUrl = ({ id }: GetApiV1InsightsByIdMdPathParameters,) => {
+
+
+
+
+  return `/api/v1/insights/${encodeURIComponent(String(id))}/md`
+}
 
 /**
  * @summary Export insight as Markdown
  */
-export const getApiV1InsightsByIdMd = async (
-  { id }: GetApiV1InsightsByIdMdPathParameters,
-  options?: Parameters<typeof orvalRequest>[1],
-): Promise<Response> => {
-  return orvalRequest<Response>(getGetApiV1InsightsByIdMdUrl({ id }), {
-    ...options,
-    method: "GET",
-  });
-};
+export const getApiV1InsightsByIdMd = async ({ id }: GetApiV1InsightsByIdMdPathParameters, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
 
-export const getPostApiV1InsightsByIdPublishUrl = (
-  { id }: PostApiV1InsightsByIdPublishPathParameters,
-  params?: PostApiV1InsightsByIdPublishParams,
-) => {
+  return orvalRequest<Response>(getGetApiV1InsightsByIdMdUrl({ id }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getPostApiV1InsightsByIdPublishUrl = ({ id }: PostApiV1InsightsByIdPublishPathParameters,
+    params?: PostApiV1InsightsByIdPublishParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/v1/insights/${encodeURIComponent(String(id))}/publish?${stringifiedParams}`
-    : `/api/v1/insights/${encodeURIComponent(String(id))}/publish`;
-};
+  return stringifiedParams.length > 0 ? `/api/v1/insights/${encodeURIComponent(String(id))}/publish?${stringifiedParams}` : `/api/v1/insights/${encodeURIComponent(String(id))}/publish`
+}
 
 /**
  * @summary Publish insight
  */
-export const postApiV1InsightsByIdPublish = async (
-  { id }: PostApiV1InsightsByIdPublishPathParameters,
-  params?: PostApiV1InsightsByIdPublishParams,
-  options?: Parameters<typeof orvalFetch>[1],
-): Promise<PublishResponse> => {
-  return orvalFetch<PublishResponse>(getPostApiV1InsightsByIdPublishUrl({ id }, params), {
+export const postApiV1InsightsByIdPublish = async ({ id }: PostApiV1InsightsByIdPublishPathParameters,
+    params?: PostApiV1InsightsByIdPublishParams, options?: Parameters<typeof orvalFetch>[1]): Promise<PublishResponse> => {
+
+  return orvalFetch<PublishResponse>(getPostApiV1InsightsByIdPublishUrl({ id },params),
+  {
     ...options,
-    method: "POST",
-  });
-};
+    method: 'POST'
+
+
+  }
+);}
+
+

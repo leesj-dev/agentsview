@@ -9,7 +9,7 @@ import type {
 } from "../../api/generated/index.js";
 
 export type Metric = "tokens" | "cost";
-export type Period = "today" | "7d" | "30d";
+export type Period = "24h" | "7d" | "30d";
 
 /** The amount of a series row in the metric being shown. */
 export function metricValue(row: { tokens: number; cost: number }, metric: Metric): number {
@@ -23,7 +23,7 @@ function trimmed(value: number, digits: number): string {
 /** 38400000 reads 38.4M, 150000 reads 150K, 842 stays 842. */
 export function formatTokens(tokens: number): string {
   const abs = Math.abs(tokens);
-  if (abs >= 999_950_000) return `${(tokens / 1e9).toFixed(1)}B`;
+  if (abs >= 999_950_000) return `${(tokens / 1e9).toFixed(2)}B`;
   if (abs >= 999_500) return `${(tokens / 1e6).toFixed(1)}M`;
   if (abs >= 1000) return `${Math.round(tokens / 1000)}K`;
   return String(Math.round(tokens));
@@ -94,7 +94,7 @@ export function formatAxisTick(value: number, metric: Metric): string {
   if (metric === "cost") {
     return "$" + (Number.isInteger(value) ? String(value) : value.toFixed(2));
   }
-  if (value >= 1e9) return `${trimmed(value / 1e9, 1)}B`;
+  if (value >= 1e9) return `${trimmed(value / 1e9, 2)}B`;
   if (value >= 1e6) return `${trimmed(value / 1e6, 1)}M`;
   if (value >= 1e3) return `${trimmed(value / 1e3, 1)}K`;
   return String(value);
@@ -234,18 +234,71 @@ export interface SeriesQuery {
   bucket: "hour" | "day";
   from?: string;
   to?: string;
+  hours?: number;
   timezone: string;
 }
 
 /**
- * Query for a period: today by hour, or 7 or 30 days ending today by day.
- * Hourly queries leave from and to to the server, which defaults both to
- * today in the timezone.
+ * Query for a period: last 24h by hour, 7 or 30 days ending today by day,
+ * or a focused calendar day by hour.
  */
-export function seriesQuery(period: Period, now: Date, timezone: string): SeriesQuery {
-  if (period === "today") return { bucket: "hour", timezone };
+export function seriesQuery(
+  period: Period,
+  now: Date,
+  timezone: string,
+  focusDay?: string | null,
+): SeriesQuery {
+  if (focusDay) return { bucket: "hour", from: focusDay, to: focusDay, timezone };
+  if (period === "24h") return { bucket: "hour", hours: 24, timezone };
   const to = dateInZone(now, timezone);
   return { bucket: "day", from: addDays(to, period === "7d" ? -6 : -29), to, timezone };
+}
+
+/**
+ * Top-left origin of a chart tooltip for an anchor point, matching CrossBar's
+ * ChartTooltipPlacement: right of the anchor over the left half of the plot
+ * and left of it over the right half, clamped 8px inside the container.
+ */
+export function tooltipOrigin(
+  anchor: { x: number; y: number },
+  size: { width: number; height: number },
+  container: { width: number; height: number },
+): { x: number; y: number } {
+  let x = anchor.x <= container.width / 2 ? anchor.x + 12 : anchor.x - 12 - size.width;
+  x = Math.max(8, Math.min(container.width - 8 - size.width, x));
+  const y = Math.max(8, Math.min(container.height - 8 - size.height, anchor.y));
+  return { x, y };
+}
+
+/**
+ * Heading for a focused day: Today, Yesterday, or `2026/12/02 Mon`.
+ */
+export function formatFocusDay(
+  day: string,
+  today: string,
+  labels: { today: string; yesterday: string },
+): string {
+  if (day === today) return labels.today;
+  if (day === addDays(today, -1)) return labels.yesterday;
+  return `${day.replaceAll("-", "/")} ${weekdayLabel(day)}`;
+}
+
+/**
+ * Five X-axis hour labels for an hourly chart: `00..24` for a calendar day,
+ * or the actual rolling 24-hour boundaries for Last 24h.
+ */
+export function hourlyXLabels(buckets: readonly { start: string }[], isRolling24h: boolean): string[] {
+  if (!isRolling24h || buckets.length < 24) return ["00", "06", "12", "18", "24"];
+  const startHour = buckets[0]!.start.slice(11, 13);
+  if (startHour === "00") return ["00", "06", "12", "18", "24"];
+  const lastHour = (Number(buckets[23]!.start.slice(11, 13)) + 1) % 24;
+  return [
+    startHour,
+    buckets[6]!.start.slice(11, 13),
+    buckets[12]!.start.slice(11, 13),
+    buckets[18]!.start.slice(11, 13),
+    String(lastHour).padStart(2, "0"),
+  ];
 }
 
 /** Index of the last bucket with usage in the metric, or -1. */

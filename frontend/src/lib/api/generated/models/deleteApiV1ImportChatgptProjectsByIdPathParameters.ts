@@ -3,5 +3,5 @@
  */
 
 export type DeleteApiV1ImportChatgptProjectsByIdPathParameters = {
-  id: string;
-};
+ id: string,
+ }
