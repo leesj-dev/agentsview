@@ -4049,5 +4049,6 @@
   "agentsmeter_limits_failed": "The limits command failed, so these readings may be old. {detail}",
   "agentsmeter_limits_unknown_schema": "The limits command printed a format AgentsView does not read ({schema}). Update AgentsView or the limits CLI. {detail}",
   "agentsmeter_refresh_error": "Refresh command failed: {error}",
-  "agentsmeter_open_link": "Open agentsmeter"
+  "agentsmeter_open_link": "Open agentsmeter",
+  "agentsmeter_back": "Back"
 }

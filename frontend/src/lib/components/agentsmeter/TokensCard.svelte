@@ -205,7 +205,7 @@
         aria-label={m.agentsmeter_back_to_days()}
         onclick={() => void store.selectDay(null)}
       >
-        ‹ {store.period === "7d" ? m.agentsmeter_period_7d() : m.agentsmeter_period_30d()}
+        ‹ {m.agentsmeter_back()}
       </button>
       <div class="day-pager">
         <button
@@ -469,6 +469,7 @@
   }
 
   .day-title {
+    width: 116px;
     font-size: 13px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
