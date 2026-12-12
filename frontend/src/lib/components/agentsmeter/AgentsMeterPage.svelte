@@ -281,6 +281,11 @@
 
 <style>
   :global(html:has(.am)) {
+    height: auto;
+    min-height: 100lvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     background: radial-gradient(130% 55% at 50% -12%, #c9dcff 0%, #e3eaf6 45%, #eceef2 75%);
   }
 
@@ -288,7 +293,11 @@
     background: radial-gradient(130% 55% at 50% -12%, #4a1e08 0%, #160904 45%, #000 75%);
   }
 
-  :global(body:has(.am)) {
+  :global(body:has(.am)),
+  :global(#app:has(.am)) {
+    height: auto;
+    min-height: 100lvh;
+    overflow: visible;
     background: transparent;
   }
 
@@ -319,12 +328,10 @@
     --am-tip-ink: #f4f4f2;
     --am-tip-border: rgba(17, 19, 24, 0.08);
 
-    position: fixed;
-    inset: 0;
+    position: relative;
+    width: 100%;
+    min-height: 100lvh;
     overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
     background: var(--am-ground);
     color: var(--am-ink);
     font-family: "Geist", system-ui, -apple-system, sans-serif;
