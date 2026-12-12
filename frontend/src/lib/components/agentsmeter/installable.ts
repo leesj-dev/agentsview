@@ -6,7 +6,7 @@
 export const AGENTSMETER_PATH = "agentsmeter";
 
 const LIGHT_GROUND = "#D0DFFA";
-const DARK_GROUND = "#000000";
+const DARK_GROUND = "#311406";
 
 function ensure<T extends HTMLElement>(doc: Document, selector: string, create: () => T): T {
   const found = doc.head.querySelector<T>(selector);

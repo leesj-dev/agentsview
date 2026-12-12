@@ -54,7 +54,7 @@ describe("applyInstallableHead", () => {
     ]);
     expect(colors).toEqual([
       ["(prefers-color-scheme: light)", "#D0DFFA"],
-      ["(prefers-color-scheme: dark)", "#000000"],
+      ["(prefers-color-scheme: dark)", "#311406"],
     ]);
   });
 
