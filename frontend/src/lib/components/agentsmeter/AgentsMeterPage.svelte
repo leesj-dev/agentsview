@@ -183,6 +183,11 @@
       </div>
       {#if !desktop}
         <div class="tabs" role="tablist" aria-label={m.agentsmeter_tabs_label()}>
+          <span
+            class="tab-thumb"
+            aria-hidden="true"
+            style:transform={`translateX(${tab === "tokens" ? "100%" : "0%"})`}
+          ></span>
           {#each tabs as id (id)}
             <button
               type="button"
@@ -394,13 +399,29 @@
   }
 
   .tabs {
+    position: relative;
     display: flex;
     padding: 4px;
     border-radius: 999px;
     background: var(--am-inset);
   }
 
+  .tab-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 999px;
+    background: var(--am-seg-on);
+    box-shadow: var(--am-seg-shadow);
+    pointer-events: none;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   .tabs button {
+    position: relative;
+    z-index: 1;
     flex: 1;
     min-height: 44px;
     padding: 0 20px;
@@ -412,12 +433,11 @@
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
+    transition: color 0.18s ease;
     -webkit-tap-highlight-color: transparent;
   }
 
   .tabs button[aria-selected="true"] {
-    background: var(--am-seg-on);
-    box-shadow: var(--am-seg-shadow);
     color: var(--am-ink);
   }
 
@@ -432,6 +452,28 @@
     flex-direction: column;
     gap: 14px;
     min-width: 0;
+    animation: amPanelIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes amPanelIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab-thumb,
+    .tabs button {
+      transition: none;
+    }
+    .panel {
+      animation: none;
+    }
   }
 
   .columns {

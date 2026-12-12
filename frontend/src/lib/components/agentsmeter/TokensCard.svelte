@@ -434,6 +434,13 @@
     min-height: 1px;
     border-radius: 2px;
     margin-top: 1px;
+    transition: height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seg-fill {
+      transition: none;
+    }
   }
 
   .empty {
