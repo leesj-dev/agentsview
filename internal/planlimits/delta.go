@@ -22,8 +22,9 @@ const (
 // sample at or before dayStart, or the earliest sample after it when none
 // exists. Between two samples usage normally adds max(0, cur-prev); when a
 // window reset happened between them (resetsAt moved forward, or used
-// dropped) it adds the current usage instead, because the counter restarted
-// from zero. It reports false when fewer than two samples exist.
+// dropped when resetsAt is absent) it adds the current usage instead,
+// because the counter restarted from zero. It reports false when fewer than
+// two samples exist.
 func TodayDelta(samples []db.PlanLimitSample, dayStart time.Time) (int, bool) {
 	var points []db.PlanLimitSample
 	for _, s := range samples {
@@ -71,14 +72,10 @@ func samplePercent(s db.PlanLimitSample) (float64, bool) {
 }
 
 func resetBetween(prev, cur db.PlanLimitSample) bool {
-	if cur.Used != nil && prev.Used != nil && *cur.Used < *prev.Used {
-		return true
+	if !prev.ResetsAt.IsZero() && !cur.ResetsAt.IsZero() {
+		return cur.ResetsAt.Sub(prev.ResetsAt) > resetSlack
 	}
-	if !prev.ResetsAt.IsZero() && !cur.ResetsAt.IsZero() &&
-		cur.ResetsAt.Sub(prev.ResetsAt) > resetSlack {
-		return true
-	}
-	return false
+	return cur.Used != nil && prev.Used != nil && *cur.Used < *prev.Used
 }
 
 // DayStart returns midnight at the start of now's calendar day in loc.

@@ -89,6 +89,15 @@ func TestTodayDelta(t *testing.T) {
 			want: 3, wantOK: true,
 		},
 		{
+			name: "used dip without resetsAt moving is not a reset",
+			samples: []db.PlanLimitSample{
+				sample(at(8, 0), 47.21, reset1),
+				sample(at(12, 0), 62.35, reset1),
+				sample(at(12, 5), 61.74, reset1),
+			},
+			want: 15, wantOK: true,
+		},
+		{
 			name: "a limit other than 100 is converted to percentage points",
 			samples: func() []db.PlanLimitSample {
 				limit := 200.0
