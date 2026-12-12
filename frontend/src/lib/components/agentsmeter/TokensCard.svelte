@@ -53,7 +53,7 @@
     store.focusDay ? (metric === "cost" ? store.focusBaseValue.cost : store.focusBaseValue.tokens) : 0,
   );
   let baseTop = $derived(baseValue > 0 ? niceAxis(baseValue, emptyStep).top : 0);
-  let axisTarget = $derived(store.focusDay ? focusAxisTarget(dayMax, baseTop, 0.29) : dayMax);
+  let axisTarget = $derived(store.focusDay ? focusAxisTarget(dayMax, baseTop, 0.2) : dayMax);
   let axis = $derived(niceAxis(axisTarget, emptyStep));
   let bars = $derived(
     buckets.map((bucket, i) => ({

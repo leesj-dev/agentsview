@@ -391,13 +391,13 @@ describe("splitChipRows", () => {
     expect(splitChipRows(items)).toEqual(want);
   });
 
-  it("computes positive percentiles and focus-day axis targets (p85.8 / 29%)", () => {
-    expect(percentile([0, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], 0.858)).toBeCloseTo(87.22, 2);
-    expect(percentile([0, 0], 0.858)).toBe(0);
+  it("computes positive percentiles and focus-day axis targets (p95 / 20%)", () => {
+    expect(percentile([0, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], 0.95)).toBeCloseTo(95.5, 2);
+    expect(percentile([0, 0], 0.95)).toBe(0);
 
-    expect(focusAxisTarget(60, 100, 0.29)).toBe(100);
-    expect(focusAxisTarget(300, 100, 0.29)).toBe(300);
-    expect(focusAxisTarget(4, 100, 0.29)).toBeCloseTo(29, 6);
-    expect(focusAxisTarget(0, 100, 0.29)).toBe(100);
+    expect(focusAxisTarget(60, 100, 0.2)).toBe(100);
+    expect(focusAxisTarget(300, 100, 0.2)).toBe(300);
+    expect(focusAxisTarget(4, 100, 0.2)).toBeCloseTo(20, 6);
+    expect(focusAxisTarget(0, 100, 0.2)).toBe(100);
   });
 });

@@ -133,7 +133,7 @@ export function percentile(values: readonly number[], p: number): number {
  * for typical days, scales up when `dayMax > baseTop`, and scales down when
  * `0 < dayMax <= baseTop * lowRatio`.
  */
-export function focusAxisTarget(dayMax: number, baseTop: number, lowRatio = 0.29): number {
+export function focusAxisTarget(dayMax: number, baseTop: number, lowRatio = 0.2): number {
   if (baseTop <= 0) return dayMax;
   if (dayMax > baseTop) return dayMax;
   const floor = baseTop * lowRatio;
