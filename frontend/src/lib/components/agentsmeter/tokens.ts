@@ -2,7 +2,11 @@
 // scales, model grouping and bucket labels over the usage series API.
 
 import { modelColor, modelColorMeta, modelName } from "./model-name.js";
-import type { UsageSeriesBucket, UsageSeriesModel } from "../../api/generated/index.js";
+import type {
+  UsageSeriesAgent,
+  UsageSeriesBucket,
+  UsageSeriesModel,
+} from "../../api/generated/index.js";
 
 export type Metric = "tokens" | "cost";
 export type Period = "today" | "7d" | "30d";
@@ -273,4 +277,52 @@ export function weekdayLabel(start: string): string {
     weekday: "short",
     timeZone: "UTC",
   });
+}
+
+// Surfaces that share one upstream product/quota (Antigravity IDE and CLI)
+// collapse into one chip in AgentsMeter, matching Limits and Chronicles.
+const AGENT_GROUP_ALIASES: Record<string, string> = {
+  "antigravity-cli": "antigravity",
+};
+
+/**
+ * Merges alias agent entries (such as antigravity + antigravity-cli), drops
+ * zero-usage rows, and ranks by the active metric.
+ */
+export function groupAgents(agents: UsageSeriesAgent[], metric: Metric): UsageSeriesAgent[] {
+  const merged = new Map<string, UsageSeriesAgent>();
+  for (const entry of agents) {
+    const key = AGENT_GROUP_ALIASES[entry.agent] ?? entry.agent;
+    const existing = merged.get(key);
+    if (existing) {
+      existing.tokens += entry.tokens;
+      existing.cost += entry.cost;
+    } else {
+      merged.set(key, { agent: key, tokens: entry.tokens, cost: entry.cost });
+    }
+  }
+  return [...merged.values()]
+    .filter((agent) => agent.tokens > 0 || agent.cost > 0)
+    .sort(
+      (a, b) => metricValue(b, metric) - metricValue(a, metric) || a.agent.localeCompare(b.agent),
+    );
+}
+
+/**
+ * Splits items into balanced rows of at most `maxPerRow` (e.g. 5 -> [3, 2])
+ * so wrapping never strands a single chip on a full-width trailing row.
+ */
+export function splitChipRows<T>(items: readonly T[], maxPerRow = 4): T[][] {
+  if (items.length === 0) return [];
+  const rowCount = Math.ceil(items.length / maxPerRow);
+  const rows: T[][] = [];
+  let offset = 0;
+  for (let r = 0; r < rowCount; r++) {
+    const remaining = items.length - offset;
+    const remainingRows = rowCount - r;
+    const take = Math.ceil(remaining / remainingRows);
+    rows.push(items.slice(offset, offset + take));
+    offset += take;
+  }
+  return rows;
 }

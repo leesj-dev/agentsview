@@ -223,7 +223,7 @@
     grid-template-columns: minmax(96px, auto) minmax(0, 1fr) 46px auto;
     grid-template-rows: auto auto;
     column-gap: 10px;
-    align-items: baseline;
+    align-items: center;
     padding: 5px 0;
     transition: opacity 0.2s ease;
   }
@@ -231,7 +231,7 @@
   .row.kv {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 12px;
   }
 
@@ -246,7 +246,7 @@
 
   .bar {
     position: relative;
-    height: 18px;
+    height: 14px;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -268,7 +268,7 @@
 
   .pace {
     position: absolute;
-    bottom: 0;
+    bottom: -2px;
     height: 18px;
     width: 2px;
     border-radius: 1px;

@@ -9,11 +9,13 @@ import {
   formatCost,
   formatShare,
   formatTokens,
+  groupAgents,
   groupModels,
   lastActiveBucket,
   niceAxis,
   seriesQuery,
   splitBigNumber,
+  splitChipRows,
   weekdayLabel,
 } from "./tokens.js";
 
@@ -281,5 +283,69 @@ describe("ageSince", () => {
 
   it("has no age for a malformed time", () => {
     expect(ageSince("", now)).toBeUndefined();
+  });
+});
+
+describe("groupAgents", () => {
+  it("merges antigravity and antigravity-cli into antigravity and drops zeros", () => {
+    const grouped = groupAgents(
+      [
+        { agent: "claude", tokens: 900, cost: 20 },
+        { agent: "antigravity", tokens: 700, cost: 260 },
+        { agent: "antigravity-cli", tokens: 145, cost: 65 },
+        { agent: "codex", tokens: 0, cost: 0 },
+      ],
+      "tokens",
+    );
+    expect(grouped).toEqual([
+      { agent: "claude", tokens: 900, cost: 20 },
+      { agent: "antigravity", tokens: 845, cost: 325 },
+    ]);
+  });
+
+  it("promotes standalone antigravity-cli to antigravity", () => {
+    expect(groupAgents([{ agent: "antigravity-cli", tokens: 145, cost: 65 }], "cost")).toEqual([
+      { agent: "antigravity", tokens: 145, cost: 65 },
+    ]);
+  });
+});
+
+describe("splitChipRows", () => {
+  it.each([
+    [0, []],
+    [1, [[0]]],
+    [4, [[0, 1, 2, 3]]],
+    [
+      5,
+      [
+        [0, 1, 2],
+        [3, 4],
+      ],
+    ],
+    [
+      6,
+      [
+        [0, 1, 2],
+        [3, 4, 5],
+      ],
+    ],
+    [
+      7,
+      [
+        [0, 1, 2, 3],
+        [4, 5, 6],
+      ],
+    ],
+    [
+      9,
+      [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+      ],
+    ],
+  ])("splits %i items into balanced rows", (count, want) => {
+    const items = Array.from({ length: count }, (_, i) => i);
+    expect(splitChipRows(items)).toEqual(want);
   });
 });

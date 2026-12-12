@@ -15,11 +15,13 @@
     bucketSegments,
     formatAxisTick,
     formatMetric,
+    groupAgents,
     groupModels,
     lastActiveBucket,
     metricValue,
     niceAxis,
     splitBigNumber,
+    splitChipRows,
     weekdayLabel,
     type Metric,
     type Period,
@@ -99,11 +101,8 @@
   let big = $derived(series ? splitBigNumber(metricValue(series.total, metric), metric) : null);
   let small = $derived(series ? formatMetric(metricValue(series.total, other), other) : null);
 
-  let agents = $derived(
-    [...(series?.agents ?? [])]
-      .filter((agent) => agent.tokens > 0 || agent.cost > 0)
-      .sort((a, b) => metricValue(b, metric) - metricValue(a, metric) || a.agent.localeCompare(b.agent)),
-  );
+  let agents = $derived(groupAgents(series?.agents ?? [], metric));
+  let agentRows = $derived(splitChipRows(agents));
 
   let periodOptions = $derived([
     { value: "today" as Period, label: m.agentsmeter_period_today() },
@@ -244,16 +243,20 @@
     </div>
   </div>
 
-  {#if agents.length > 0}
+  {#if agentRows.length > 0}
     <div class="chips">
-      {#each agents as agent (agent.agent)}
-        <div class="chip">
-          <span class="chip-name">
-            {#if agentMark(agent.agent)}<AgentLogo agent={agent.agent} size={12} />{/if}
-            {agentLabel(agent.agent)}
-          </span>
-          <span class="chip-main num">{formatMetric(metricValue(agent, metric), metric)}</span>
-          <span class="chip-sub num">{formatMetric(metricValue(agent, other), other)}</span>
+      {#each agentRows as row, r (r)}
+        <div class="chip-row">
+          {#each row as agent (agent.agent)}
+            <div class="chip">
+              <span class="chip-name">
+                {#if agentMark(agent.agent)}<AgentLogo agent={agent.agent} size={12} />{/if}
+                {agentLabel(agent.agent)}
+              </span>
+              <span class="chip-main num">{formatMetric(metricValue(agent, metric), metric)}</span>
+              <span class="chip-sub num">{formatMetric(metricValue(agent, other), other)}</span>
+            </div>
+          {/each}
         </div>
       {/each}
     </div>
@@ -506,6 +509,12 @@
   .chips {
     position: relative;
     display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chip-row {
+    display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
@@ -584,7 +593,8 @@
       font-size: 11px;
     }
 
-    .chips {
+    .chips,
+    .chip-row {
       gap: 10px;
     }
 
