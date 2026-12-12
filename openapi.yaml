@@ -6135,6 +6135,94 @@ components:
         - state
         - project
       type: object
+    LimitsAccount:
+      additionalProperties: false
+      properties:
+        account_id:
+          type: string
+        display_name:
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+        fetched_at:
+          format: date-time
+          type: string
+        observed_at:
+          description: When AgentsView last saw this account in the command output
+          format: date-time
+          type: string
+        plan:
+          type: string
+        provider_kind:
+          type: string
+        resources:
+          additionalProperties:
+            additionalProperties: {}
+            type: object
+          type: object
+        stale:
+          description: Recomputed at read time from expires_at
+          type: boolean
+      required:
+        - account_id
+        - provider_kind
+        - display_name
+        - fetched_at
+        - stale
+        - observed_at
+        - resources
+      type: object
+    LimitsResponse:
+      additionalProperties: false
+      properties:
+        accounts:
+          items:
+            $ref: "#/components/schemas/LimitsAccount"
+          type: array
+        source:
+          $ref: "#/components/schemas/LimitsSource"
+      required:
+        - source
+        - accounts
+      type: object
+    LimitsSource:
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+        last_run_at:
+          description: When the limits command last ran
+          format: date-time
+          type: string
+        message:
+          description: Short explanation for an outcome other than ok
+          type: string
+        outcome:
+          description: Result of the last run
+          enum:
+            - "off"
+            - ok
+            - no_data
+            - config_error
+            - failed
+            - unknown_schema
+          type: string
+        refresh_error:
+          description: Last failure of the optional refresh command; it never fails a refresh
+          type: string
+        refreshing:
+          type: boolean
+        schema:
+          description: Schema the command last printed
+          type: string
+      required:
+        - enabled
+        - outcome
+        - message
+        - schema
+        - refreshing
+      type: object
     MachinesResponse:
       additionalProperties: false
       properties:
@@ -9386,6 +9474,114 @@ components:
         - machine
         - messages
         - sessions
+      type: object
+    UsageSeriesAgent:
+      additionalProperties: false
+      properties:
+        agent:
+          type: string
+        cost:
+          format: double
+          type: number
+        tokens:
+          format: int64
+          type: integer
+      required:
+        - agent
+        - tokens
+        - cost
+      type: object
+    UsageSeriesBucket:
+      additionalProperties: false
+      properties:
+        cost:
+          format: double
+          type: number
+        models:
+          items:
+            $ref: "#/components/schemas/UsageSeriesModel"
+          type: array
+        start:
+          description: Start of the bucket in the request timezone
+          format: date-time
+          type: string
+        tokens:
+          format: int64
+          type: integer
+      required:
+        - start
+        - tokens
+        - cost
+        - models
+      type: object
+    UsageSeriesModel:
+      additionalProperties: false
+      properties:
+        cost:
+          description: Estimated cost in US dollars
+          format: double
+          type: number
+        model:
+          type: string
+        tokens:
+          description: Input, output, cache write and cache read tokens
+          format: int64
+          type: integer
+      required:
+        - model
+        - tokens
+        - cost
+      type: object
+    UsageSeriesResponse:
+      additionalProperties: false
+      properties:
+        agents:
+          items:
+            $ref: "#/components/schemas/UsageSeriesAgent"
+          type: array
+        bucket:
+          enum:
+            - hour
+            - day
+          type: string
+        buckets:
+          items:
+            $ref: "#/components/schemas/UsageSeriesBucket"
+          type: array
+        from:
+          type: string
+        models:
+          items:
+            $ref: "#/components/schemas/UsageSeriesModel"
+          type: array
+        timezone:
+          type: string
+        to:
+          type: string
+        total:
+          $ref: "#/components/schemas/UsageSeriesTotal"
+      required:
+        - bucket
+        - from
+        - to
+        - timezone
+        - total
+        - buckets
+        - models
+        - agents
+      type: object
+    UsageSeriesTotal:
+      additionalProperties: false
+      properties:
+        cost:
+          format: double
+          type: number
+        tokens:
+          format: int64
+          type: integer
+      required:
+        - tokens
+        - cost
       type: object
     UsageSummaryResponse:
       additionalProperties: false
@@ -18143,6 +18339,180 @@ paths:
       summary: Get Kata connection status
       tags:
         - Kata
+  /api/v1/limits:
+    get:
+      operationId: get-api-v1-limits
+      parameters:
+        - description: IANA timezone name; midnight in it starts the day for today_delta
+          explode: false
+          in: query
+          name: timezone
+          schema:
+            description: IANA timezone name; midnight in it starts the day for today_delta
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LimitsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+      summary: Get plan limits
+      tags:
+        - Limits
+  /api/v1/limits/refresh:
+    post:
+      operationId: post-api-v1-limits-refresh
+      parameters:
+        - description: IANA timezone name; midnight in it starts the day for today_delta
+          explode: false
+          in: query
+          name: timezone
+          schema:
+            description: IANA timezone name; midnight in it starts the day for today_delta
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LimitsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+      summary: Refresh plan limits
+      tags:
+        - Limits
   /api/v1/machines:
     get:
       operationId: get-api-v1-machines
@@ -28561,6 +28931,252 @@ paths:
                 $ref: "#/components/schemas/ApiErrorResponse"
           description: Gateway Timeout
       summary: Get usage pairwise comparison
+      tags:
+        - Usage
+  /api/v1/usage/series:
+    get:
+      operationId: get-api-v1-usage-series
+      parameters:
+        - description: Range start date
+          explode: false
+          in: query
+          name: from
+          schema:
+            description: Range start date
+            format: date
+            type: string
+        - description: Range end date
+          explode: false
+          in: query
+          name: to
+          schema:
+            description: Range end date
+            format: date
+            type: string
+        - description: IANA timezone name
+          explode: false
+          in: query
+          name: timezone
+          schema:
+            description: IANA timezone name
+            type: string
+        - description: Filter by agent
+          explode: false
+          in: query
+          name: agent
+          schema:
+            description: Filter by agent
+            type: string
+        - description: Filter by project
+          explode: false
+          in: query
+          name: project
+          schema:
+            description: Filter by project
+            type: string
+        - description: Filter by an opaque project key
+          explode: false
+          in: query
+          name: project_key
+          schema:
+            description: Filter by an opaque project key
+            type: string
+        - description: Exact machine ID or alias, comma-separated IDs or aliases, or a unique whole display label (case-sensitive). Blank means all machines; unknown or ambiguous values return HTTP 400.
+          explode: false
+          in: query
+          name: machine
+          schema:
+            description: Exact machine ID or alias, comma-separated IDs or aliases, or a unique whole display label (case-sensitive). Blank means all machines; unknown or ambiguous values return HTTP 400.
+            type: string
+        - description: Filter by git branch; opaque (project, branch) tokens from the /branches endpoint
+          explode: false
+          in: query
+          name: git_branch
+          schema:
+            description: Filter by git branch; opaque (project, branch) tokens from the /branches endpoint
+            type: string
+        - description: Exclude a project
+          explode: false
+          in: query
+          name: exclude_project
+          schema:
+            description: Exclude a project
+            type: string
+        - description: Exclude an opaque project key
+          explode: false
+          in: query
+          name: exclude_project_key
+          schema:
+            description: Exclude an opaque project key
+            type: string
+        - description: Exclude an agent
+          explode: false
+          in: query
+          name: exclude_agent
+          schema:
+            description: Exclude an agent
+            type: string
+        - description: Exclude a model
+          explode: false
+          in: query
+          name: exclude_model
+          schema:
+            description: Exclude a model
+            type: string
+        - description: Filter by model
+          explode: false
+          in: query
+          name: model
+          schema:
+            description: Filter by model
+            type: string
+        - description: Minimum user message count
+          explode: false
+          in: query
+          name: min_user_messages
+          schema:
+            description: Minimum user message count
+            format: int64
+            minimum: 0
+            type: integer
+        - description: Filter sessions active since this RFC3339 timestamp
+          explode: false
+          in: query
+          name: active_since
+          schema:
+            description: Filter sessions active since this RFC3339 timestamp
+            format: date-time
+            type: string
+        - description: Filter by termination status
+          explode: false
+          in: query
+          name: termination
+          schema:
+            description: Filter by termination status
+            type: string
+        - description: Include one-shot sessions
+          explode: false
+          in: query
+          name: include_one_shot
+          schema:
+            default: true
+            description: Include one-shot sessions
+            type: boolean
+        - description: Include automated sessions
+          explode: false
+          in: query
+          name: include_automated
+          schema:
+            description: Include automated sessions
+            type: boolean
+        - description: Preserve omitted from/to without applying default range
+          explode: false
+          in: query
+          name: no_default_range
+          schema:
+            description: Preserve omitted from/to without applying default range
+            type: boolean
+        - description: Include per-model, per-project, and per-agent breakdowns
+          explode: false
+          in: query
+          name: breakdowns
+          schema:
+            default: true
+            description: Include per-model, per-project, and per-agent breakdowns
+            type: boolean
+        - description: Include distinct session counts
+          explode: false
+          in: query
+          name: session_counts
+          schema:
+            default: true
+            description: Include distinct session counts
+            type: boolean
+        - description: "Bucket size: hour for ranges up to 7 days, day otherwise"
+          explode: false
+          in: query
+          name: bucket
+          schema:
+            default: day
+            description: "Bucket size: hour for ranges up to 7 days, day otherwise"
+            enum:
+              - hour
+              - day
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageSeriesResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+      summary: Get usage time series
       tags:
         - Usage
   /api/v1/usage/summary:

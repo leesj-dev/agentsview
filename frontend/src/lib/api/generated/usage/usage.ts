@@ -6,10 +6,12 @@ import type {
   DbTopSessionEntry,
   GetApiV1UsageComparisonParams,
   GetApiV1UsagePairwiseComparisonParams,
+  GetApiV1UsageSeriesParams,
   GetApiV1UsageSummaryParams,
   GetApiV1UsageSummaryStreamParams,
   GetApiV1UsageTopSessionsParams,
   ServiceUsagePairwiseComparisonResponse,
+  UsageSeriesResponse,
   UsageSummaryResponse,
 } from "../models";
 
@@ -77,6 +79,35 @@ export const getApiV1UsagePairwiseComparison = async (
       method: "GET",
     },
   );
+};
+
+export const getGetApiV1UsageSeriesUrl = (params?: GetApiV1UsageSeriesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/usage/series?${stringifiedParams}`
+    : `/api/v1/usage/series`;
+};
+
+/**
+ * @summary Get usage time series
+ */
+export const getApiV1UsageSeries = async (
+  params?: GetApiV1UsageSeriesParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<UsageSeriesResponse> => {
+  return orvalFetch<UsageSeriesResponse>(getGetApiV1UsageSeriesUrl(params), {
+    ...options,
+    method: "GET",
+  });
 };
 
 export const getGetApiV1UsageSummaryUrl = (params?: GetApiV1UsageSummaryParams) => {

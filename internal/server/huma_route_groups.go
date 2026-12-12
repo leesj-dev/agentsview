@@ -17,6 +17,7 @@ func (s *Server) registerTypedAPIRoutes() {
 	s.registerRecentEditsRoutes()
 	s.registerTrendsRoutes()
 	s.registerUsageRoutes()
+	s.registerLimitsRoutes()
 	s.registerInsightsRoutes()
 	s.registerFrictionRoutes()
 	s.registerKataRoutes()

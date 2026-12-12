@@ -36,6 +36,7 @@ import (
 	"go.kenn.io/agentsview/internal/kata"
 	"go.kenn.io/agentsview/internal/kept"
 	"go.kenn.io/agentsview/internal/parser"
+	"go.kenn.io/agentsview/internal/planlimits"
 	"go.kenn.io/agentsview/internal/pricingrefresh"
 	"go.kenn.io/agentsview/internal/rawsync"
 	"go.kenn.io/agentsview/internal/recall/extract"
@@ -78,7 +79,7 @@ type VersionInfo struct {
 // Bump it when a client-visible contract cannot be decoded safely by an older
 // CLI or daemon.
 const (
-	APIVersion = 57
+	APIVersion = 58
 	// SyncPendingAPIVersion reports catch-up in sync status.
 	SyncPendingAPIVersion = 15
 	// UsageWaitAPIVersion supports bounded usage waits and safe refresh retries.
@@ -254,6 +255,7 @@ type Server struct {
 	frictionEvaluatedOccurrences map[string]time.Time
 	// kata is the optional Kata spoke connection; never nil after New.
 	kata              *kata.Conn
+	planLimits        *planlimits.Service
 	frictionExclusive func(func() error) error
 	// constructed is set when New returns; see WithFriction.
 	constructed       bool

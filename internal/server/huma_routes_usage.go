@@ -41,6 +41,7 @@ func (s *Server) registerUsageRoutes() {
 		{Type: "null"},
 	}
 	costPerSessionSchema.Ref = ""
+	s.getLong(group, "/series", "Get usage time series", s.humaUsageSeries)
 	s.getLong(group, "/top-sessions", "Get top usage sessions", s.humaUsageTopSessions)
 }
 

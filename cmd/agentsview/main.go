@@ -31,6 +31,7 @@ import (
 	"go.kenn.io/agentsview/internal/ingest"
 	"go.kenn.io/agentsview/internal/insight"
 	"go.kenn.io/agentsview/internal/parser"
+	"go.kenn.io/agentsview/internal/planlimits"
 	"go.kenn.io/agentsview/internal/poller"
 	"go.kenn.io/agentsview/internal/power"
 	"go.kenn.io/agentsview/internal/rawderive"
@@ -625,6 +626,11 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	if imageTextManager != nil {
 		jobs = append(jobs, imageTextJob(imageTextManager, idleTracker))
 	}
+	var planLimits *planlimits.Service
+	if !hosted && !database.ReadOnly() && cfg.Limits.Enabled() {
+		planLimits = planlimits.New(ctx, cfg.Limits, database)
+		jobs = append(jobs, limitsJob(planLimits, idleTracker))
+	}
 	if !database.ReadOnly() {
 		jobs = append(jobs, conversationPruneJob(database, idleTracker), launchParentJob(cfg.DataDir, database, emitter, idleTracker))
 		if engine != nil && ingestion != nil && !cfg.NoSync && !archiveOnly {
@@ -660,6 +666,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	telemetryCapture, startScreenClaimMigration := telemetryCaptureHandler(cfg, telemetryReporter.Enabled(), telemetryReporter.CaptureHandler())
 	srvOpts := []server.Option{
 		server.WithCodexCloudStatus(codexCloudStatus),
+		server.WithPlanLimits(planLimits),
 		server.WithVersion(server.VersionInfo{
 			Version:   version,
 			Commit:    commit,

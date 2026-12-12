@@ -1,0 +1,31 @@
+{
+  "schema": "crossbar.limits.v2",
+  "generatedAt": "2026-12-11T01:40:00.000Z",
+  "providers": {
+    "codex@1a2b3c4d": {
+      "displayName": "ChatGPT Work",
+      "plan": "Pro 200",
+      "fetchedAt": "2026-12-11T01:39:30.000Z",
+      "expiresAt": "2026-12-11T01:49:30.000Z",
+      "stale": false,
+      "resources": {
+        "session": {"kind": "consumption", "unit": "percent", "used": 42, "limit": 100, "remaining": 58, "utilization": 0.42, "resetsAt": "2026-12-11T06:00:00.000Z", "windowSeconds": 18000},
+        "weekly": {"kind": "consumption", "unit": "percent", "used": 30, "limit": 100, "resetsAt": "2026-12-14T00:00:00.000Z", "windowSeconds": 604800},
+        "credits": {"kind": "balance", "unit": "credits", "available": 821, "futureField": {"nested": true}}
+      }
+    },
+    "codex@5e6f7a8b": {
+      "displayName": "ChatGPT Personal",
+      "fetchedAt": "2026-12-11T01:39:31.000Z",
+      "expiresAt": "2026-12-11T01:49:31.000Z",
+      "resources": {
+        "session": {"kind": "consumption", "unit": "percent", "used": 5, "limit": 100, "resetsAt": "2026-12-11T06:00:00.000Z", "windowSeconds": 18000}
+      }
+    },
+    "claude": {
+      "displayName": "Claude",
+      "plan": "Max",
+      "fetchedAt": "2026-12-11T01:39:32.000Z"
+    }
+  }
+}

@@ -358,6 +358,7 @@ syncing while idle, set `sync_idle_after` to `"0"` and restart the server.
 | `[insights]`                        | Optional generated-insights endpoint and model, plus `default_agent`, the agent CLI new reports start with; local loopback HTTP is allowed, remote plaintext requires `allow_http = true`, and endpoint failures do not retry through a CLI — see [Recall](/docs/recall/#current-surface)                                                                                                                                                                                        |
 | `[friction]`                        | Opt-in Friction Log review; set `enabled = true` to review changed sessions in the background after each sync — see [Friction Log](#friction-log)                                                                                                                                                                                                                                                                                                                                |
 | `[kata]`                            | Optional Kata issue-tracker connection; off by default; HTTPS needs `token_env` or `token_file` — see [Kata](/docs/kata/)                                         |
+| `[limits]`                          | Optional plan-limits reader that runs an OpenUsage or CrossBar command; off until `command` is set — see [Plan limits](#plan-limits)                                         |
 | `[[remote_hosts]]`                  | Remote machines synced by a bare `agentsview source sync` — see [CLI Reference](/docs/commands/#agentsview-sync)                                                                                                                                                                                                                                                                                                                                                                 |
 | `[agents.claude-ai]`                | Organizations Claude.ai Sync imports — see [Choose which organizations Sync imports](/docs/chat-import/#choose-which-organizations-sync-imports) |
 | `[agents.chatgpt]`                  | ChatGPT Projects and regular chat lists that ChatGPT Sync reads — see [Sync ChatGPT chats](/docs/chat-import/#sync-chatgpt-chats) |
@@ -683,6 +684,79 @@ AgentsView also accepts the legacy unprefixed names `CURSOR_ADMIN_API_KEY`,
 variable is unset. The email and user ID values act as default filters; pass
 `--email` or `--user-id` to `agentsview source cursor sync-usage` to override
 them for a single import.
+
+## Plan limits
+
+AgentsView can show how much of each provider plan limit is used, per account,
+by reading the output of a limits CLI. Two CLIs print the same envelope:
+OpenUsage (`openusage.limits.v2`) and CrossBar (`crossbar.limits.v2`).
+AgentsView accepts exactly those two schemas and stores nothing for any other.
+It does not fetch limits from providers itself; the CLI prints what its menu bar
+app last fetched.
+
+```toml
+[limits]
+command = "/usr/local/bin/openusage"
+refresh_command = ["/usr/local/bin/crossbar", "refresh"] # optional
+interval = "5m"
+timeout = "15s"
+```
+
+| Key               | Default | Meaning                                                                                                                                                                 |
+| ----------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `command`         | empty   | Absolute path of the CLI. AgentsView runs it directly, with no shell and no arguments, so it prints every account. Empty turns the feature off.                         |
+| `refresh_command` | none    | Optional program and arguments run before a manual refresh, at most once every 30 seconds, with a 60-second limit. Its failure is reported but never fails the refresh. |
+| `interval`        | `5m`    | Time between scheduled runs of `command`.                                                                                                                               |
+| `timeout`         | `15s`   | Time limit for one run of `command`.                                                                                                                                    |
+
+Use an absolute path: a launchd or systemd service usually has a short `PATH`.
+The job takes effect when the daemon starts, so restart it after editing the
+section.
+
+The command's exit code decides what happens next:
+
+| Exit code | Meaning                                | AgentsView                                                      |
+| --------- | -------------------------------------- | --------------------------------------------------------------- |
+| 0         | Printed                                | Parses and stores the output                                    |
+| 2         | Bad arguments or unknown provider      | Records a configuration error and stops running until a restart |
+| 4         | Nothing fetched yet; an empty envelope | Records "no data yet", which is not a failure                   |
+| other     | Unexpected                             | Records a failure and retries with the scheduler's backoff      |
+
+AgentsView reads at most 1 MiB of output and keeps a short excerpt of stderr for
+the status message. A reading is flagged stale once its `expiresAt` has passed.
+
+### What is stored
+
+Two SQLite tables hold the readings, created in place when the daemon opens the
+archive:
+
+- `plan_limit_accounts` keeps the latest reading of each account, with its
+  `resources` object exactly as received. A reading replaces the stored one
+  only when its `fetchedAt` is newer. An account that disappears from the
+  output keeps its last reading.
+- `plan_limit_samples` keeps one row per account, resource, and fetch time for
+  consumption resources (used, limit, reset time, window length). The limits
+  job prunes rows older than 35 days.
+
+A full resync carries both tables over. Neither is mirrored to PostgreSQL or
+ClickHouse, so a server backed by a mirror reports the feature as off.
+
+### HTTP API
+
+`GET /api/v1/limits?timezone=Area/City` returns the source status and every
+account. Each consumption resource whose window is six days or longer carries
+`today_delta`, the whole percentage points it used since midnight in the
+requested timezone. It starts from the latest sample at or before midnight, or
+the earliest sample today when there is none, and counts usage again from zero
+after a window reset. It is left out when it cannot be computed. Resources pass
+through as the CLI printed them, so new keys reach clients without a daemon
+change.
+
+`POST /api/v1/limits/refresh` runs `refresh_command` when one is set and was
+last run more than 30 seconds ago, then runs `command` once, stores the result,
+and returns the same body as the `GET` route. Concurrent requests share one run.
+With the feature off, both routes return `source.enabled: false` and no
+accounts.
 
 ## Session Discovery
 
@@ -2323,6 +2397,8 @@ and its triggers.
 | `insights`           | AI-generated session analysis and summaries                                  |
 | `starred_sessions`   | Server-side star persistence (replaces localStorage)                         |
 | `pinned_messages`    | Pinned message references with session linkage                               |
+| `plan_limit_accounts` | Latest plan-limit reading per provider account — see [Plan limits](#plan-limits) |
+| `plan_limit_samples` | Short history of consumption readings, pruned after 35 days |
 | `stats`              | Aggregate counts (session_count, message_count)                              |
 | `skipped_files`      | Cache of non-interactive session files                                       |
 | `source_failures`    | Cache of session files whose last parse failed                               |

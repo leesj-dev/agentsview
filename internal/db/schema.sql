@@ -397,6 +397,36 @@ CREATE TABLE IF NOT EXISTS cursor_account_polls (
 );
 CREATE INDEX IF NOT EXISTS idx_cursor_account_polls_hour ON cursor_account_polls(hour_start);
 
+-- Latest plan-limit reading per provider account, as printed by the
+-- configured limits command (OpenUsage or CrossBar). resources_json holds the
+-- resources object exactly as received. Accounts that disappear from the
+-- command's output keep their last row.
+CREATE TABLE IF NOT EXISTS plan_limit_accounts (
+    account_id     TEXT PRIMARY KEY,
+    provider_kind  TEXT NOT NULL,
+    display_name   TEXT NOT NULL,
+    plan           TEXT,
+    fetched_at     TEXT NOT NULL,
+    expires_at     TEXT,
+    resources_json TEXT NOT NULL,
+    source_schema  TEXT NOT NULL,
+    observed_at    TEXT NOT NULL
+);
+
+-- One reading of a consumption resource per account and fetch time. Today's
+-- weekly-window delta and any later burn-rate view read these; rows older
+-- than 35 days are pruned by the limits job.
+CREATE TABLE IF NOT EXISTS plan_limit_samples (
+    account_id     TEXT NOT NULL,
+    resource_key   TEXT NOT NULL,
+    fetched_at     TEXT NOT NULL,
+    used           REAL,
+    limit_value    REAL,
+    resets_at      TEXT,
+    window_seconds INTEGER,
+    PRIMARY KEY (account_id, resource_key, fetched_at)
+) WITHOUT ROWID;
+
 -- Tool calls table
 CREATE TABLE IF NOT EXISTS tool_calls (
     id         INTEGER PRIMARY KEY,

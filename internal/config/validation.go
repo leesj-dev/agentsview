@@ -60,6 +60,7 @@ func (c *Config) validateSections() error {
 		{ScopeServer, "[image_text]", c.ImageText.Validate},
 		{ScopeServer, "[friction]", c.Friction.Validate},
 		{ScopeServer, "[kata]", func() error { return resolveKataSecrets(&c.Kata) }},
+		{ScopeServer, "[limits]", c.Limits.Validate},
 		{ScopePG, "[pg]", func() error { return c.pgConfigErr }},
 		{ScopeClickHouse, "[clickhouse]", func() error { return c.clickHouseConfigErr }},
 		{ScopeDocbank, "[integrations.docbank]", func() error { return resolveDocbankSecrets(&c.Integrations.Docbank) }},

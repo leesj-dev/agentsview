@@ -1230,6 +1230,7 @@ type Config struct {
 	Integrations         IntegrationsConfig          `json:"integrations,omitempty" toml:"integrations"`
 	Insights             InsightsConfig              `json:"insights,omitempty" toml:"insights"`
 	Kata                 KataConfig                  `json:"-" toml:"kata"`
+	Limits               LimitsConfig                `json:"-" toml:"limits"`
 	Friction             FrictionConfig              `json:"friction,omitempty" toml:"friction"`
 	MCPOAuth             MCPOAuthConfig              `json:"-" toml:"mcp_oauth"`
 	Automated            AutomatedConfig             `json:"automated,omitempty" toml:"automated"`
@@ -1690,6 +1691,7 @@ func Default() (Config, error) {
 		},
 		Friction: FrictionConfig{BackfillDays: DefaultFrictionBackfillDays},
 		Kata:     defaultKataConfig(),
+		Limits:   defaultLimitsConfig(),
 	}, nil
 }
 
@@ -2158,6 +2160,7 @@ func (c *Config) applyConfigTOML(data string) error {
 		Integrations                   IntegrationsConfig     `toml:"integrations"`
 		Insights                       InsightsConfig         `toml:"insights"`
 		Kata                           KataConfig             `toml:"kata"`
+		Limits                         LimitsConfig           `toml:"limits"`
 		Friction                       FrictionConfig         `toml:"friction"`
 		MCPOAuth                       MCPOAuthConfig         `toml:"mcp_oauth"`
 		Automated                      AutomatedConfig        `toml:"automated"`
@@ -2516,6 +2519,9 @@ func (c *Config) applyConfigTOML(data string) error {
 	}
 	if meta.IsDefined("kata") {
 		mergeKataTOML(&c.Kata, file.Kata, meta)
+	}
+	if meta.IsDefined("limits") {
+		mergeLimitsTOML(&c.Limits, file.Limits, meta)
 	}
 	if meta.IsDefined("mcp_oauth") {
 		mergeMCPOAuthTOML(&c.MCPOAuth, file.MCPOAuth, meta)

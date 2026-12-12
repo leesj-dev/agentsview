@@ -582,6 +582,9 @@ func (d *DB) CopySyncStateFrom(ctx context.Context, sourcePath string) error {
 	if err := copyAttachedArchiveStateTx(ctx, tx); err != nil {
 		return err
 	}
+	if err := copyPlanLimitsTx(ctx, tx); err != nil {
+		return err
+	}
 	if !d.ArchiveContent().OmitsToolContent() {
 		if err := copyCodexRetryStateTx(ctx, tx); err != nil {
 			return err
