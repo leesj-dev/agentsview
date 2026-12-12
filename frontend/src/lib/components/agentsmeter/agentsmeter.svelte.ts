@@ -12,7 +12,7 @@ import {
   type UsageSeriesResponse,
 } from "../../api/generated/index.js";
 import { ApiError, generatedErrorMessage } from "../../api/runtime.js";
-import { addDays, dateInZone, seriesQuery, type Metric, type Period } from "./tokens.js";
+import { addDays, dateInZone, metricValue, seriesQuery, type Metric, type Period } from "./tokens.js";
 
 /** Reads older than this are fetched again when the page becomes visible. */
 export const VISIBLE_REFETCH_MS = 60_000;
@@ -41,6 +41,7 @@ export class AgentsMeterStore {
   focusDay: string | null = $state(null);
   metric: Metric = $state("tokens");
   series: UsageSeriesResponse | null = $state(null);
+  peakSeries: UsageSeriesResponse | null = $state(null);
   seriesError: string | null = $state(null);
   seriesLoading = $state(false);
 
@@ -51,6 +52,8 @@ export class AgentsMeterStore {
   #seriesRequest = 0;
   #limitsReadVersion = 0;
   #lastLoadedAt = 0;
+  #dailySeries: UsageSeriesResponse | null = null;
+  #hourlyCache = new Map<string, UsageSeriesResponse>();
 
   constructor(timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC") {
     this.timezone = timezone;
@@ -91,6 +94,51 @@ export class AgentsMeterStore {
     }
   }
 
+  #peakDayFor(metric: Metric): string | null {
+    if (!this.#dailySeries) return null;
+    let bestDay: string | null = null;
+    let bestVal = 0;
+    for (const bucket of this.#dailySeries.buckets) {
+      const val = metricValue(bucket, metric);
+      if (val > bestVal) {
+        bestVal = val;
+        bestDay = bucket.start.slice(0, 10);
+      }
+    }
+    return bestDay;
+  }
+
+  async #syncPeakSeries(request: number): Promise<void> {
+    if (!this.focusDay) {
+      this.peakSeries = null;
+      return;
+    }
+    const peakDay = this.#peakDayFor(this.metric);
+    if (!peakDay) {
+      this.peakSeries = null;
+      return;
+    }
+    if (peakDay === this.focusDay && this.series) {
+      this.peakSeries = this.series;
+      return;
+    }
+    const cached = this.#hourlyCache.get(peakDay);
+    if (cached) {
+      this.peakSeries = cached;
+      return;
+    }
+    try {
+      const response = await UsageService.getApiV1UsageSeries(
+        seriesQuery(this.period, new Date(), this.timezone, peakDay),
+      );
+      if (request !== this.#seriesRequest) return;
+      this.#hourlyCache.set(peakDay, response);
+      this.peakSeries = response;
+    } catch {
+      if (request === this.#seriesRequest) this.peakSeries = null;
+    }
+  }
+
   async loadSeries(): Promise<void> {
     const request = ++this.#seriesRequest;
     this.seriesLoading = true;
@@ -101,6 +149,13 @@ export class AgentsMeterStore {
       if (request !== this.#seriesRequest) return;
       this.series = response;
       this.seriesError = null;
+      if (!this.focusDay) {
+        this.#dailySeries = this.period === "24h" ? null : response;
+        this.peakSeries = null;
+      } else {
+        this.#hourlyCache.set(this.focusDay, response);
+        await this.#syncPeakSeries(request);
+      }
     } catch (error) {
       if (request !== this.#seriesRequest) return;
       this.seriesError = this.#noteFailure(error);
@@ -138,6 +193,7 @@ export class AgentsMeterStore {
   /** "Refresh all": new limits readings and the token series again. */
   async refreshAll(): Promise<void> {
     this.#lastLoadedAt = Date.now();
+    this.#hourlyCache.clear();
     await Promise.all([this.refreshLimits(), this.loadSeries(), this.loadSync()]);
   }
 
@@ -145,6 +201,7 @@ export class AgentsMeterStore {
   async onVisible(): Promise<void> {
     if (Date.now() - this.#lastLoadedAt < VISIBLE_REFETCH_MS) return;
     this.#lastLoadedAt = Date.now();
+    this.#hourlyCache.clear();
     await Promise.all([this.loadLimits(), this.loadSeries(), this.loadSync()]);
   }
 
@@ -171,5 +228,8 @@ export class AgentsMeterStore {
 
   setMetric(metric: Metric): void {
     this.metric = metric;
+    if (this.focusDay) {
+      void this.#syncPeakSeries(this.#seriesRequest);
+    }
   }
 }

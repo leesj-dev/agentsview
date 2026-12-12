@@ -45,7 +45,12 @@
   let kind = $derived(series?.bucket ?? "hour");
   let grouping = $derived(groupModels(series?.models ?? [], metric));
   let totals = $derived(buckets.map((bucket) => metricValue(bucket, metric)));
-  let axis = $derived(niceAxis(Math.max(0, ...totals), metric === "tokens" ? 1_000_000 : 1));
+  let peakMax = $derived(
+    store.focusDay && store.peakSeries
+      ? Math.max(0, ...store.peakSeries.buckets.map((bucket) => metricValue(bucket, metric)))
+      : 0,
+  );
+  let axis = $derived(niceAxis(Math.max(0, peakMax, ...totals), metric === "tokens" ? 1_000_000 : 1));
   let bars = $derived(
     buckets.map((bucket, i) => ({
       total: totals[i]!,
