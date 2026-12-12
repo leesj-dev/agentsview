@@ -66,7 +66,7 @@
 
   li {
     display: grid;
-    grid-template-columns: 12px minmax(0, 1fr) auto 64px;
+    grid-template-columns: 12px minmax(0, 1fr) auto minmax(64px, auto);
     column-gap: 12px;
     align-items: center;
     min-height: 46px;
@@ -98,12 +98,14 @@
   .share {
     font-size: 13px;
     color: var(--am-muted);
+    text-align: right;
   }
 
   .value {
     font-size: 17px;
     font-weight: 300;
     text-align: right;
+    white-space: nowrap;
   }
 
   @media (min-width: 1280px) {
@@ -112,7 +114,7 @@
     }
 
     li {
-      grid-template-columns: 12px minmax(0, 1fr) auto 72px;
+      grid-template-columns: 12px minmax(0, 1fr) auto minmax(72px, auto);
       min-height: 42px;
     }
 
