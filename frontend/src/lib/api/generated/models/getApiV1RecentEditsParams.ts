@@ -3,23 +3,23 @@
  */
 
 export type GetApiV1RecentEditsParams = {
-/**
- * Max files per page
- * @minimum 1
- * @maximum 200
- */
-limit?: number;
-/**
- * Files to skip
- * @minimum 0
- */
-offset?: number;
-/**
- * Filter by project
- */
-project?: string;
-/**
- * Filter by file path substring (case-insensitive)
- */
-search?: string;
+  /**
+   * Max files per page
+   * @minimum 1
+   * @maximum 200
+   */
+  limit?: number;
+  /**
+   * Files to skip
+   * @minimum 0
+   */
+  offset?: number;
+  /**
+   * Filter by project
+   */
+  project?: string;
+  /**
+   * Filter by file path substring (case-insensitive)
+   */
+  search?: string;
 };

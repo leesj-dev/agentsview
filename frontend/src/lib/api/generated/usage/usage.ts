@@ -12,189 +12,187 @@ import type {
   GetApiV1UsageTopSessionsParams,
   ServiceUsagePairwiseComparisonResponse,
   UsageSeriesResponse,
-  UsageSummaryResponse
-} from '../models';
+  UsageSummaryResponse,
+} from "../models";
 
-import { orvalFetch } from '../../runtime.ts';
-import { orvalRequest } from '../../runtime.ts';
+import { orvalFetch } from "../../runtime.ts";
+import { orvalRequest } from "../../runtime.ts";
 
-export const getGetApiV1UsageComparisonUrl = (params: GetApiV1UsageComparisonParams,) => {
+export const getGetApiV1UsageComparisonUrl = (params: GetApiV1UsageComparisonParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/usage/comparison?${stringifiedParams}` : `/api/v1/usage/comparison`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/usage/comparison?${stringifiedParams}`
+    : `/api/v1/usage/comparison`;
+};
 
 /**
  * @summary Get usage comparison
  */
-export const getApiV1UsageComparison = async (params: GetApiV1UsageComparisonParams, options?: Parameters<typeof orvalFetch>[1]): Promise<Comparison> => {
-
-  return orvalFetch<Comparison>(getGetApiV1UsageComparisonUrl(params),
-  {
+export const getApiV1UsageComparison = async (
+  params: GetApiV1UsageComparisonParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<Comparison> => {
+  return orvalFetch<Comparison>(getGetApiV1UsageComparisonUrl(params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1UsagePairwiseComparisonUrl = (params?: GetApiV1UsagePairwiseComparisonParams,) => {
+export const getGetApiV1UsagePairwiseComparisonUrl = (
+  params?: GetApiV1UsagePairwiseComparisonParams,
+) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/usage/pairwise-comparison?${stringifiedParams}` : `/api/v1/usage/pairwise-comparison`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/usage/pairwise-comparison?${stringifiedParams}`
+    : `/api/v1/usage/pairwise-comparison`;
+};
 
 /**
  * @summary Get usage pairwise comparison
  */
-export const getApiV1UsagePairwiseComparison = async (params?: GetApiV1UsagePairwiseComparisonParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ServiceUsagePairwiseComparisonResponse> => {
+export const getApiV1UsagePairwiseComparison = async (
+  params?: GetApiV1UsagePairwiseComparisonParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<ServiceUsagePairwiseComparisonResponse> => {
+  return orvalFetch<ServiceUsagePairwiseComparisonResponse>(
+    getGetApiV1UsagePairwiseComparisonUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
 
-  return orvalFetch<ServiceUsagePairwiseComparisonResponse>(getGetApiV1UsagePairwiseComparisonUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-export const getGetApiV1UsageSeriesUrl = (params?: GetApiV1UsageSeriesParams,) => {
+export const getGetApiV1UsageSeriesUrl = (params?: GetApiV1UsageSeriesParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/usage/series?${stringifiedParams}` : `/api/v1/usage/series`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/usage/series?${stringifiedParams}`
+    : `/api/v1/usage/series`;
+};
 
 /**
  * @summary Get usage time series
  */
-export const getApiV1UsageSeries = async (params?: GetApiV1UsageSeriesParams, options?: Parameters<typeof orvalFetch>[1]): Promise<UsageSeriesResponse> => {
-
-  return orvalFetch<UsageSeriesResponse>(getGetApiV1UsageSeriesUrl(params),
-  {
+export const getApiV1UsageSeries = async (
+  params?: GetApiV1UsageSeriesParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<UsageSeriesResponse> => {
+  return orvalFetch<UsageSeriesResponse>(getGetApiV1UsageSeriesUrl(params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1UsageSummaryUrl = (params?: GetApiV1UsageSummaryParams,) => {
+export const getGetApiV1UsageSummaryUrl = (params?: GetApiV1UsageSummaryParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/usage/summary?${stringifiedParams}` : `/api/v1/usage/summary`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/usage/summary?${stringifiedParams}`
+    : `/api/v1/usage/summary`;
+};
 
 /**
  * @summary Get usage summary
  */
-export const getApiV1UsageSummary = async (params?: GetApiV1UsageSummaryParams, options?: Parameters<typeof orvalFetch>[1]): Promise<UsageSummaryResponse> => {
-
-  return orvalFetch<UsageSummaryResponse>(getGetApiV1UsageSummaryUrl(params),
-  {
+export const getApiV1UsageSummary = async (
+  params?: GetApiV1UsageSummaryParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<UsageSummaryResponse> => {
+  return orvalFetch<UsageSummaryResponse>(getGetApiV1UsageSummaryUrl(params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1UsageSummaryStreamUrl = (params?: GetApiV1UsageSummaryStreamParams,) => {
+export const getGetApiV1UsageSummaryStreamUrl = (params?: GetApiV1UsageSummaryStreamParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/usage/summary/stream?${stringifiedParams}` : `/api/v1/usage/summary/stream`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/usage/summary/stream?${stringifiedParams}`
+    : `/api/v1/usage/summary/stream`;
+};
 
 /**
  * @summary Get usage summary with progress
  */
-export const getApiV1UsageSummaryStream = async (params?: GetApiV1UsageSummaryStreamParams, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
-
-  return orvalRequest<Response>(getGetApiV1UsageSummaryStreamUrl(params),
-  {
+export const getApiV1UsageSummaryStream = async (
+  params?: GetApiV1UsageSummaryStreamParams,
+  options?: Parameters<typeof orvalRequest>[1],
+): Promise<Response> => {
+  return orvalRequest<Response>(getGetApiV1UsageSummaryStreamUrl(params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1UsageTopSessionsUrl = (params?: GetApiV1UsageTopSessionsParams,) => {
+export const getGetApiV1UsageTopSessionsUrl = (params?: GetApiV1UsageTopSessionsParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/usage/top-sessions?${stringifiedParams}` : `/api/v1/usage/top-sessions`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/usage/top-sessions?${stringifiedParams}`
+    : `/api/v1/usage/top-sessions`;
+};
 
 /**
  * @summary Get top usage sessions
  */
-export const getApiV1UsageTopSessions = async (params?: GetApiV1UsageTopSessionsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DbTopSessionEntry[]> => {
-
-  return orvalFetch<DbTopSessionEntry[]>(getGetApiV1UsageTopSessionsUrl(params),
-  {
+export const getApiV1UsageTopSessions = async (
+  params?: GetApiV1UsageTopSessionsParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbTopSessionEntry[]> => {
+  return orvalFetch<DbTopSessionEntry[]>(getGetApiV1UsageTopSessionsUrl(params), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
+    method: "GET",
+  });
+};

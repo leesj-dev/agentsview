@@ -3,14 +3,14 @@
  */
 
 export type GetApiV1RawSyncHealthParams = {
-/**
- * @minimum 1
- * @maximum 2147483647
- */
-max_attempts: number;
-/**
- * @minimum 1
- * @maximum 2147483647
- */
-stale_after_seconds: number;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  max_attempts: number;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  stale_after_seconds: number;
 };

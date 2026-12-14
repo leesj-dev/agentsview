@@ -68,13 +68,13 @@ import type {
   SetSessionParentInputBody,
   TrashResponse,
   UpdateSessionLabelsInputBody,
-  UploadSessionResponse
-} from '../models';
+  UploadSessionResponse,
+} from "../models";
 
-import { orvalRequest } from '../../runtime.ts';
-import { orvalFetch } from '../../runtime.ts';
+import { orvalRequest } from "../../runtime.ts";
+import { orvalFetch } from "../../runtime.ts";
 
-export const getGetApiV1EventsUrl = (params?: GetApiV1EventsParams,) => {
+export const getGetApiV1EventsUrl = (params?: GetApiV1EventsParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -82,65 +82,60 @@ export const getGetApiV1EventsUrl = (params?: GetApiV1EventsParams,) => {
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
-        normalizedParams.append(key, v === null ? 'null' : String(v));
+        normalizedParams.append(key, v === null ? "null" : String(v));
       });
       return;
     }
-
-
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/events?${stringifiedParams}` : `/api/v1/events`
-}
+  return stringifiedParams.length > 0 ? `/api/v1/events?${stringifiedParams}` : `/api/v1/events`;
+};
 
 /**
  * @summary Watch server events
  */
-export const getApiV1Events = async (params?: GetApiV1EventsParams, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
-
-  return orvalRequest<Response>(getGetApiV1EventsUrl(params),
-  {
+export const getApiV1Events = async (
+  params?: GetApiV1EventsParams,
+  options?: Parameters<typeof orvalRequest>[1],
+): Promise<Response> => {
+  return orvalRequest<Response>(getGetApiV1EventsUrl(params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionIdsResolveUrl = (params: GetApiV1SessionIdsResolveParams,) => {
+export const getGetApiV1SessionIdsResolveUrl = (params: GetApiV1SessionIdsResolveParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/session-ids/resolve?${stringifiedParams}` : `/api/v1/session-ids/resolve`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/session-ids/resolve?${stringifiedParams}`
+    : `/api/v1/session-ids/resolve`;
+};
 
 /**
  * @summary Resolve session IDs
  */
-export const getApiV1SessionIdsResolve = async (params: GetApiV1SessionIdsResolveParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ResolveSessionIDsResponse> => {
-
-  return orvalFetch<ResolveSessionIDsResponse>(getGetApiV1SessionIdsResolveUrl(params),
-  {
+export const getApiV1SessionIdsResolve = async (
+  params: GetApiV1SessionIdsResolveParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<ResolveSessionIDsResponse> => {
+  return orvalFetch<ResolveSessionIDsResponse>(getGetApiV1SessionIdsResolveUrl(params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsUrl = (params?: GetApiV1SessionsParams,) => {
+export const getGetApiV1SessionsUrl = (params?: GetApiV1SessionsParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -148,55 +143,58 @@ export const getGetApiV1SessionsUrl = (params?: GetApiV1SessionsParams,) => {
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
-        normalizedParams.append(key, v === null ? 'null' : String(v));
+        normalizedParams.append(key, v === null ? "null" : String(v));
       });
       return;
     }
 
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/sessions?${stringifiedParams}` : `/api/v1/sessions`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/sessions?${stringifiedParams}`
+    : `/api/v1/sessions`;
+};
 
 /**
  * @summary List sessions
  */
-export const getApiV1Sessions = async (params?: GetApiV1SessionsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ServiceSessionList> => {
-
-  return orvalFetch<ServiceSessionList>(getGetApiV1SessionsUrl(params),
-  {
+export const getApiV1Sessions = async (
+  params?: GetApiV1SessionsParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<ServiceSessionList> => {
+  return orvalFetch<ServiceSessionList>(getGetApiV1SessionsUrl(params), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
+    method: "GET",
+  });
+};
 
 export const getPostApiV1SessionsBatchDeleteUrl = () => {
-
-
-
-
-  return `/api/v1/sessions/batch-delete`
-}
+  return `/api/v1/sessions/batch-delete`;
+};
 
 /**
  * @summary Batch delete sessions
  */
-export const postApiV1SessionsBatchDelete = async (batchDeleteInputBody: BatchDeleteInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const postApiV1SessionsBatchDelete = async (
+  batchDeleteInputBody: BatchDeleteInputBody,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<void> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -205,35 +203,36 @@ export const postApiV1SessionsBatchDelete = async (batchDeleteInputBody: BatchDe
     }
     return headers;
   };
-return orvalFetch<void>(getPostApiV1SessionsBatchDeleteUrl(),
-  {
+  return orvalFetch<void>(getPostApiV1SessionsBatchDeleteUrl(), {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(batchDeleteInputBody)
-  }
-);}
-
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(batchDeleteInputBody),
+  });
+};
 
 export const getPostApiV1SessionsIngestUrl = () => {
-
-
-
-
-  return `/api/v1/sessions/ingest`
-}
+  return `/api/v1/sessions/ingest`;
+};
 
 /**
  * @summary Ingest one explicitly pushed normalized session
  */
-export const postApiV1SessionsIngest = async (artifactSessionPushEnvelope: ArtifactSessionPushEnvelope, options?: Parameters<typeof orvalFetch>[1]): Promise<SessionPushResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const postApiV1SessionsIngest = async (
+  artifactSessionPushEnvelope: ArtifactSessionPushEnvelope,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<SessionPushResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -242,17 +241,15 @@ export const postApiV1SessionsIngest = async (artifactSessionPushEnvelope: Artif
     }
     return headers;
   };
-return orvalFetch<SessionPushResponse>(getPostApiV1SessionsIngestUrl(),
-  {
+  return orvalFetch<SessionPushResponse>(getPostApiV1SessionsIngestUrl(), {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(artifactSessionPushEnvelope)
-  }
-);}
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(artifactSessionPushEnvelope),
+  });
+};
 
-
-export const getGetApiV1SessionsSidebarIndexUrl = (params?: GetApiV1SessionsSidebarIndexParams,) => {
+export const getGetApiV1SessionsSidebarIndexUrl = (params?: GetApiV1SessionsSidebarIndexParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -260,284 +257,259 @@ export const getGetApiV1SessionsSidebarIndexUrl = (params?: GetApiV1SessionsSide
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
-        normalizedParams.append(key, v === null ? 'null' : String(v));
+        normalizedParams.append(key, v === null ? "null" : String(v));
       });
       return;
     }
 
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/sessions/sidebar-index?${stringifiedParams}` : `/api/v1/sessions/sidebar-index`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/sessions/sidebar-index?${stringifiedParams}`
+    : `/api/v1/sessions/sidebar-index`;
+};
 
 /**
  * @summary List sidebar sessions
  */
-export const getApiV1SessionsSidebarIndex = async (params?: GetApiV1SessionsSidebarIndexParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DbSidebarSessionIndex> => {
-
-  return orvalFetch<DbSidebarSessionIndex>(getGetApiV1SessionsSidebarIndexUrl(params),
-  {
+export const getApiV1SessionsSidebarIndex = async (
+  params?: GetApiV1SessionsSidebarIndexParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbSidebarSessionIndex> => {
+  return orvalFetch<DbSidebarSessionIndex>(getGetApiV1SessionsSidebarIndexUrl(params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getPostApiV1SessionsUploadUrl = (params: PostApiV1SessionsUploadParams,) => {
+export const getPostApiV1SessionsUploadUrl = (params: PostApiV1SessionsUploadParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/sessions/upload?${stringifiedParams}` : `/api/v1/sessions/upload`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/sessions/upload?${stringifiedParams}`
+    : `/api/v1/sessions/upload`;
+};
 
 /**
  * @summary Upload a session export
  */
-export const postApiV1SessionsUpload = async (params: PostApiV1SessionsUploadParams,
-    postApiV1SessionsUploadBody?: PostApiV1SessionsUploadBody, options?: Parameters<typeof orvalFetch>[1]): Promise<UploadSessionResponse> => {
-    const formData = new FormData();
-if(postApiV1SessionsUploadBody?.file !== undefined) {
- formData.append(`file`, postApiV1SessionsUploadBody.file);
- }
-
-  return orvalFetch<UploadSessionResponse>(getPostApiV1SessionsUploadUrl(params),
-  {
-    ...options,
-    method: 'POST'
-    ,
-    body: formData
+export const postApiV1SessionsUpload = async (
+  params: PostApiV1SessionsUploadParams,
+  postApiV1SessionsUploadBody?: PostApiV1SessionsUploadBody,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<UploadSessionResponse> => {
+  const formData = new FormData();
+  if (postApiV1SessionsUploadBody?.file !== undefined) {
+    formData.append(`file`, postApiV1SessionsUploadBody.file);
   }
-);}
 
+  return orvalFetch<UploadSessionResponse>(getPostApiV1SessionsUploadUrl(params), {
+    ...options,
+    method: "POST",
+    body: formData,
+  });
+};
 
-export const getDeleteApiV1SessionsByIdUrl = ({ id }: DeleteApiV1SessionsByIdPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}`
-}
+export const getDeleteApiV1SessionsByIdUrl = ({ id }: DeleteApiV1SessionsByIdPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}`;
+};
 
 /**
  * @summary Delete session
  */
-export const deleteApiV1SessionsById = async ({ id }: DeleteApiV1SessionsByIdPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
-
-  return orvalFetch<void>(getDeleteApiV1SessionsByIdUrl({ id }),
-  {
+export const deleteApiV1SessionsById = async (
+  { id }: DeleteApiV1SessionsByIdPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<void> => {
+  return orvalFetch<void>(getDeleteApiV1SessionsByIdUrl({ id }), {
     ...options,
-    method: 'DELETE'
+    method: "DELETE",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdUrl = ({ id }: GetApiV1SessionsByIdPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}`
-}
+export const getGetApiV1SessionsByIdUrl = ({ id }: GetApiV1SessionsByIdPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}`;
+};
 
 /**
  * @summary Get session
  */
-export const getApiV1SessionsById = async ({ id }: GetApiV1SessionsByIdPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<ServiceSessionDetail> => {
-
-  return orvalFetch<ServiceSessionDetail>(getGetApiV1SessionsByIdUrl({ id }),
-  {
+export const getApiV1SessionsById = async (
+  { id }: GetApiV1SessionsByIdPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<ServiceSessionDetail> => {
+  return orvalFetch<ServiceSessionDetail>(getGetApiV1SessionsByIdUrl({ id }), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdActivityUrl = ({ id }: GetApiV1SessionsByIdActivityPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/activity`
-}
+export const getGetApiV1SessionsByIdActivityUrl = ({
+  id,
+}: GetApiV1SessionsByIdActivityPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/activity`;
+};
 
 /**
  * @summary Get session activity
  */
-export const getApiV1SessionsByIdActivity = async ({ id }: GetApiV1SessionsByIdActivityPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<DbSessionActivityResponse> => {
-
-  return orvalFetch<DbSessionActivityResponse>(getGetApiV1SessionsByIdActivityUrl({ id }),
-  {
+export const getApiV1SessionsByIdActivity = async (
+  { id }: GetApiV1SessionsByIdActivityPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbSessionActivityResponse> => {
+  return orvalFetch<DbSessionActivityResponse>(getGetApiV1SessionsByIdActivityUrl({ id }), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdChildrenUrl = ({ id }: GetApiV1SessionsByIdChildrenPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/children`
-}
+export const getGetApiV1SessionsByIdChildrenUrl = ({
+  id,
+}: GetApiV1SessionsByIdChildrenPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/children`;
+};
 
 /**
  * @summary List child sessions
  */
-export const getApiV1SessionsByIdChildren = async ({ id }: GetApiV1SessionsByIdChildrenPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<DbSession[]> => {
-
-  return orvalFetch<DbSession[]>(getGetApiV1SessionsByIdChildrenUrl({ id }),
-  {
+export const getApiV1SessionsByIdChildren = async (
+  { id }: GetApiV1SessionsByIdChildrenPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbSession[]> => {
+  return orvalFetch<DbSession[]>(getGetApiV1SessionsByIdChildrenUrl({ id }), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdCommitsUrl = ({ id }: GetApiV1SessionsByIdCommitsPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/commits`
-}
+export const getGetApiV1SessionsByIdCommitsUrl = ({
+  id,
+}: GetApiV1SessionsByIdCommitsPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/commits`;
+};
 
 /**
  * @summary List session commits
  */
-export const getApiV1SessionsByIdCommits = async ({ id }: GetApiV1SessionsByIdCommitsPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<DbSessionCommitList> => {
-
-  return orvalFetch<DbSessionCommitList>(getGetApiV1SessionsByIdCommitsUrl({ id }),
-  {
+export const getApiV1SessionsByIdCommits = async (
+  { id }: GetApiV1SessionsByIdCommitsPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbSessionCommitList> => {
+  return orvalFetch<DbSessionCommitList>(getGetApiV1SessionsByIdCommitsUrl({ id }), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdDirectoryUrl = ({ id }: GetApiV1SessionsByIdDirectoryPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/directory`
-}
+export const getGetApiV1SessionsByIdDirectoryUrl = ({
+  id,
+}: GetApiV1SessionsByIdDirectoryPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/directory`;
+};
 
 /**
  * @summary Get session directory
  */
-export const getApiV1SessionsByIdDirectory = async ({ id }: GetApiV1SessionsByIdDirectoryPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<SessionDirectoryResponse> => {
-
-  return orvalFetch<SessionDirectoryResponse>(getGetApiV1SessionsByIdDirectoryUrl({ id }),
-  {
+export const getApiV1SessionsByIdDirectory = async (
+  { id }: GetApiV1SessionsByIdDirectoryPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<SessionDirectoryResponse> => {
+  return orvalFetch<SessionDirectoryResponse>(getGetApiV1SessionsByIdDirectoryUrl({ id }), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdExportUrl = ({ id }: GetApiV1SessionsByIdExportPathParameters,
-    params?: GetApiV1SessionsByIdExportParams,) => {
+export const getGetApiV1SessionsByIdExportUrl = (
+  { id }: GetApiV1SessionsByIdExportPathParameters,
+  params?: GetApiV1SessionsByIdExportParams,
+) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/sessions/${encodeURIComponent(String(id))}/export?${stringifiedParams}` : `/api/v1/sessions/${encodeURIComponent(String(id))}/export`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/sessions/${encodeURIComponent(String(id))}/export?${stringifiedParams}`
+    : `/api/v1/sessions/${encodeURIComponent(String(id))}/export`;
+};
 
 /**
  * @summary Export session as HTML
  */
-export const getApiV1SessionsByIdExport = async ({ id }: GetApiV1SessionsByIdExportPathParameters,
-    params?: GetApiV1SessionsByIdExportParams, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
-
-  return orvalRequest<Response>(getGetApiV1SessionsByIdExportUrl({ id },params),
-  {
+export const getApiV1SessionsByIdExport = async (
+  { id }: GetApiV1SessionsByIdExportPathParameters,
+  params?: GetApiV1SessionsByIdExportParams,
+  options?: Parameters<typeof orvalRequest>[1],
+): Promise<Response> => {
+  return orvalRequest<Response>(getGetApiV1SessionsByIdExportUrl({ id }, params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdFileReferencesUrl = ({ id }: GetApiV1SessionsByIdFileReferencesPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/file-references`
-}
+export const getGetApiV1SessionsByIdFileReferencesUrl = ({
+  id,
+}: GetApiV1SessionsByIdFileReferencesPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/file-references`;
+};
 
 /**
  * @summary Find session images in Docbank
  */
-export const getApiV1SessionsByIdFileReferences = async ({ id }: GetApiV1SessionsByIdFileReferencesPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<ServiceFileReferencesResult> => {
-
-  return orvalFetch<ServiceFileReferencesResult>(getGetApiV1SessionsByIdFileReferencesUrl({ id }),
-  {
+export const getApiV1SessionsByIdFileReferences = async (
+  { id }: GetApiV1SessionsByIdFileReferencesPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<ServiceFileReferencesResult> => {
+  return orvalFetch<ServiceFileReferencesResult>(getGetApiV1SessionsByIdFileReferencesUrl({ id }), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getPatchApiV1SessionsByIdLabelsUrl = ({ id }: PatchApiV1SessionsByIdLabelsPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/labels`
-}
+export const getPatchApiV1SessionsByIdLabelsUrl = ({
+  id,
+}: PatchApiV1SessionsByIdLabelsPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/labels`;
+};
 
 /**
  * @summary Change session labels
  */
-export const patchApiV1SessionsByIdLabels = async ({ id }: PatchApiV1SessionsByIdLabelsPathParameters,
-    updateSessionLabelsInputBody: UpdateSessionLabelsInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<DbSessionLabels> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const patchApiV1SessionsByIdLabels = async (
+  { id }: PatchApiV1SessionsByIdLabelsPathParameters,
+  updateSessionLabelsInputBody: UpdateSessionLabelsInputBody,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbSessionLabels> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -546,100 +518,105 @@ export const patchApiV1SessionsByIdLabels = async ({ id }: PatchApiV1SessionsByI
     }
     return headers;
   };
-return orvalFetch<DbSessionLabels>(getPatchApiV1SessionsByIdLabelsUrl({ id }),
-  {
+  return orvalFetch<DbSessionLabels>(getPatchApiV1SessionsByIdLabelsUrl({ id }), {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(updateSessionLabelsInputBody)
-  }
-);}
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateSessionLabelsInputBody),
+  });
+};
 
-
-export const getGetApiV1SessionsByIdMdUrl = ({ id }: GetApiV1SessionsByIdMdPathParameters,
-    params?: GetApiV1SessionsByIdMdParams,) => {
+export const getGetApiV1SessionsByIdMdUrl = (
+  { id }: GetApiV1SessionsByIdMdPathParameters,
+  params?: GetApiV1SessionsByIdMdParams,
+) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/sessions/${encodeURIComponent(String(id))}/md?${stringifiedParams}` : `/api/v1/sessions/${encodeURIComponent(String(id))}/md`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/sessions/${encodeURIComponent(String(id))}/md?${stringifiedParams}`
+    : `/api/v1/sessions/${encodeURIComponent(String(id))}/md`;
+};
 
 /**
  * @summary Export session as Markdown
  */
-export const getApiV1SessionsByIdMd = async ({ id }: GetApiV1SessionsByIdMdPathParameters,
-    params?: GetApiV1SessionsByIdMdParams, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
-
-  return orvalRequest<Response>(getGetApiV1SessionsByIdMdUrl({ id },params),
-  {
+export const getApiV1SessionsByIdMd = async (
+  { id }: GetApiV1SessionsByIdMdPathParameters,
+  params?: GetApiV1SessionsByIdMdParams,
+  options?: Parameters<typeof orvalRequest>[1],
+): Promise<Response> => {
+  return orvalRequest<Response>(getGetApiV1SessionsByIdMdUrl({ id }, params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdMessagesUrl = ({ id }: GetApiV1SessionsByIdMessagesPathParameters,
-    params?: GetApiV1SessionsByIdMessagesParams,) => {
+export const getGetApiV1SessionsByIdMessagesUrl = (
+  { id }: GetApiV1SessionsByIdMessagesPathParameters,
+  params?: GetApiV1SessionsByIdMessagesParams,
+) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/sessions/${encodeURIComponent(String(id))}/messages?${stringifiedParams}` : `/api/v1/sessions/${encodeURIComponent(String(id))}/messages`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/sessions/${encodeURIComponent(String(id))}/messages?${stringifiedParams}`
+    : `/api/v1/sessions/${encodeURIComponent(String(id))}/messages`;
+};
 
 /**
  * @summary List session messages
  */
-export const getApiV1SessionsByIdMessages = async ({ id }: GetApiV1SessionsByIdMessagesPathParameters,
-    params?: GetApiV1SessionsByIdMessagesParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ServiceMessageList> => {
-
-  return orvalFetch<ServiceMessageList>(getGetApiV1SessionsByIdMessagesUrl({ id },params),
-  {
+export const getApiV1SessionsByIdMessages = async (
+  { id }: GetApiV1SessionsByIdMessagesPathParameters,
+  params?: GetApiV1SessionsByIdMessagesParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<ServiceMessageList> => {
+  return orvalFetch<ServiceMessageList>(getGetApiV1SessionsByIdMessagesUrl({ id }, params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getPostApiV1SessionsByIdOpenUrl = ({ id }: PostApiV1SessionsByIdOpenPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/open`
-}
+export const getPostApiV1SessionsByIdOpenUrl = ({
+  id,
+}: PostApiV1SessionsByIdOpenPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/open`;
+};
 
 /**
  * @summary Open session directory
  */
-export const postApiV1SessionsByIdOpen = async ({ id }: PostApiV1SessionsByIdOpenPathParameters,
-    openRequest: OpenRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<OpenSessionResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const postApiV1SessionsByIdOpen = async (
+  { id }: PostApiV1SessionsByIdOpenPathParameters,
+  openRequest: OpenRequest,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<OpenSessionResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -648,36 +625,39 @@ export const postApiV1SessionsByIdOpen = async ({ id }: PostApiV1SessionsByIdOpe
     }
     return headers;
   };
-return orvalFetch<OpenSessionResponse>(getPostApiV1SessionsByIdOpenUrl({ id }),
-  {
+  return orvalFetch<OpenSessionResponse>(getPostApiV1SessionsByIdOpenUrl({ id }), {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(openRequest)
-  }
-);}
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(openRequest),
+  });
+};
 
-
-export const getPutApiV1SessionsByIdParentUrl = ({ id }: PutApiV1SessionsByIdParentPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/parent`
-}
+export const getPutApiV1SessionsByIdParentUrl = ({
+  id,
+}: PutApiV1SessionsByIdParentPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/parent`;
+};
 
 /**
  * @summary Set or remove session parent link
  */
-export const putApiV1SessionsByIdParent = async ({ id }: PutApiV1SessionsByIdParentPathParameters,
-    setSessionParentInputBody: SetSessionParentInputBody, options?: Parameters<typeof orvalFetch>[1]): Promise<DbSessionExternalParent> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const putApiV1SessionsByIdParent = async (
+  { id }: PutApiV1SessionsByIdParentPathParameters,
+  setSessionParentInputBody: SetSessionParentInputBody,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbSessionExternalParent> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -686,91 +666,91 @@ export const putApiV1SessionsByIdParent = async ({ id }: PutApiV1SessionsByIdPar
     }
     return headers;
   };
-return orvalFetch<DbSessionExternalParent>(getPutApiV1SessionsByIdParentUrl({ id }),
-  {
+  return orvalFetch<DbSessionExternalParent>(getPutApiV1SessionsByIdParentUrl({ id }), {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setSessionParentInputBody)
-  }
-);}
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(setSessionParentInputBody),
+  });
+};
 
-
-export const getDeleteApiV1SessionsByIdPermanentUrl = ({ id }: DeleteApiV1SessionsByIdPermanentPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/permanent`
-}
+export const getDeleteApiV1SessionsByIdPermanentUrl = ({
+  id,
+}: DeleteApiV1SessionsByIdPermanentPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/permanent`;
+};
 
 /**
  * @summary Permanently delete session
  */
-export const deleteApiV1SessionsByIdPermanent = async ({ id }: DeleteApiV1SessionsByIdPermanentPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
-
-  return orvalFetch<void>(getDeleteApiV1SessionsByIdPermanentUrl({ id }),
-  {
+export const deleteApiV1SessionsByIdPermanent = async (
+  { id }: DeleteApiV1SessionsByIdPermanentPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<void> => {
+  return orvalFetch<void>(getDeleteApiV1SessionsByIdPermanentUrl({ id }), {
     ...options,
-    method: 'DELETE'
+    method: "DELETE",
+  });
+};
 
-
-  }
-);}
-
-
-export const getPostApiV1SessionsByIdPublishUrl = ({ id }: PostApiV1SessionsByIdPublishPathParameters,
-    params?: PostApiV1SessionsByIdPublishParams,) => {
+export const getPostApiV1SessionsByIdPublishUrl = (
+  { id }: PostApiV1SessionsByIdPublishPathParameters,
+  params?: PostApiV1SessionsByIdPublishParams,
+) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/sessions/${encodeURIComponent(String(id))}/publish?${stringifiedParams}` : `/api/v1/sessions/${encodeURIComponent(String(id))}/publish`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/sessions/${encodeURIComponent(String(id))}/publish?${stringifiedParams}`
+    : `/api/v1/sessions/${encodeURIComponent(String(id))}/publish`;
+};
 
 /**
  * @summary Publish session
  */
-export const postApiV1SessionsByIdPublish = async ({ id }: PostApiV1SessionsByIdPublishPathParameters,
-    params?: PostApiV1SessionsByIdPublishParams, options?: Parameters<typeof orvalFetch>[1]): Promise<PublishResponse> => {
-
-  return orvalFetch<PublishResponse>(getPostApiV1SessionsByIdPublishUrl({ id },params),
-  {
+export const postApiV1SessionsByIdPublish = async (
+  { id }: PostApiV1SessionsByIdPublishPathParameters,
+  params?: PostApiV1SessionsByIdPublishParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<PublishResponse> => {
+  return orvalFetch<PublishResponse>(getPostApiV1SessionsByIdPublishUrl({ id }, params), {
     ...options,
-    method: 'POST'
+    method: "POST",
+  });
+};
 
-
-  }
-);}
-
-
-export const getPatchApiV1SessionsByIdRenameUrl = ({ id }: PatchApiV1SessionsByIdRenamePathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/rename`
-}
+export const getPatchApiV1SessionsByIdRenameUrl = ({
+  id,
+}: PatchApiV1SessionsByIdRenamePathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/rename`;
+};
 
 /**
  * @summary Rename session
  */
-export const patchApiV1SessionsByIdRename = async ({ id }: PatchApiV1SessionsByIdRenamePathParameters,
-    renameRequest: RenameRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DbSession> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const patchApiV1SessionsByIdRename = async (
+  { id }: PatchApiV1SessionsByIdRenamePathParameters,
+  renameRequest: RenameRequest,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbSession> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -779,59 +759,58 @@ export const patchApiV1SessionsByIdRename = async ({ id }: PatchApiV1SessionsByI
     }
     return headers;
   };
-return orvalFetch<DbSession>(getPatchApiV1SessionsByIdRenameUrl({ id }),
-  {
+  return orvalFetch<DbSession>(getPatchApiV1SessionsByIdRenameUrl({ id }), {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(renameRequest)
-  }
-);}
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(renameRequest),
+  });
+};
 
-
-export const getPostApiV1SessionsByIdRestoreUrl = ({ id }: PostApiV1SessionsByIdRestorePathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/restore`
-}
+export const getPostApiV1SessionsByIdRestoreUrl = ({
+  id,
+}: PostApiV1SessionsByIdRestorePathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/restore`;
+};
 
 /**
  * @summary Restore session
  */
-export const postApiV1SessionsByIdRestore = async ({ id }: PostApiV1SessionsByIdRestorePathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
-
-  return orvalFetch<void>(getPostApiV1SessionsByIdRestoreUrl({ id }),
-  {
+export const postApiV1SessionsByIdRestore = async (
+  { id }: PostApiV1SessionsByIdRestorePathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<void> => {
+  return orvalFetch<void>(getPostApiV1SessionsByIdRestoreUrl({ id }), {
     ...options,
-    method: 'POST'
+    method: "POST",
+  });
+};
 
-
-  }
-);}
-
-
-export const getPostApiV1SessionsByIdResumeUrl = ({ id }: PostApiV1SessionsByIdResumePathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/resume`
-}
+export const getPostApiV1SessionsByIdResumeUrl = ({
+  id,
+}: PostApiV1SessionsByIdResumePathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/resume`;
+};
 
 /**
  * @summary Resume session
  */
-export const postApiV1SessionsByIdResume = async ({ id }: PostApiV1SessionsByIdResumePathParameters,
-    resumeRequest: ResumeRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<ResumeResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const postApiV1SessionsByIdResume = async (
+  { id }: PostApiV1SessionsByIdResumePathParameters,
+  resumeRequest: ResumeRequest,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<ResumeResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -840,215 +819,184 @@ export const postApiV1SessionsByIdResume = async ({ id }: PostApiV1SessionsByIdR
     }
     return headers;
   };
-return orvalFetch<ResumeResponse>(getPostApiV1SessionsByIdResumeUrl({ id }),
-  {
+  return orvalFetch<ResumeResponse>(getPostApiV1SessionsByIdResumeUrl({ id }), {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(resumeRequest)
-  }
-);}
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(resumeRequest),
+  });
+};
 
-
-export const getGetApiV1SessionsByIdSearchUrl = ({ id }: GetApiV1SessionsByIdSearchPathParameters,
-    params?: GetApiV1SessionsByIdSearchParams,) => {
+export const getGetApiV1SessionsByIdSearchUrl = (
+  { id }: GetApiV1SessionsByIdSearchPathParameters,
+  params?: GetApiV1SessionsByIdSearchParams,
+) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/sessions/${encodeURIComponent(String(id))}/search?${stringifiedParams}` : `/api/v1/sessions/${encodeURIComponent(String(id))}/search`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/sessions/${encodeURIComponent(String(id))}/search?${stringifiedParams}`
+    : `/api/v1/sessions/${encodeURIComponent(String(id))}/search`;
+};
 
 /**
  * @summary Search within a session
  */
-export const getApiV1SessionsByIdSearch = async ({ id }: GetApiV1SessionsByIdSearchPathParameters,
-    params?: GetApiV1SessionsByIdSearchParams, options?: Parameters<typeof orvalFetch>[1]): Promise<OrdinalsResponse> => {
-
-  return orvalFetch<OrdinalsResponse>(getGetApiV1SessionsByIdSearchUrl({ id },params),
-  {
+export const getApiV1SessionsByIdSearch = async (
+  { id }: GetApiV1SessionsByIdSearchPathParameters,
+  params?: GetApiV1SessionsByIdSearchParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<OrdinalsResponse> => {
+  return orvalFetch<OrdinalsResponse>(getGetApiV1SessionsByIdSearchUrl({ id }, params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdTimingUrl = ({ id }: GetApiV1SessionsByIdTimingPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/timing`
-}
+export const getGetApiV1SessionsByIdTimingUrl = ({
+  id,
+}: GetApiV1SessionsByIdTimingPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/timing`;
+};
 
 /**
  * @summary Get session timing
  */
-export const getApiV1SessionsByIdTiming = async ({ id }: GetApiV1SessionsByIdTimingPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<DbSessionTiming> => {
-
-  return orvalFetch<DbSessionTiming>(getGetApiV1SessionsByIdTimingUrl({ id }),
-  {
+export const getApiV1SessionsByIdTiming = async (
+  { id }: GetApiV1SessionsByIdTimingPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbSessionTiming> => {
+  return orvalFetch<DbSessionTiming>(getGetApiV1SessionsByIdTimingUrl({ id }), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdToolCallsUrl = ({ id }: GetApiV1SessionsByIdToolCallsPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/tool-calls`
-}
+export const getGetApiV1SessionsByIdToolCallsUrl = ({
+  id,
+}: GetApiV1SessionsByIdToolCallsPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/tool-calls`;
+};
 
 /**
  * @summary List session tool calls
  */
-export const getApiV1SessionsByIdToolCalls = async ({ id }: GetApiV1SessionsByIdToolCallsPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<ServiceToolCallList> => {
-
-  return orvalFetch<ServiceToolCallList>(getGetApiV1SessionsByIdToolCallsUrl({ id }),
-  {
+export const getApiV1SessionsByIdToolCalls = async (
+  { id }: GetApiV1SessionsByIdToolCallsPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<ServiceToolCallList> => {
+  return orvalFetch<ServiceToolCallList>(getGetApiV1SessionsByIdToolCallsUrl({ id }), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdToolSequencesUrl = ({ id }: GetApiV1SessionsByIdToolSequencesPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/tool-sequences`
-}
+export const getGetApiV1SessionsByIdToolSequencesUrl = ({
+  id,
+}: GetApiV1SessionsByIdToolSequencesPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/tool-sequences`;
+};
 
 /**
  * @summary Get session tool sequences
  */
-export const getApiV1SessionsByIdToolSequences = async ({ id }: GetApiV1SessionsByIdToolSequencesPathParameters, options?: Parameters<typeof orvalFetch>[1]): Promise<SessionToolSequencesResponse> => {
-
-  return orvalFetch<SessionToolSequencesResponse>(getGetApiV1SessionsByIdToolSequencesUrl({ id }),
-  {
+export const getApiV1SessionsByIdToolSequences = async (
+  { id }: GetApiV1SessionsByIdToolSequencesPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<SessionToolSequencesResponse> => {
+  return orvalFetch<SessionToolSequencesResponse>(getGetApiV1SessionsByIdToolSequencesUrl({ id }), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdUsageUrl = ({ id }: GetApiV1SessionsByIdUsagePathParameters,
-    params?: GetApiV1SessionsByIdUsageParams,) => {
+export const getGetApiV1SessionsByIdUsageUrl = (
+  { id }: GetApiV1SessionsByIdUsagePathParameters,
+  params?: GetApiV1SessionsByIdUsageParams,
+) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/sessions/${encodeURIComponent(String(id))}/usage?${stringifiedParams}` : `/api/v1/sessions/${encodeURIComponent(String(id))}/usage`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/sessions/${encodeURIComponent(String(id))}/usage?${stringifiedParams}`
+    : `/api/v1/sessions/${encodeURIComponent(String(id))}/usage`;
+};
 
 /**
  * @summary Get session usage
  */
-export const getApiV1SessionsByIdUsage = async ({ id }: GetApiV1SessionsByIdUsagePathParameters,
-    params?: GetApiV1SessionsByIdUsageParams, options?: Parameters<typeof orvalFetch>[1]): Promise<SessionUsageResponse> => {
-
-  return orvalFetch<SessionUsageResponse>(getGetApiV1SessionsByIdUsageUrl({ id },params),
-  {
+export const getApiV1SessionsByIdUsage = async (
+  { id }: GetApiV1SessionsByIdUsagePathParameters,
+  params?: GetApiV1SessionsByIdUsageParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<SessionUsageResponse> => {
+  return orvalFetch<SessionUsageResponse>(getGetApiV1SessionsByIdUsageUrl({ id }, params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1SessionsByIdWatchUrl = ({ id }: GetApiV1SessionsByIdWatchPathParameters,) => {
-
-
-
-
-  return `/api/v1/sessions/${encodeURIComponent(String(id))}/watch`
-}
+export const getGetApiV1SessionsByIdWatchUrl = ({
+  id,
+}: GetApiV1SessionsByIdWatchPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/watch`;
+};
 
 /**
  * @summary Watch session events
  */
-export const getApiV1SessionsByIdWatch = async ({ id }: GetApiV1SessionsByIdWatchPathParameters, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
-
-  return orvalRequest<Response>(getGetApiV1SessionsByIdWatchUrl({ id }),
-  {
+export const getApiV1SessionsByIdWatch = async (
+  { id }: GetApiV1SessionsByIdWatchPathParameters,
+  options?: Parameters<typeof orvalRequest>[1],
+): Promise<Response> => {
+  return orvalRequest<Response>(getGetApiV1SessionsByIdWatchUrl({ id }), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
+    method: "GET",
+  });
+};
 
 export const getDeleteApiV1TrashUrl = () => {
-
-
-
-
-  return `/api/v1/trash`
-}
+  return `/api/v1/trash`;
+};
 
 /**
  * @summary Empty trash
  */
-export const deleteApiV1Trash = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<EmptyTrashResponse> => {
-
-  return orvalFetch<EmptyTrashResponse>(getDeleteApiV1TrashUrl(),
-  {
+export const deleteApiV1Trash = async (
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<EmptyTrashResponse> => {
+  return orvalFetch<EmptyTrashResponse>(getDeleteApiV1TrashUrl(), {
     ...options,
-    method: 'DELETE'
-
-
-  }
-);}
-
+    method: "DELETE",
+  });
+};
 
 export const getGetApiV1TrashUrl = () => {
-
-
-
-
-  return `/api/v1/trash`
-}
+  return `/api/v1/trash`;
+};
 
 /**
  * @summary List trash
  */
-export const getApiV1Trash = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<TrashResponse> => {
-
-  return orvalFetch<TrashResponse>(getGetApiV1TrashUrl(),
-  {
+export const getApiV1Trash = async (
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<TrashResponse> => {
+  return orvalFetch<TrashResponse>(getGetApiV1TrashUrl(), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
+    method: "GET",
+  });
+};

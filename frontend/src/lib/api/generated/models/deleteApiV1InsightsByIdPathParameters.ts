@@ -3,5 +3,5 @@
  */
 
 export type DeleteApiV1InsightsByIdPathParameters = {
- id: number,
- }
+  id: number;
+};

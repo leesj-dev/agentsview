@@ -4,8 +4,8 @@
 
 export interface SetGithubConfigInputBody {
   /**
-     * GitHub token
-     * @minLength 1
-     */
+   * GitHub token
+   * @minLength 1
+   */
   token: string;
 }

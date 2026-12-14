@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1EmbeddingsGenerationsByIdRetireParams = {
-store?: string;
+  store?: string;
 };

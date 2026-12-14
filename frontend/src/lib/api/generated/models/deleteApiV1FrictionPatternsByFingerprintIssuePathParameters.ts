@@ -3,5 +3,5 @@
  */
 
 export type DeleteApiV1FrictionPatternsByFingerprintIssuePathParameters = {
- fingerprint: string,
- }
+  fingerprint: string;
+};

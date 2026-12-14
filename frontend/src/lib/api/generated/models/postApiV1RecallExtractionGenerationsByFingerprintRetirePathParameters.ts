@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1RecallExtractionGenerationsByFingerprintRetirePathParameters = {
- fingerprint: string,
- }
+  fingerprint: string;
+};

@@ -14,31 +14,34 @@ import type {
   GetApiV1DataProjectRulesParams,
   GetApiV1DataProjectsByProjectKeySessionsParams,
   GetApiV1DataProjectsByProjectKeySessionsPathParameters,
-  GetApiV1DataProjectsParams
-} from '../models';
+  GetApiV1DataProjectsParams,
+} from "../models";
 
-import { orvalRequest } from '../../runtime.ts';
-import { orvalFetch } from '../../runtime.ts';
+import { orvalRequest } from "../../runtime.ts";
+import { orvalFetch } from "../../runtime.ts";
 
 export const getPostApiV1DataCompactUrl = () => {
-
-
-
-
-  return `/api/v1/data/compact`
-}
+  return `/api/v1/data/compact`;
+};
 
 /**
  * @summary Compact local archive
  */
-export const postApiV1DataCompact = async (dataCompactRequest: DataCompactRequest, options?: Parameters<typeof orvalRequest>[1]): Promise<Response> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const postApiV1DataCompact = async (
+  dataCompactRequest: DataCompactRequest,
+  options?: Parameters<typeof orvalRequest>[1],
+): Promise<Response> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -47,35 +50,36 @@ export const postApiV1DataCompact = async (dataCompactRequest: DataCompactReques
     }
     return headers;
   };
-return orvalRequest<Response>(getPostApiV1DataCompactUrl(),
-  {
+  return orvalRequest<Response>(getPostApiV1DataCompactUrl(), {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(dataCompactRequest)
-  }
-);}
-
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(dataCompactRequest),
+  });
+};
 
 export const getPostApiV1DataMigrateImagesUrl = () => {
-
-
-
-
-  return `/api/v1/data/migrate-images`
-}
+  return `/api/v1/data/migrate-images`;
+};
 
 /**
  * @summary Move retained inline tool-result images to files
  */
-export const postApiV1DataMigrateImages = async (dataStripImagesApplyRequest: DataStripImagesApplyRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DbStripImagesReport> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const postApiV1DataMigrateImages = async (
+  dataStripImagesApplyRequest: DataStripImagesApplyRequest,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbStripImagesReport> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -84,35 +88,36 @@ export const postApiV1DataMigrateImages = async (dataStripImagesApplyRequest: Da
     }
     return headers;
   };
-return orvalFetch<DbStripImagesReport>(getPostApiV1DataMigrateImagesUrl(),
-  {
+  return orvalFetch<DbStripImagesReport>(getPostApiV1DataMigrateImagesUrl(), {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(dataStripImagesApplyRequest)
-  }
-);}
-
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(dataStripImagesApplyRequest),
+  });
+};
 
 export const getPostApiV1DataMigrateImagesPreviewUrl = () => {
-
-
-
-
-  return `/api/v1/data/migrate-images/preview`
-}
+  return `/api/v1/data/migrate-images/preview`;
+};
 
 /**
  * @summary Preview inline tool-result image migration
  */
-export const postApiV1DataMigrateImagesPreview = async (dataStripImagesRequest: DataStripImagesRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DbStripImagesReport> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const postApiV1DataMigrateImagesPreview = async (
+  dataStripImagesRequest: DataStripImagesRequest,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbStripImagesReport> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -121,157 +126,164 @@ export const postApiV1DataMigrateImagesPreview = async (dataStripImagesRequest: 
     }
     return headers;
   };
-return orvalFetch<DbStripImagesReport>(getPostApiV1DataMigrateImagesPreviewUrl(),
-  {
+  return orvalFetch<DbStripImagesReport>(getPostApiV1DataMigrateImagesPreviewUrl(), {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(dataStripImagesRequest)
-  }
-);}
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(dataStripImagesRequest),
+  });
+};
 
-
-export const getGetApiV1DataProjectReclassificationCandidatesUrl = (params: GetApiV1DataProjectReclassificationCandidatesParams,) => {
+export const getGetApiV1DataProjectReclassificationCandidatesUrl = (
+  params: GetApiV1DataProjectReclassificationCandidatesParams,
+) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/data/project-reclassification/candidates?${stringifiedParams}` : `/api/v1/data/project-reclassification/candidates`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/data/project-reclassification/candidates?${stringifiedParams}`
+    : `/api/v1/data/project-reclassification/candidates`;
+};
 
 /**
  * @summary List archive-wide reclassification candidates
  */
-export const getApiV1DataProjectReclassificationCandidates = async (params: GetApiV1DataProjectReclassificationCandidatesParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DataCandidatesResponse> => {
+export const getApiV1DataProjectReclassificationCandidates = async (
+  params: GetApiV1DataProjectReclassificationCandidatesParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DataCandidatesResponse> => {
+  return orvalFetch<DataCandidatesResponse>(
+    getGetApiV1DataProjectReclassificationCandidatesUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
 
-  return orvalFetch<DataCandidatesResponse>(getGetApiV1DataProjectReclassificationCandidatesUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-export const getGetApiV1DataProjectRulesUrl = (params?: GetApiV1DataProjectRulesParams,) => {
+export const getGetApiV1DataProjectRulesUrl = (params?: GetApiV1DataProjectRulesParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/data/project-rules?${stringifiedParams}` : `/api/v1/data/project-rules`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/data/project-rules?${stringifiedParams}`
+    : `/api/v1/data/project-rules`;
+};
 
 /**
  * @summary List project rules
  */
-export const getApiV1DataProjectRules = async (params?: GetApiV1DataProjectRulesParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DataProjectRulesResponse> => {
-
-  return orvalFetch<DataProjectRulesResponse>(getGetApiV1DataProjectRulesUrl(params),
-  {
+export const getApiV1DataProjectRules = async (
+  params?: GetApiV1DataProjectRulesParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DataProjectRulesResponse> => {
+  return orvalFetch<DataProjectRulesResponse>(getGetApiV1DataProjectRulesUrl(params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1DataProjectsUrl = (params?: GetApiV1DataProjectsParams,) => {
+export const getGetApiV1DataProjectsUrl = (params?: GetApiV1DataProjectsParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/data/projects?${stringifiedParams}` : `/api/v1/data/projects`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/data/projects?${stringifiedParams}`
+    : `/api/v1/data/projects`;
+};
 
 /**
  * @summary Get project inventory
  */
-export const getApiV1DataProjects = async (params?: GetApiV1DataProjectsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DbProjectInventory> => {
-
-  return orvalFetch<DbProjectInventory>(getGetApiV1DataProjectsUrl(params),
-  {
+export const getApiV1DataProjects = async (
+  params?: GetApiV1DataProjectsParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbProjectInventory> => {
+  return orvalFetch<DbProjectInventory>(getGetApiV1DataProjectsUrl(params), {
     ...options,
-    method: 'GET'
+    method: "GET",
+  });
+};
 
-
-  }
-);}
-
-
-export const getGetApiV1DataProjectsByProjectKeySessionsUrl = ({ projectKey }: GetApiV1DataProjectsByProjectKeySessionsPathParameters,
-    params?: GetApiV1DataProjectsByProjectKeySessionsParams,) => {
+export const getGetApiV1DataProjectsByProjectKeySessionsUrl = (
+  { projectKey }: GetApiV1DataProjectsByProjectKeySessionsPathParameters,
+  params?: GetApiV1DataProjectsByProjectKeySessionsParams,
+) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/data/projects/${encodeURIComponent(String(projectKey))}/sessions?${stringifiedParams}` : `/api/v1/data/projects/${encodeURIComponent(String(projectKey))}/sessions`
-}
+  return stringifiedParams.length > 0
+    ? `/api/v1/data/projects/${encodeURIComponent(String(projectKey))}/sessions?${stringifiedParams}`
+    : `/api/v1/data/projects/${encodeURIComponent(String(projectKey))}/sessions`;
+};
 
 /**
  * @summary List sessions for an opaque project identity
  */
-export const getApiV1DataProjectsByProjectKeySessions = async ({ projectKey }: GetApiV1DataProjectsByProjectKeySessionsPathParameters,
-    params?: GetApiV1DataProjectsByProjectKeySessionsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DbSessionPage> => {
-
-  return orvalFetch<DbSessionPage>(getGetApiV1DataProjectsByProjectKeySessionsUrl({ projectKey },params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
+export const getApiV1DataProjectsByProjectKeySessions = async (
+  { projectKey }: GetApiV1DataProjectsByProjectKeySessionsPathParameters,
+  params?: GetApiV1DataProjectsByProjectKeySessionsParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbSessionPage> => {
+  return orvalFetch<DbSessionPage>(
+    getGetApiV1DataProjectsByProjectKeySessionsUrl({ projectKey }, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
 
 export const getPostApiV1DataStripImagesUrl = () => {
-
-
-
-
-  return `/api/v1/data/strip-images`
-}
+  return `/api/v1/data/strip-images`;
+};
 
 /**
  * @summary Remove retained inline tool-result images
  */
-export const postApiV1DataStripImages = async (dataStripImagesApplyRequest: DataStripImagesApplyRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DbStripImagesReport> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const postApiV1DataStripImages = async (
+  dataStripImagesApplyRequest: DataStripImagesApplyRequest,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbStripImagesReport> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -280,35 +292,36 @@ export const postApiV1DataStripImages = async (dataStripImagesApplyRequest: Data
     }
     return headers;
   };
-return orvalFetch<DbStripImagesReport>(getPostApiV1DataStripImagesUrl(),
-  {
+  return orvalFetch<DbStripImagesReport>(getPostApiV1DataStripImagesUrl(), {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(dataStripImagesApplyRequest)
-  }
-);}
-
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(dataStripImagesApplyRequest),
+  });
+};
 
 export const getPostApiV1DataStripImagesPreviewUrl = () => {
-
-
-
-
-  return `/api/v1/data/strip-images/preview`
-}
+  return `/api/v1/data/strip-images/preview`;
+};
 
 /**
  * @summary Preview inline tool-result image removal
  */
-export const postApiV1DataStripImagesPreview = async (dataStripImagesRequest: DataStripImagesRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<DbStripImagesReport> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const postApiV1DataStripImagesPreview = async (
+  dataStripImagesRequest: DataStripImagesRequest,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<DbStripImagesReport> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -317,13 +330,10 @@ export const postApiV1DataStripImagesPreview = async (dataStripImagesRequest: Da
     }
     return headers;
   };
-return orvalFetch<DbStripImagesReport>(getPostApiV1DataStripImagesPreviewUrl(),
-  {
+  return orvalFetch<DbStripImagesReport>(getPostApiV1DataStripImagesPreviewUrl(), {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(dataStripImagesRequest)
-  }
-);}
-
-
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(dataStripImagesRequest),
+  });
+};

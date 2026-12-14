@@ -3,6 +3,6 @@
  */
 
 export type PostApiV1SessionsByIdMessagesByMessageIdPinPathParameters = {
- id: string,
-    messageId: number,
- }
+  id: string;
+  messageId: number;
+};

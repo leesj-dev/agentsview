@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1ActivityReportByReportIdSessionsPathParameters = {
- reportId: string,
- }
+  reportId: string;
+};

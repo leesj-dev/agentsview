@@ -3,8 +3,8 @@
  */
 
 export type GetApiV1LimitsParams = {
-/**
- * IANA timezone name; midnight in it starts the day for today_delta
- */
-timezone?: string;
+  /**
+   * IANA timezone name; midnight in it starts the day for today_delta
+   */
+  timezone?: string;
 };

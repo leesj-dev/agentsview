@@ -3,20 +3,20 @@
  */
 
 export type GetApiV1FrictionPatternsParams = {
-/**
- * correction, error, workaround, deferral, pattern, frustration or interruption
- */
-kind?: string;
-/**
- * Only patterns last seen on or after this date (YYYY-MM-DD)
- */
-since?: string;
-/**
- * Page size, 1-1000 (default 100)
- */
-limit?: number;
-/**
- * Cursor from next_cursor
- */
-cursor?: string;
+  /**
+   * correction, error, workaround, deferral, pattern, frustration or interruption
+   */
+  kind?: string;
+  /**
+   * Only patterns last seen on or after this date (YYYY-MM-DD)
+   */
+  since?: string;
+  /**
+   * Page size, 1-1000 (default 100)
+   */
+  limit?: number;
+  /**
+   * Cursor from next_cursor
+   */
+  cursor?: string;
 };

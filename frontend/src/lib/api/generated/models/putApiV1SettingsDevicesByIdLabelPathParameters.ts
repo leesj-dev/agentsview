@@ -3,5 +3,5 @@
  */
 
 export type PutApiV1SettingsDevicesByIdLabelPathParameters = {
- id: string,
- }
+  id: string;
+};

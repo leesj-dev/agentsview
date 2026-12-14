@@ -3,12 +3,12 @@
  */
 
 export type GetApiV1FrictionDigestsParams = {
-/**
- * First digest date (YYYY-MM-DD)
- */
-from?: string;
-/**
- * Last digest date (YYYY-MM-DD)
- */
-to?: string;
+  /**
+   * First digest date (YYYY-MM-DD)
+   */
+  from?: string;
+  /**
+   * Last digest date (YYYY-MM-DD)
+   */
+  to?: string;
 };

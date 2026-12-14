@@ -3,5 +3,5 @@
  */
 
 export type PutApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters = {
- sessionId: string,
- }
+  sessionId: string;
+};

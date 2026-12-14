@@ -4,8 +4,8 @@
 
 export interface FrictionLinkInputBody {
   /**
-     * Kata issue: qualified ID (agentsview#f001), short ID (f001) or UID
-     * @minLength 1
-     */
+   * Kata issue: qualified ID (agentsview#f001), short ID (f001) or UID
+   * @minLength 1
+   */
   issue: string;
 }

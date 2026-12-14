@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1InsightsByIdPublishPathParameters = {
- id: number,
- }
+  id: number;
+};

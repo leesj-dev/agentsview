@@ -3,5 +3,5 @@
  */
 
 export type DeleteApiV1SettingsWorktreeMappingsByIdPathParameters = {
- id: string,
- }
+  id: string;
+};

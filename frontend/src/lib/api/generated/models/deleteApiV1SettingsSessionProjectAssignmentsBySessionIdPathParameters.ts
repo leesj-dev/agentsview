@@ -3,5 +3,5 @@
  */
 
 export type DeleteApiV1SettingsSessionProjectAssignmentsBySessionIdPathParameters = {
- sessionId: string,
- }
+  sessionId: string;
+};

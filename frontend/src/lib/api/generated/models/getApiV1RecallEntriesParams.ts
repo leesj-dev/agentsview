@@ -3,24 +3,24 @@
  */
 
 export type GetApiV1RecallEntriesParams = {
-q?: string;
-project?: string;
-cwd?: string;
-git_branch?: string;
-agent?: string;
-type?: string;
-scope?: string;
-status?: string;
-review_state?: string;
-extractor_method?: string;
-source_session_id?: string;
-source_episode_id?: string;
-source_run_id?: string;
-supersedes_entry_id?: string;
-superseded_by_entry_id?: string;
-cursor?: string;
-updated_since?: string;
-created_since?: string;
-limit?: number;
-trusted_only?: boolean;
+  q?: string;
+  project?: string;
+  cwd?: string;
+  git_branch?: string;
+  agent?: string;
+  type?: string;
+  scope?: string;
+  status?: string;
+  review_state?: string;
+  extractor_method?: string;
+  source_session_id?: string;
+  source_episode_id?: string;
+  source_run_id?: string;
+  supersedes_entry_id?: string;
+  superseded_by_entry_id?: string;
+  cursor?: string;
+  updated_since?: string;
+  created_since?: string;
+  limit?: number;
+  trusted_only?: boolean;
 };

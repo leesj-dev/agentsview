@@ -3,8 +3,8 @@
  */
 
 export type GetApiV1SettingsWorktreeMappingsParams = {
-/**
- * Machine whose mappings should be listed
- */
-machine?: string;
+  /**
+   * Machine whose mappings should be listed
+   */
+  machine?: string;
 };

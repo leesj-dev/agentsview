@@ -3,28 +3,28 @@
  */
 
 export type GetApiV1FrictionFindingsParams = {
-/**
- * Only findings from sessions in this digest (YYYY-MM-DD)
- */
-date?: string;
-/**
- * correction, error, workaround, deferral, pattern, frustration or interruption
- */
-kind?: string;
-/**
- * Session ID
- */
-session_id?: string;
-/**
- * Pattern fingerprint (fl1:<sha256>)
- */
-fingerprint?: string;
-/**
- * Page size, 1-1000 (default 100)
- */
-limit?: number;
-/**
- * Cursor from next_cursor
- */
-cursor?: string;
+  /**
+   * Only findings from sessions in this digest (YYYY-MM-DD)
+   */
+  date?: string;
+  /**
+   * correction, error, workaround, deferral, pattern, frustration or interruption
+   */
+  kind?: string;
+  /**
+   * Session ID
+   */
+  session_id?: string;
+  /**
+   * Pattern fingerprint (fl1:<sha256>)
+   */
+  fingerprint?: string;
+  /**
+   * Page size, 1-1000 (default 100)
+   */
+  limit?: number;
+  /**
+   * Cursor from next_cursor
+   */
+  cursor?: string;
 };

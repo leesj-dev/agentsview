@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1SessionsByIdPinsPathParameters = {
- id: string,
- }
+  id: string;
+};

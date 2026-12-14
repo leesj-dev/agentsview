@@ -3,5 +3,5 @@
  */
 
 export type PatchApiV1RawSyncUploadsByUploadIdPathParameters = {
- uploadId: string,
- }
+  uploadId: string;
+};

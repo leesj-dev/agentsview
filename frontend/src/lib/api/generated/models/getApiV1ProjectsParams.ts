@@ -3,12 +3,12 @@
  */
 
 export type GetApiV1ProjectsParams = {
-/**
- * Include one-shot sessions
- */
-include_one_shot?: boolean;
-/**
- * Include automated sessions
- */
-include_automated?: boolean;
+  /**
+   * Include one-shot sessions
+   */
+  include_one_shot?: boolean;
+  /**
+   * Include automated sessions
+   */
+  include_automated?: boolean;
 };

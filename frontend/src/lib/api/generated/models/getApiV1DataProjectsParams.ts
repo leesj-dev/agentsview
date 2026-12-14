@@ -3,16 +3,16 @@
  */
 
 export type GetApiV1DataProjectsParams = {
-/**
- * Session activity range start, inclusive
- */
-date_from?: string;
-/**
- * Session activity range end, inclusive
- */
-date_to?: string;
-/**
- * Timezone for date bounds
- */
-timezone?: string;
+  /**
+   * Session activity range start, inclusive
+   */
+  date_from?: string;
+  /**
+   * Session activity range end, inclusive
+   */
+  date_to?: string;
+  /**
+   * Timezone for date bounds
+   */
+  timezone?: string;
 };

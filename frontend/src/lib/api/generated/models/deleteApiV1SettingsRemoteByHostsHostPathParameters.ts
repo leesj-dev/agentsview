@@ -3,5 +3,5 @@
  */
 
 export type DeleteApiV1SettingsRemoteByHostsHostPathParameters = {
- host: string,
- }
+  host: string;
+};

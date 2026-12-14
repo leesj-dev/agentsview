@@ -3,16 +3,16 @@
  */
 
 export type GetApiV1SessionsByIdUsageParams = {
-/**
- * Include per-step breakdown rows
- */
-breakdown?: boolean;
-/**
- * Include explicit subagent descendant costs
- */
-rollup?: boolean;
-/**
- * Fold subagent descendant usage into the totals, models, and breakdown
- */
-subagents?: boolean;
+  /**
+   * Include per-step breakdown rows
+   */
+  breakdown?: boolean;
+  /**
+   * Include explicit subagent descendant costs
+   */
+  rollup?: boolean;
+  /**
+   * Fold subagent descendant usage into the totals, models, and breakdown
+   */
+  subagents?: boolean;
 };

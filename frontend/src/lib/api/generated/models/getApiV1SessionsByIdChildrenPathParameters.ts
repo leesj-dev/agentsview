@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1SessionsByIdChildrenPathParameters = {
- id: string,
- }
+  id: string;
+};

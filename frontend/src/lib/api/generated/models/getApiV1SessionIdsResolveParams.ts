@@ -3,18 +3,18 @@
  */
 
 export type GetApiV1SessionIdsResolveParams = {
-/**
- * Session ID substring or raw suffix
- */
-partial: string;
-/**
- * Maximum number of matching IDs
- * @minimum 0
- * @maximum 1000
- */
-limit?: number;
-/**
- * Use literal exact, colon-suffix, or host-tilde-suffix matching
- */
-raw_suffix?: boolean;
+  /**
+   * Session ID substring or raw suffix
+   */
+  partial: string;
+  /**
+   * Maximum number of matching IDs
+   * @minimum 0
+   * @maximum 1000
+   */
+  limit?: number;
+  /**
+   * Use literal exact, colon-suffix, or host-tilde-suffix matching
+   */
+  raw_suffix?: boolean;
 };

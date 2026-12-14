@@ -3,5 +3,5 @@
  */
 
 export type GetApiV1SessionsByIdDirectoryPathParameters = {
- id: string,
- }
+  id: string;
+};

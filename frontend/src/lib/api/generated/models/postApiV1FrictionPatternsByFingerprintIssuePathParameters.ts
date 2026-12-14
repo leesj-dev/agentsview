@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1FrictionPatternsByFingerprintIssuePathParameters = {
- fingerprint: string,
- }
+  fingerprint: string;
+};

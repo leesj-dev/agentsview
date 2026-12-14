@@ -3,8 +3,8 @@
  */
 
 export type GetApiV1SessionsByIdSearchParams = {
-/**
- * Search query
- */
-q?: string;
+  /**
+   * Search query
+   */
+  q?: string;
 };

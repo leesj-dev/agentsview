@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1ImportByPlatformSyncPathParameters = {
- platform: string,
- }
+  platform: string;
+};

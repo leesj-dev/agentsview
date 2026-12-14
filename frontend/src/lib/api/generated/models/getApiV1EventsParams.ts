@@ -3,8 +3,8 @@
  */
 
 export type GetApiV1EventsParams = {
-/**
- * Session IDs to watch; repeat for each session
- */
-session?: string[];
+  /**
+   * Session IDs to watch; repeat for each session
+   */
+  session?: string[];
 };

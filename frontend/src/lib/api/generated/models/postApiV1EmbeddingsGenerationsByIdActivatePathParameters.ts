@@ -3,5 +3,5 @@
  */
 
 export type PostApiV1EmbeddingsGenerationsByIdActivatePathParameters = {
- id: number,
- }
+  id: number;
+};

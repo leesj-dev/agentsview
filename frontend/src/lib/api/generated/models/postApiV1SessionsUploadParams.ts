@@ -3,16 +3,16 @@
  */
 
 export type PostApiV1SessionsUploadParams = {
-/**
- * Project for imported session
- */
-project: string;
-/**
- * Machine name for imported session
- */
-machine?: string;
-/**
- * Permit replacing an existing session with fewer messages
- */
-allow_shorter?: boolean;
+  /**
+   * Project for imported session
+   */
+  project: string;
+  /**
+   * Machine name for imported session
+   */
+  machine?: string;
+  /**
+   * Permit replacing an existing session with fewer messages
+   */
+  allow_shorter?: boolean;
 };
