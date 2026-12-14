@@ -200,11 +200,11 @@ describe("LimitsCard", () => {
       render(LimitsCard, { provider: claude, onSwitch });
 
       expect(
-        screen.getAllByRole("img", { name: "Claude Code is signed in to this account" }),
+        screen.getAllByRole("img", { name: "Claude is signed in to this account" }),
       ).toHaveLength(1);
-      const buttons = screen.getAllByRole("button", { name: /^Sign Claude Code in to/ });
+      const buttons = screen.getAllByRole("button", { name: /^Sign Claude in to/ });
       expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual([
-        "Sign Claude Code in to home@example.com",
+        "Sign Claude in to home@example.com",
       ]);
       await fireEvent.click(buttons[0]!);
       expect(onSwitch).toHaveBeenCalledWith("claude@bbbb2222");
@@ -219,7 +219,7 @@ describe("LimitsCard", () => {
       });
 
       const button = screen.getByRole("button", {
-        name: "Sign Claude Code in to home@example.com",
+        name: "Sign Claude in to home@example.com",
       });
       expect(button).toHaveProperty("disabled", true);
       expect(button.textContent?.trim()).toBe("Switching…");

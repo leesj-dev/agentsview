@@ -436,9 +436,9 @@ limits from the always-on Mac.
 
 ## Account switching
 
-When a limit runs out, the phone page can move Claude Code or Codex on the
-always-on Mac to another account, so work continued through remote control runs
-on an account with limit left.
+When a limit runs out, the phone page can move Claude Code, the Claude app, or
+Codex on the always-on Mac to another account, so work continued through remote
+control runs on an account with limit left.
 
 - CrossBar owns the switch. Its `CrossBarSwitch` module is the one
   implementation: the CrossBar menu calls it directly, and `crossbar switch`
@@ -449,13 +449,21 @@ on an account with limit left.
   limits account `active` (signed in now) and `switchable` (a saved sign-in
   exists). The state is kept in memory, not stored: it describes the machine
   now, not a reading.
-- The Limits card shows a laptop icon left of the active account's name and a
-  Switch button right of each switchable account's name.
-  `POST /api/v1/limits/switch` runs the command with the account id appended
-  and returns the limits body with the new state.
+- A Claude account stands for two apps: Claude Code (its Keychain item and
+  `~/.claude.json`) and the Claude app, whose Code tab runs Claude Code with
+  the app's own sign-in (its `config.json` and claude.ai cookies). Switch
+  moves every app of the provider that has a saved sign-in for the account,
+  Claude Code first because it needs no restart; the Claude app is quit,
+  swapped, and reopened, and the switch waits for its log to name the new
+  account. An app with no saved sign-in for the account keeps its own.
+- The Limits card shows a laptop icon left of each account an app is signed in
+  to and a Switch button right of each account an app can be moved to, so
+  while the two Claude apps disagree, both accounts show the icon and each
+  offers Switch. `POST /api/v1/limits/switch` runs the command with the
+  account id appended and returns the limits body with the new state.
 - Accounts are matched by identity, not name: `accountUuid/organizationUuid` for
   Claude, `chatgpt_account_id/email` for ChatGPT, read from each CrossBar
-  account's last reading and from Claude Code's Keychain item or Codex's
-  `auth.json`.
+  account's last reading and from Claude Code's Keychain item, the Claude
+  app's `main.log`, or Codex's `auth.json`.
 - The switch changes the machine that runs the command. A switch on another Mac
   waits for CrossBar's SSH multi-device support.

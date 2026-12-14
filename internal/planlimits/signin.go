@@ -14,9 +14,10 @@ import (
 const SwitchSchema = "crossbar.switch.v1"
 
 const (
-	// SwitchCommandTimeout bounds one switch, which may quit and reopen a
-	// desktop app around the change.
-	SwitchCommandTimeout = 90 * time.Second
+	// SwitchCommandTimeout bounds one switch. A Claude switch quits the
+	// Claude app, waits up to 20s for it to close and up to 45s for it to
+	// load the new account; a Codex switch quits the Codex app for up to 30s.
+	SwitchCommandTimeout = 2 * time.Minute
 	// SignInReadTimeout bounds a read of the sign-in state.
 	SignInReadTimeout = 20 * time.Second
 	// exitSwitchFailed is the switch command's exit code for a switch it

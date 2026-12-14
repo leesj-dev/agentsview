@@ -217,9 +217,9 @@ export interface ProviderView {
   accounts: AccountView[];
 }
 
-/** The coding agent whose sign-in a provider's switch changes. */
+/** The coding agent whose sign-ins a provider's switch changes: Claude stands for Claude Code and the Claude app. */
 export function signInAgent(kind: string): string {
-  return kind === "codex" ? "Codex" : kind === "claude" ? "Claude Code" : agentLabel(kind);
+  return kind === "codex" ? "Codex" : kind === "claude" ? "Claude" : agentLabel(kind);
 }
 
 const PROVIDER_ORDER = ["claude", "codex", "antigravity", "gemini"];

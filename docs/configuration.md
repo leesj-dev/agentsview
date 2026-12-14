@@ -762,17 +762,23 @@ accounts.
 
 ### Account switching
 
-With `switch_command` set, the agentsmeter page marks the account that Claude
-Code or Codex is signed in to on the daemon's machine with a laptop icon, and
-offers **Switch** on the other accounts of that provider. Switch signs the
-agent in to that account, so a session continued through remote control runs on
-an account with limit left.
+With `switch_command` set, the agentsmeter page marks each account that Claude
+Code, the Claude app, or Codex is signed in to on the daemon's machine with a
+laptop icon, and offers **Switch** on accounts it can move an app to. Switch
+signs every app of that provider in to the account: for Claude, Claude Code and
+the Claude app (whose Code tab runs Claude Code with the app's own sign-in), so
+a session continued through remote control runs on an account with limit left.
+The Claude app is quit and reopened, which stops the Code sessions running in
+it.
 
 AgentsView only runs the command; CrossBar does the switching, and its menu
 offers the same marks and buttons. `crossbar switch` keeps a copy of each
-Claude Code and Codex sign-in it sees, so an account can be switched to once it
-was signed in on that machine. A Codex switch is refused while a Codex CLI runs
-in a terminal.
+Claude Code, Claude app, and Codex sign-in it sees, so an app can be switched to
+an account once that account was signed in to it on that machine; an app with
+no copy for the account keeps its sign-in. While Claude Code and the Claude app
+are on different accounts, both accounts show the icon, and Switch on either
+brings the other app over. A Codex switch is refused while a Codex CLI runs in a
+terminal.
 
 After each run of `command`, AgentsView runs `switch_command` with no
 arguments, with a 20-second limit, and keeps the `crossbar.switch.v1` output it
@@ -780,7 +786,7 @@ prints in memory. Each account it reports carries `sign_in` with `active` and
 `switchable` in the limits routes.
 
 `POST /api/v1/limits/switch` with `{"account_id": "claude@1a2b3c4d"}` runs
-`switch_command` with that id appended, with a 90-second limit, and returns the
+`switch_command` with that id appended, with a 2-minute limit, and returns the
 same body as the `GET` route. The switch runs to the end even when the client
 goes away, and one switch runs at a time. The route answers 422 with the
 command's reason when the switch is refused, 409 while another switch runs, and
