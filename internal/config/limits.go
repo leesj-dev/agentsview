@@ -25,6 +25,10 @@ type LimitsConfig struct {
 	// RefreshCommand is an optional argv run before a manual refresh asks
 	// the source to fetch again. It is never run on the schedule.
 	RefreshCommand []string `json:"-" toml:"refresh_command"`
+	// SwitchCommand is an optional argv that reports which account each
+	// coding agent on this machine is signed in to, and, with an account id
+	// appended, switches the agent to that account (`crossbar switch`).
+	SwitchCommand []string `json:"-" toml:"switch_command"`
 	// Interval is the time between scheduled runs of Command.
 	Interval time.Duration `json:"-" toml:"interval"`
 	// Timeout bounds one run of Command.
@@ -49,12 +53,19 @@ func (c LimitsConfig) Validate() error {
 	if c.Timeout <= 0 {
 		return errors.New("[limits] timeout must be positive")
 	}
-	if len(c.RefreshCommand) > 0 && strings.TrimSpace(c.RefreshCommand[0]) == "" {
-		return errors.New("[limits] refresh_command must start with a program")
+	if err := validateArgv("refresh_command", c.RefreshCommand); err != nil {
+		return err
 	}
-	for i, arg := range c.RefreshCommand {
+	return validateArgv("switch_command", c.SwitchCommand)
+}
+
+func validateArgv(key string, argv []string) error {
+	if len(argv) > 0 && strings.TrimSpace(argv[0]) == "" {
+		return fmt.Errorf("[limits] %s must start with a program", key)
+	}
+	for i, arg := range argv {
 		if strings.ContainsRune(arg, 0) {
-			return fmt.Errorf("[limits] refresh_command[%d] contains a NUL byte", i)
+			return fmt.Errorf("[limits] %s[%d] contains a NUL byte", key, i)
 		}
 	}
 	return nil
@@ -66,6 +77,9 @@ func mergeLimitsTOML(dst *LimitsConfig, src LimitsConfig, meta toml.MetaData) {
 	}
 	if meta.IsDefined("limits", "refresh_command") {
 		dst.RefreshCommand = append([]string(nil), src.RefreshCommand...)
+	}
+	if meta.IsDefined("limits", "switch_command") {
+		dst.SwitchCommand = append([]string(nil), src.SwitchCommand...)
 	}
 	if meta.IsDefined("limits", "interval") {
 		dst.Interval = src.Interval

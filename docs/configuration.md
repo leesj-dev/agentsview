@@ -698,6 +698,7 @@ app last fetched.
 [limits]
 command = "/usr/local/bin/openusage"
 refresh_command = ["/usr/local/bin/crossbar", "refresh"] # optional
+switch_command = ["/usr/local/bin/crossbar", "switch"]   # optional
 interval = "5m"
 timeout = "15s"
 ```
@@ -706,6 +707,7 @@ timeout = "15s"
 | ----------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `command`         | empty   | Absolute path of the CLI. AgentsView runs it directly, with no shell and no arguments, so it prints every account. Empty turns the feature off.                         |
 | `refresh_command` | none    | Optional program and arguments run before a manual refresh, at most once every 30 seconds, with a 60-second limit. Its failure is reported but never fails the refresh. |
+| `switch_command`  | none    | Optional program and arguments that report which account Claude Code and Codex are signed in to, and switch them when an account id is appended. See [Account switching](#account-switching). |
 | `interval`        | `5m`    | Time between scheduled runs of `command`.                                                                                                                               |
 | `timeout`         | `15s`   | Time limit for one run of `command`.                                                                                                                                    |
 
@@ -757,6 +759,32 @@ last run more than 30 seconds ago, then runs `command` once, stores the result,
 and returns the same body as the `GET` route. Concurrent requests share one run.
 With the feature off, both routes return `source.enabled: false` and no
 accounts.
+
+### Account switching
+
+With `switch_command` set, the agentsmeter page marks the account that Claude
+Code or Codex is signed in to on the daemon's machine with a laptop icon, and
+offers **Switch** on the other accounts of that provider. Switch signs the
+agent in to that account, so a session continued through remote control runs on
+an account with limit left.
+
+AgentsView only runs the command; CrossBar does the switching, and its menu
+offers the same marks and buttons. `crossbar switch` keeps a copy of each
+Claude Code and Codex sign-in it sees, so an account can be switched to once it
+was signed in on that machine. A Codex switch is refused while a Codex CLI runs
+in a terminal.
+
+After each run of `command`, AgentsView runs `switch_command` with no
+arguments, with a 20-second limit, and keeps the `crossbar.switch.v1` output it
+prints in memory. Each account it reports carries `sign_in` with `active` and
+`switchable` in the limits routes.
+
+`POST /api/v1/limits/switch` with `{"account_id": "claude@1a2b3c4d"}` runs
+`switch_command` with that id appended, with a 90-second limit, and returns the
+same body as the `GET` route. The switch runs to the end even when the client
+goes away, and one switch runs at a time. The route answers 422 with the
+command's reason when the switch is refused, 409 while another switch runs, and
+404 when `switch_command` is not set.
 
 ## Session Discovery
 

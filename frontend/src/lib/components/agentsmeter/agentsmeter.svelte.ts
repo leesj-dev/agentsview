@@ -34,6 +34,10 @@ export function latestRemoteSync(hosts: RemoteHostStatus[]): RemoteHostStatus | 
 export class AgentsMeterStore {
   limits: LimitsResponse | null = $state(null);
   limitsError: string | null = $state(null);
+  /** The account a switch is signing its coding agent in to. */
+  switchingAccount: string | null = $state(null);
+  /** The last switch's failure, and the account it was for. */
+  switchError: { accountId: string; message: string } | null = $state(null);
   /** The refresh endpoint is running. */
   refreshing = $state(false);
 
@@ -78,6 +82,28 @@ export class AgentsMeterStore {
     } catch (error) {
       if (version !== this.#limitsReadVersion) return;
       this.limitsError = this.#noteFailure(error);
+    }
+  }
+
+  /**
+   * Signs the account's coding agent on the limits machine in to it, then
+   * shows the limits the switch returns. One switch runs at a time.
+   */
+  async switchAccount(accountId: string): Promise<void> {
+    if (this.switchingAccount !== null) return;
+    this.switchingAccount = accountId;
+    this.switchError = null;
+    try {
+      const response = await LimitsService.postApiV1LimitsSwitch(
+        { account_id: accountId },
+        { timezone: this.timezone },
+      );
+      this.#limitsReadVersion++;
+      this.limits = response;
+    } catch (error) {
+      this.switchError = { accountId, message: this.#noteFailure(error) };
+    } finally {
+      this.switchingAccount = null;
     }
   }
 

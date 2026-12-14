@@ -255,7 +255,13 @@
               {#each columns as column, c (c)}
                 <div class="column">
                   {#each column as provider (provider.kind)}
-                    <LimitsCard {provider} {refreshing} />
+                    <LimitsCard
+                      {provider}
+                      {refreshing}
+                      switchingAccount={store.switchingAccount}
+                      switchError={store.switchError}
+                      onSwitch={(id) => void store.switchAccount(id)}
+                    />
                   {/each}
                 </div>
               {/each}

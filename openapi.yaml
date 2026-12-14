@@ -6161,6 +6161,9 @@ components:
             additionalProperties: {}
             type: object
           type: object
+        sign_in:
+          $ref: "#/components/schemas/LimitsSignIn"
+          description: Set when the optional switch command reports this account
         stale:
           description: Recomputed at read time from expires_at
           type: boolean
@@ -6185,6 +6188,19 @@ components:
       required:
         - source
         - accounts
+      type: object
+    LimitsSignIn:
+      additionalProperties: false
+      properties:
+        active:
+          description: The agent is signed in to this account now
+          type: boolean
+        switchable:
+          description: The agent can be switched to this account
+          type: boolean
+      required:
+        - active
+        - switchable
       type: object
     LimitsSource:
       additionalProperties: false
@@ -6222,6 +6238,17 @@ components:
         - message
         - schema
         - refreshing
+      type: object
+    LimitsSwitchInputBody:
+      additionalProperties: false
+      properties:
+        account_id:
+          description: The limits account to sign its coding agent in to
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - account_id
       type: object
     MachinesResponse:
       additionalProperties: false
@@ -18511,6 +18538,99 @@ paths:
                 $ref: "#/components/schemas/ApiErrorResponse"
           description: Gateway Timeout
       summary: Refresh plan limits
+      tags:
+        - Limits
+  /api/v1/limits/switch:
+    post:
+      operationId: post-api-v1-limits-switch
+      parameters:
+        - description: IANA timezone name; midnight in it starts the day for today_delta
+          explode: false
+          in: query
+          name: timezone
+          schema:
+            description: IANA timezone name; midnight in it starts the day for today_delta
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LimitsSwitchInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LimitsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+      summary: Switch a coding agent's account
       tags:
         - Limits
   /api/v1/machines:

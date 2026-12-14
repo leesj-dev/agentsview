@@ -350,8 +350,8 @@ Behavior:
 
 - Add `manifest.json` (served as `application/json`; Go's MIME table has no
   `.webmanifest`) with `display: standalone`, `start_url` pointing at the
-  agentsmeter route, theme colors from the design tokens, and 192 px and 512 px
-  icons showing the wordmark's "a" in Gloock on the light ground. Add an
+  agentsmeter route, theme colors from the design tokens, and 192 px and 512
+  px icons showing the wordmark's "a" in Gloock on the light ground. Add an
   `apple-touch-icon` link for iOS.
 - Ship no service worker in the first version. iOS and current Chrome install a
   home-screen app from the manifest alone. A worker would add a second cache
@@ -433,3 +433,29 @@ limits from the always-on Mac.
   CrossBar.
 - Whether CrossBar should gain a refreshing CLI mode so the menu bar app need
   not stay open. That is CrossBar work, outside this repository.
+
+## Account switching
+
+When a limit runs out, the phone page can move Claude Code or Codex on the
+always-on Mac to another account, so work continued through remote control runs
+on an account with limit left.
+
+- CrossBar owns the switch. Its `CrossBarSwitch` module is the one
+  implementation: the CrossBar menu calls it directly, and `crossbar switch`
+  exposes it to AgentsView. When agentsmeter moves into CrossBar it calls the
+  module instead of the CLI, and the rules stay the same.
+- `[limits] switch_command` (`["…/crossbar", "switch"]`) is run with no
+  arguments after each limits run; its `crossbar.switch.v1` output marks each
+  limits account `active` (signed in now) and `switchable` (a saved sign-in
+  exists). The state is kept in memory, not stored: it describes the machine
+  now, not a reading.
+- The Limits card shows a laptop icon left of the active account's name and a
+  Switch button right of each switchable account's name.
+  `POST /api/v1/limits/switch` runs the command with the account id appended
+  and returns the limits body with the new state.
+- Accounts are matched by identity, not name: `accountUuid/organizationUuid` for
+  Claude, `chatgpt_account_id/email` for ChatGPT, read from each CrossBar
+  account's last reading and from Claude Code's Keychain item or Codex's
+  `auth.json`.
+- The switch changes the machine that runs the command. A switch on another Mac
+  waits for CrossBar's SSH multi-device support.

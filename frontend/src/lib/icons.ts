@@ -44,6 +44,7 @@ export { default as Grid2x2Icon } from "@lucide/svelte/icons/grid-2x2";
 export { default as ImageIcon } from "@lucide/svelte/icons/image";
 export { default as InfoIcon } from "@lucide/svelte/icons/info";
 export { default as LanguagesIcon } from "@lucide/svelte/icons/languages";
+export { default as LaptopIcon } from "@lucide/svelte/icons/laptop";
 export { default as LayersIcon } from "@lucide/svelte/icons/layers";
 export { default as LayoutGridIcon } from "@lucide/svelte/icons/layout-grid";
 export { default as LayoutListIcon } from "@lucide/svelte/icons/layout-list";

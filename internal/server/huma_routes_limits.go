@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json/jsontext"
+	"errors"
 	"net/http"
 	"time"
 
@@ -27,6 +28,8 @@ func (s *Server) registerLimitsRoutes() {
 	// A refresh may run an optional refresh command and then the limits
 	// command, so it outlives the normal write limit.
 	s.postLong(group, "/limits/refresh", "Refresh plan limits", s.humaRefreshLimits)
+	// A switch may quit and reopen a desktop app around the change.
+	s.postLong(group, "/limits/switch", "Switch a coding agent's account", s.humaSwitchLimitsAccount)
 }
 
 type limitsInput struct {
@@ -59,6 +62,22 @@ type LimitsAccount struct {
 	Stale        bool                                 `json:"stale" doc:"Recomputed at read time from expires_at"`
 	ObservedAt   time.Time                            `json:"observed_at" doc:"When AgentsView last saw this account in the command output"`
 	Resources    map[string]map[string]jsontext.Value `json:"resources"`
+	SignIn       *LimitsSignIn                        `json:"sign_in,omitempty" doc:"Set when the optional switch command reports this account"`
+}
+
+// LimitsSignIn tells whether the coding agent this account belongs to
+// (Claude Code, Codex) is signed in to it on the machine that runs the
+// switch command, and whether it can be switched to it.
+type LimitsSignIn struct {
+	Active     bool `json:"active" doc:"The agent is signed in to this account now"`
+	Switchable bool `json:"switchable" doc:"The agent can be switched to this account"`
+}
+
+type limitsSwitchInput struct {
+	Timezone string `query:"timezone" doc:"IANA timezone name; midnight in it starts the day for today_delta"`
+	Body     struct {
+		AccountID string `json:"account_id" minLength:"1" maxLength:"200" doc:"The limits account to sign its coding agent in to"`
+	}
 }
 
 // LimitsResponse is the body of the limits routes.
@@ -115,6 +134,9 @@ func (s *Server) limitsBody(
 			DisplayName: a.DisplayName, Plan: a.Plan, FetchedAt: a.FetchedAt,
 			Stale: a.Stale, ObservedAt: a.ObservedAt, Resources: a.Resources,
 		}
+		if a.SignIn != nil {
+			out.SignIn = &LimitsSignIn{Active: a.SignIn.Active, Switchable: a.SignIn.Switchable}
+		}
 		if !a.ExpiresAt.IsZero() {
 			t := a.ExpiresAt
 			out.ExpiresAt = &t
@@ -149,6 +171,31 @@ func (s *Server) humaRefreshLimits(
 			// A failed limits run is already in the source status; the body
 			// reports it.
 		}
+	}
+	return s.limitsBody(ctx, loc)
+}
+
+func (s *Server) humaSwitchLimitsAccount(
+	ctx context.Context, in *limitsSwitchInput,
+) (*jsonOutput[LimitsResponse], error) {
+	loc, err := s.limitsLocation(in.Timezone)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.limitsService().Switch(ctx, in.Body.AccountID); err != nil {
+		if refused, ok := errors.AsType[*planlimits.SwitchRefusedError](err); ok {
+			return nil, apiError(http.StatusUnprocessableEntity, refused.Message)
+		}
+		switch {
+		case errors.Is(err, planlimits.ErrSwitchOff):
+			return nil, apiError(http.StatusNotFound, err.Error())
+		case errors.Is(err, planlimits.ErrSwitchBusy):
+			return nil, apiError(http.StatusConflict, err.Error())
+		}
+		if handled := handleHumaContextError(err); handled != nil {
+			return nil, handled
+		}
+		return nil, apiError(http.StatusBadGateway, err.Error())
 	}
 	return s.limitsBody(ctx, loc)
 }

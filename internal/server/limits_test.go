@@ -34,10 +34,14 @@ func limitsScript(t *testing.T, name string) string {
 
 func setupLimits(t *testing.T, script string) (*testEnv, *planlimits.Service) {
 	t.Helper()
+	return setupLimitsConfig(t, config.LimitsConfig{Command: limitsScript(t, script)})
+}
+
+func setupLimitsConfig(t *testing.T, cfg config.LimitsConfig) (*testEnv, *planlimits.Service) {
+	t.Helper()
 	store := &deferredStore{}
-	svc := planlimits.New(t.Context(), config.LimitsConfig{
-		Command: limitsScript(t, script), Interval: time.Minute, Timeout: 10 * time.Second,
-	}, store)
+	cfg.Interval, cfg.Timeout = time.Minute, 10*time.Second
+	svc := planlimits.New(t.Context(), cfg, store)
 	te := setupWithServerOpts(t, []server.Option{server.WithPlanLimits(svc)})
 	store.Store = te.db
 	return te, svc
@@ -62,6 +66,10 @@ type limitsBody struct {
 		Stale        bool                      `json:"stale"`
 		ObservedAt   string                    `json:"observed_at"`
 		Resources    map[string]map[string]any `json:"resources"`
+		SignIn       *struct {
+			Active     bool `json:"active"`
+			Switchable bool `json:"switchable"`
+		} `json:"sign_in"`
 	} `json:"accounts"`
 }
 
@@ -160,4 +168,42 @@ func TestLimitsMirrorBackedServerReportsOff(t *testing.T) {
 		assert.Equal(t, "off", got.Source.Outcome)
 		assert.Empty(t, got.Accounts)
 	}
+}
+
+func TestLimitsSwitchSignsInAndReportsRefusals(t *testing.T) {
+	t.Setenv("FAKE_SWITCH_STATE", filepath.Join(t.TempDir(), "active"))
+	te, _ := setupLimitsConfig(t, config.LimitsConfig{
+		Command:       limitsScript(t, "print_crossbar.sh"),
+		SwitchCommand: []string{limitsScript(t, "switch_fake.sh")},
+	})
+	w := te.post(t, "/api/v1/limits/refresh", "")
+	before := decodeLimits(t, w.Code, w.Body.Bytes())
+	signIn := func(body limitsBody, id string) (active, switchable bool, ok bool) {
+		for _, a := range body.Accounts {
+			if a.AccountID == id && a.SignIn != nil {
+				return a.SignIn.Active, a.SignIn.Switchable, true
+			}
+		}
+		return false, false, false
+	}
+	active, _, ok := signIn(before, "codex@1a2b3c4d")
+	require.True(t, ok)
+	assert.True(t, active)
+
+	w = te.post(t, "/api/v1/limits/switch", `{"account_id":"codex@5e6f7a8b"}`)
+	after := decodeLimits(t, w.Code, w.Body.Bytes())
+	active, _, _ = signIn(after, "codex@5e6f7a8b")
+	assert.True(t, active)
+	_, switchable, _ := signIn(after, "codex@1a2b3c4d")
+	assert.True(t, switchable)
+
+	w = te.post(t, "/api/v1/limits/switch", `{"account_id":"codex@9f9f9f9f"}`)
+	assert.Equal(t, http.StatusUnprocessableEntity, w.Code)
+	assert.Contains(t, w.Body.String(), "Close the Codex session running in a terminal first.")
+}
+
+func TestLimitsSwitchOffWithoutACommand(t *testing.T) {
+	te, _ := setupLimits(t, "print_crossbar.sh")
+	w := te.post(t, "/api/v1/limits/switch", `{"account_id":"codex@1a2b3c4d"}`)
+	assert.Equal(t, http.StatusNotFound, w.Code)
 }

@@ -7,8 +7,8 @@
   import AgentLogo from "../ui/AgentLogo.svelte";
   import { agentMark } from "../../utils/agent-logos.js";
   import { m } from "../../i18n/index.js";
-  import { RefreshCwIcon } from "../../icons.js";
-  import { TICK_COUNT, type MeterRow, type ProviderView } from "./limits.js";
+  import { LaptopIcon, RefreshCwIcon } from "../../icons.js";
+  import { TICK_COUNT, signInAgent, type MeterRow, type ProviderView } from "./limits.js";
 
   interface Props {
     provider: ProviderView;
@@ -17,9 +17,23 @@
      * the header only says that an update is running.
      */
     refreshing?: boolean;
+    /** The account a switch is signing its coding agent in to. */
+    switchingAccount?: string | null;
+    /** The last switch's failure, shown under its account. */
+    switchError?: { accountId: string; message: string } | null;
+    /** Signs the account's coding agent in to it; no Switch buttons without it. */
+    onSwitch?: (accountId: string) => void;
   }
 
-  let { provider, refreshing = false }: Props = $props();
+  let {
+    provider,
+    refreshing = false,
+    switchingAccount = null,
+    switchError = null,
+    onSwitch,
+  }: Props = $props();
+
+  let agent = $derived(signInAgent(provider.kind));
 
   const ticks = Array.from({ length: TICK_COUNT }, (_, i) => i);
   let hasMark = $derived(agentMark(provider.agent) !== undefined);
@@ -60,12 +74,39 @@
   {#each provider.accounts as account (account.id)}
     <div class="account">
       <div class="account-head">
-        <span class="account-name">{account.name}</span>
+        <span class="account-label">
+          {#if account.signIn?.active}
+            <span
+              class="here"
+              role="img"
+              aria-label={m.agentsmeter_signed_in_here({ agent })}
+              title={m.agentsmeter_signed_in_here({ agent })}
+            >
+              <LaptopIcon size={14} strokeWidth={2} />
+            </span>
+          {/if}
+          <span class="account-name">{account.name}</span>
+          {#if account.signIn?.switchable && onSwitch}
+            <button
+              type="button"
+              class="switch"
+              disabled={switchingAccount !== null}
+              aria-busy={switchingAccount === account.id}
+              aria-label={m.agentsmeter_switch_label({ agent, account: account.name })}
+              onclick={() => onSwitch(account.id)}
+            >
+              {switchingAccount === account.id ? m.agentsmeter_switching() : m.agentsmeter_switch()}
+            </button>
+          {/if}
+        </span>
         <span class="badges">
           {#if account.stale}<span class="badge stale">{m.agentsmeter_stale()}</span>{/if}
           {#if account.plan}<span class="badge">{account.plan}</span>{/if}
         </span>
       </div>
+      {#if switchError?.accountId === account.id}
+        <p class="switch-error" role="alert">{m.agentsmeter_switch_error({ error: switchError.message })}</p>
+      {/if}
       {#each account.rows as row (row.key)}
         {#if row.kind === "meter"}
           <div class="row">
@@ -173,12 +214,56 @@
     min-height: 30px;
   }
 
+  .account-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
   .account-name {
     font-size: 13px;
     color: var(--am-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .here {
+    flex: none;
+    display: flex;
+    color: var(--am-ink);
+  }
+
+  .switch {
+    flex: none;
+    min-height: 26px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--am-inset);
+    color: var(--am-ink);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  .switch:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .switch:focus-visible {
+    outline: 2px solid var(--am-ink);
+    outline-offset: 2px;
+  }
+
+  .switch-error {
+    margin: 2px 0 4px;
+    font-size: 12px;
+    color: var(--am-hot);
   }
 
   .badges {

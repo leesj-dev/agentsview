@@ -166,4 +166,80 @@ describe("LimitsCard", () => {
       expect(screen.queryByText("Updating")).toBeNull();
     });
   });
+
+  describe("account switching", () => {
+    const claude = cardFor([
+      account(
+        "claude@aaaa1111",
+        "Claude · work@example.com",
+        { session: session(95, 1) },
+        {
+          sign_in: { active: true, switchable: false },
+        },
+      ),
+      account(
+        "claude@bbbb2222",
+        "Claude · home@example.com",
+        { session: session(10, 3) },
+        {
+          sign_in: { active: false, switchable: true },
+        },
+      ),
+      account(
+        "claude@cccc3333",
+        "Claude · old@example.com",
+        { session: session(0) },
+        {
+          sign_in: { active: false, switchable: false },
+        },
+      ),
+    ]);
+
+    it("marks the signed-in account and offers Switch only where there is a saved sign-in", async () => {
+      const onSwitch = vi.fn();
+      render(LimitsCard, { provider: claude, onSwitch });
+
+      expect(
+        screen.getAllByRole("img", { name: "Claude Code is signed in to this account" }),
+      ).toHaveLength(1);
+      const buttons = screen.getAllByRole("button", { name: /^Sign Claude Code in to/ });
+      expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual([
+        "Sign Claude Code in to home@example.com",
+      ]);
+      await fireEvent.click(buttons[0]!);
+      expect(onSwitch).toHaveBeenCalledWith("claude@bbbb2222");
+    });
+
+    it("shows a running switch and its failure under the account", () => {
+      render(LimitsCard, {
+        provider: claude,
+        onSwitch: vi.fn(),
+        switchingAccount: "claude@bbbb2222",
+        switchError: { accountId: "claude@bbbb2222", message: "Another switch is running" },
+      });
+
+      const button = screen.getByRole("button", {
+        name: "Sign Claude Code in to home@example.com",
+      });
+      expect(button).toHaveProperty("disabled", true);
+      expect(button.textContent?.trim()).toBe("Switching…");
+      expect(screen.getByRole("alert").textContent).toBe(
+        "Could not switch: Another switch is running",
+      );
+    });
+
+    it("draws no Switch button without a handler", () => {
+      render(LimitsCard, { provider: claude });
+      expect(screen.queryByRole("button")).toBeNull();
+    });
+
+    it("draws no mark or button for an account the switch command does not report", () => {
+      render(LimitsCard, {
+        provider: cardFor([account("codex@x", "x@example.com", { session: session(1) })]),
+        onSwitch: vi.fn(),
+      });
+      expect(screen.queryByRole("img", { name: /signed in/ })).toBeNull();
+      expect(screen.queryByRole("button")).toBeNull();
+    });
+  });
 });

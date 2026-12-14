@@ -203,4 +203,38 @@ describe("AgentsMeterStore", () => {
       "POST /api/v1/limits/refresh",
     ]);
   });
+
+  it("switchAccount() posts the account and shows the limits the switch returns", async () => {
+    let body: unknown;
+    responder = async (url, init) => {
+      if (url.pathname === "/api/v1/limits/switch") {
+        body = JSON.parse(String(init?.body));
+        return json(limitsBody("switched"));
+      }
+      return json(limitsBody("stored"));
+    };
+    const store = new AgentsMeterStore("Asia/Seoul");
+
+    await store.switchAccount("claude@bbbb2222");
+
+    expect(body).toEqual({ account_id: "claude@bbbb2222" });
+    const post = requests.find((r) => r.url.pathname === "/api/v1/limits/switch")!;
+    expect(post.url.searchParams.get("timezone")).toBe("Asia/Seoul");
+    expect(store.limits?.accounts[0]?.display_name).toBe("switched");
+    expect(store.switchingAccount).toBeNull();
+    expect(store.switchError).toBeNull();
+  });
+
+  it("switchAccount() keeps the refusal for its account", async () => {
+    responder = async () => json({ error: "Close the Codex session running in a terminal first." }, 422);
+    const store = new AgentsMeterStore("UTC");
+
+    await store.switchAccount("codex@aaaa1111");
+
+    expect(store.switchError).toEqual({
+      accountId: "codex@aaaa1111",
+      message: "Close the Codex session running in a terminal first.",
+    });
+    expect(store.switchingAccount).toBeNull();
+  });
 });

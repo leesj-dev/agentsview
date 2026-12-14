@@ -200,6 +200,12 @@ export interface AccountView {
   plan?: string;
   stale: boolean;
   rows: LimitRow[];
+  /**
+   * Whether the account's coding agent on the limits machine is signed in
+   * to it, and whether it can be switched to it. Absent when no switch
+   * command reports the account.
+   */
+  signIn?: { active: boolean; switchable: boolean };
 }
 
 export interface ProviderView {
@@ -209,6 +215,11 @@ export interface ProviderView {
   /** Agent key whose brand mark stands for the provider. */
   agent: string;
   accounts: AccountView[];
+}
+
+/** The coding agent whose sign-in a provider's switch changes. */
+export function signInAgent(kind: string): string {
+  return kind === "codex" ? "Codex" : kind === "claude" ? "Claude Code" : agentLabel(kind);
 }
 
 const PROVIDER_ORDER = ["claude", "codex", "antigravity", "gemini"];
@@ -246,6 +257,7 @@ export function buildProviders(accounts: LimitsAccount[], now: number): Provider
       stale: account.stale,
       rows,
     };
+    if (account.sign_in) view.signIn = { ...account.sign_in };
     const list = byKind.get(account.provider_kind);
     if (list) list.push(view);
     else byKind.set(account.provider_kind, [view]);

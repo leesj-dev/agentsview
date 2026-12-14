@@ -18,10 +18,12 @@ func TestLimitsConfigTOMLLoadAndDefaults(t *testing.T) {
 		{name: "command_only_keeps_defaults", data: map[string]any{"limits": map[string]any{"command": " /opt/limits-cli "}}, want: LimitsConfig{Command: "/opt/limits-cli", Interval: 5 * time.Minute, Timeout: 15 * time.Second}},
 		{name: "full_section", data: map[string]any{"limits": map[string]any{
 			"command": "/opt/limits-cli", "refresh_command": []string{"/opt/limits-cli", "refresh"},
-			"interval": "2m", "timeout": "30s",
+			"switch_command": []string{"/opt/limits-cli", "switch"},
+			"interval":       "2m", "timeout": "30s",
 		}}, want: LimitsConfig{
 			Command: "/opt/limits-cli", RefreshCommand: []string{"/opt/limits-cli", "refresh"},
-			Interval: 2 * time.Minute, Timeout: 30 * time.Second,
+			SwitchCommand: []string{"/opt/limits-cli", "switch"},
+			Interval:      2 * time.Minute, Timeout: 30 * time.Second,
 		}},
 	}
 	for _, tt := range tests {
@@ -50,6 +52,8 @@ func TestLimitsConfigValidate(t *testing.T) {
 		{name: "zero_interval", config: with(func(c *LimitsConfig) { c.Interval = 0 }), wantErr: "[limits] interval must be positive"},
 		{name: "zero_timeout", config: with(func(c *LimitsConfig) { c.Timeout = 0 }), wantErr: "[limits] timeout must be positive"},
 		{name: "blank_refresh_program", config: with(func(c *LimitsConfig) { c.RefreshCommand = []string{" "} }), wantErr: "[limits] refresh_command must start with a program"},
+		{name: "blank_switch_program", config: with(func(c *LimitsConfig) { c.SwitchCommand = []string{""} }), wantErr: "[limits] switch_command must start with a program"},
+		{name: "nul_in_switch_arg", config: with(func(c *LimitsConfig) { c.SwitchCommand = []string{"/opt/limits-cli", "a\x00b"} }), wantErr: "[limits] switch_command[1] contains a NUL byte"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

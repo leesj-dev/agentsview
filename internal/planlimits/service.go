@@ -70,6 +70,8 @@ type Account struct {
 	ExpiresAt    time.Time
 	Stale        bool
 	ObservedAt   time.Time
+	// SignIn is set when the switch command reported this account.
+	SignIn *SignIn
 	// Resources maps each resource key to its members as received, plus
 	// "today_delta" where one could be computed.
 	Resources map[string]map[string]jsontext.Value
@@ -90,12 +92,17 @@ type Service struct {
 
 	// runMu serializes runs of the limits command, scheduled or manual.
 	runMu sync.Mutex
+	// switchMu serializes runs of the switch command.
+	switchMu sync.Mutex
 
 	mu              sync.Mutex
 	source          Source
 	configLatched   bool
 	lastRefreshRun  time.Time
 	refreshInFlight *refreshFlight
+	// signIns is the switch command's last report, by account id. It lives
+	// in memory only: it describes the machine now, not a reading to keep.
+	signIns map[string]SignIn
 }
 
 type refreshFlight struct {
@@ -131,7 +138,9 @@ func (s *Service) RunScheduled(ctx context.Context) error {
 	if latched {
 		return nil
 	}
-	return s.runOnce(ctx)
+	err := s.runOnce(ctx)
+	s.readSignIns(ctx)
+	return err
 }
 
 // runOnce runs the limits command, stores the result and updates the source
@@ -277,7 +286,9 @@ func (s *Service) refreshOnce(ctx context.Context) error {
 	if latched {
 		return nil
 	}
-	return s.runOnce(ctx)
+	err := s.runOnce(ctx)
+	s.readSignIns(ctx)
+	return err
 }
 
 func refreshFailure(res result) string {
@@ -306,6 +317,7 @@ func (s *Service) Snapshot(ctx context.Context, loc *time.Location) (Snapshot, e
 	s.mu.Lock()
 	snap.Source = s.source
 	snap.Source.Refreshing = s.refreshInFlight != nil
+	signIns := s.signIns
 	s.mu.Unlock()
 	if !s.Enabled() {
 		return snap, nil
@@ -329,6 +341,9 @@ func (s *Service) Snapshot(ctx context.Context, loc *time.Location) (Snapshot, e
 			DisplayName: a.DisplayName, Plan: a.Plan, FetchedAt: a.FetchedAt,
 			ExpiresAt: a.ExpiresAt, ObservedAt: a.ObservedAt,
 			Stale: !a.ExpiresAt.IsZero() && now.After(a.ExpiresAt),
+		}
+		if signIn, ok := signIns[a.AccountID]; ok {
+			out.SignIn = &signIn
 		}
 		var resources map[string]map[string]jsontext.Value
 		if err := json.Unmarshal(a.Resources, &resources); err != nil || resources == nil {
