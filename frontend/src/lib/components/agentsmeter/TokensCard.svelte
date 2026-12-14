@@ -312,15 +312,17 @@
               onclick={() => onBarClick(i)}
               onkeydown={(event) => onkeydown(event, i)}
             >
-              {#each bar.segments as value, g (g)}
-                {#if value > 0}
-                  <span
-                    class="seg-fill"
-                    style:height={`${(value / axis.top) * 100}%`}
-                    style:background={grouping.groups[g]?.color}
-                  ></span>
-                {/if}
-              {/each}
+              <span class="bar-stack" aria-hidden="true">
+                {#each bar.segments as value, g (g)}
+                  {#if value > 0}
+                    <span
+                      class="seg-fill"
+                      style:height={`${(value / axis.top) * 100}%`}
+                      style:background={grouping.groups[g]?.color}
+                    ></span>
+                  {/if}
+                {/each}
+              </span>
             </button>
           {/each}
         </div>
@@ -619,11 +621,17 @@
     padding: 0 var(--gap, 1.5px);
     background: transparent;
     cursor: pointer;
-    display: flex;
-    flex-direction: column-reverse;
     min-width: 0;
     transition: opacity 0.15s ease;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Safari can collapse the width of flex children placed directly in a button. */
+  .bar-stack {
+    display: flex;
+    flex-direction: column-reverse;
+    width: 100%;
+    height: 100%;
   }
 
   .bar.faded {

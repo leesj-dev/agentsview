@@ -217,6 +217,17 @@ describe("AgentsMeterPage", () => {
     expect(other.classList.contains("faded")).toBe(false);
   });
 
+  it("lays out a populated bar in a separate stack inside its button", async () => {
+    stubBackend();
+    render(AgentsMeterPage, { store: new AgentsMeterStore("Asia/Seoul") });
+    await fireEvent.click(screen.getByRole("tab", { name: "Tokens" }));
+
+    const bar = await screen.findByRole("button", { name: "14:00 – 15:00, 19.2M" });
+    const stack = bar.querySelector(".bar-stack");
+    expect(stack?.getAttribute("aria-hidden")).toBe("true");
+    expect(stack?.querySelectorAll(":scope > .seg-fill")).toHaveLength(2);
+  });
+
   it("names the laptop and how long ago its history synced", async () => {
     stubBackend();
     render(AgentsMeterPage, { store: new AgentsMeterStore("Asia/Seoul") });
