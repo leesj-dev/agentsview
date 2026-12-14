@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strconv"
 	"sync"
 	"time"
 
@@ -355,7 +356,7 @@ func (s *Service) Snapshot(ctx context.Context, loc *time.Location) (Snapshot, e
 				resources[key] = members
 			}
 			if delta, ok := deltas[sampleKey{a.AccountID, key}]; ok {
-				members["today_delta"] = jsontext.Value(fmt.Sprintf("%d", delta))
+				members["today_delta"] = jsontext.Value(strconv.Itoa(delta))
 			}
 		}
 		out.Resources = resources

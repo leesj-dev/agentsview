@@ -1,7 +1,6 @@
 package planlimits
 
 import (
-	"errors"
 	"path/filepath"
 	"testing"
 	"time"
@@ -74,11 +73,11 @@ func TestSwitchRefusesAccountsItCannotSwitchTo(t *testing.T) {
 	require.NoError(t, svc.Refresh(t.Context()))
 
 	var refused *SwitchRefusedError
-	assert.ErrorAs(t, svc.Switch(t.Context(), "claude"), &refused)
-	assert.ErrorAs(t, svc.Switch(t.Context(), "--help"), &refused)
+	require.ErrorAs(t, svc.Switch(t.Context(), "claude"), &refused)
+	require.ErrorAs(t, svc.Switch(t.Context(), "--help"), &refused)
 
 	off, _ := newTestService(t, config.LimitsConfig{Command: script(t, "print_crossbar.sh")})
-	assert.True(t, errors.Is(off.Switch(t.Context(), "codex@1a2b3c4d"), ErrSwitchOff))
+	require.ErrorIs(t, off.Switch(t.Context(), "codex@1a2b3c4d"), ErrSwitchOff)
 }
 
 func TestParseSwitchOutputRejectsOtherSchemas(t *testing.T) {

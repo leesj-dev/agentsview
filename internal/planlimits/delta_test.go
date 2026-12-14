@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"go.kenn.io/agentsview/internal/db"
 )
@@ -121,7 +122,7 @@ func TestTodayDelta(t *testing.T) {
 
 func TestDayStartUsesRequestTimezone(t *testing.T) {
 	seoul, err := time.LoadLocation("Asia/Seoul")
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	now := time.Date(2026, 12, 10, 16, 30, 0, 0, time.UTC) // 01:30 on the 11th in Seoul
 	got := DayStart(now, seoul)
 	assert.True(t, got.Equal(time.Date(2026, 12, 10, 15, 0, 0, 0, time.UTC)))

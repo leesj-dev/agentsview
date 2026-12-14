@@ -163,7 +163,7 @@ func (s *Server) humaRefreshLimits(
 	if err != nil {
 		return nil, err
 	}
-	if svc := s.limitsService(); svc.Enabled() {
+	if svc := s.limitsService(); svc != nil && svc.Enabled() {
 		if err := svc.Refresh(ctx); err != nil {
 			if handled := handleHumaContextError(err); handled != nil {
 				return nil, handled
@@ -182,7 +182,11 @@ func (s *Server) humaSwitchLimitsAccount(
 	if err != nil {
 		return nil, err
 	}
-	if err := s.limitsService().Switch(ctx, in.Body.AccountID); err != nil {
+	svc := s.limitsService()
+	if svc == nil {
+		return nil, apiError(http.StatusNotFound, planlimits.ErrSwitchOff.Error())
+	}
+	if err := svc.Switch(ctx, in.Body.AccountID); err != nil {
 		if refused, ok := errors.AsType[*planlimits.SwitchRefusedError](err); ok {
 			return nil, apiError(http.StatusUnprocessableEntity, refused.Message)
 		}

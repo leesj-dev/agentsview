@@ -1,7 +1,6 @@
 package planlimits
 
 import (
-	"context"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -127,7 +126,7 @@ func TestRunOutcomes(t *testing.T) {
 		{name: "exit 2 is a configuration error", script: "exit2.sh", wantOutcome: OutcomeConfigError, wantMessage: "unknown provider"},
 		{name: "exit 4 is no data, not a failure", script: "exit4.sh", wantOutcome: OutcomeNoData},
 		{name: "other exit codes fail with backoff", script: "exit1.sh", wantOutcome: OutcomeFailed, wantErr: true, wantMessage: "boom"},
-		{name: "timeout", script: "hang.sh", timeout: 300 * time.Millisecond, wantOutcome: OutcomeFailed, wantErr: true, wantMessage: "timed out"},
+		{name: "timeout", script: "hang.sh", timeout: 300 * time.Millisecond, wantOutcome: OutcomeFailed, wantErr: true, wantMessage: "timed out"}, //nolint:kennlint // deadlinetest: the command timeout expiring is the asserted result; hang.sh sleeps past it
 		{name: "output over 1 MiB", script: "big.sh", wantOutcome: OutcomeFailed, wantErr: true, wantMessage: "more than"},
 	}
 	for _, tt := range tests {
@@ -260,7 +259,7 @@ func TestRefreshIsSingleFlight(t *testing.T) {
 	var wg sync.WaitGroup
 	errs := make([]error, 5)
 	for i := range errs {
-		wg.Go(func() { errs[i] = svc.Refresh(context.Background()) })
+		wg.Go(func() { errs[i] = svc.Refresh(t.Context()) })
 	}
 	wg.Wait()
 	for _, err := range errs {
