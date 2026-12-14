@@ -64,12 +64,14 @@ describe("splitBigNumber", () => {
 });
 
 describe("formatShare", () => {
-  it("rounds to whole percent", () => {
-    expect(formatShare(17_500_000, 38_400_000)).toBe("46%");
+  it("rounds to one decimal place", () => {
+    expect(formatShare(17_500_000, 38_400_000)).toBe("45.6%");
+    expect(formatShare(150_000, 38_400_000)).toBe("0.4%");
+    expect(formatShare(38_400_000, 38_400_000)).toBe("100.0%");
   });
 
-  it("shows <1% for a small nonzero share and 0% for none", () => {
-    expect(formatShare(150_000, 38_400_000)).toBe("<1%");
+  it("shows <0.1% for a small nonzero share and 0% for none", () => {
+    expect(formatShare(15_000, 38_400_000)).toBe("<0.1%");
     expect(formatShare(0, 38_400_000)).toBe("0%");
     expect(formatShare(5, 0)).toBe("0%");
   });
@@ -356,7 +358,13 @@ describe("splitChipRows", () => {
   it.each([
     [0, []],
     [1, [[0]]],
-    [4, [[0, 1, 2, 3]]],
+    [
+      4,
+      [
+        [0, 1],
+        [2, 3],
+      ],
+    ],
     [
       5,
       [
@@ -374,8 +382,9 @@ describe("splitChipRows", () => {
     [
       7,
       [
-        [0, 1, 2, 3],
-        [4, 5, 6],
+        [0, 1, 2],
+        [3, 4],
+        [5, 6],
       ],
     ],
     [

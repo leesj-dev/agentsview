@@ -3969,7 +3969,7 @@
   "agentsmeter_tab_limits": "Limits",
   "agentsmeter_tab_tokens": "Tokens",
   "agentsmeter_refresh_all": "Refresh all",
-  "agentsmeter_refresh_provider": "Refresh {provider}",
+  "agentsmeter_updating": "Updating",
   "agentsmeter_retry": "Retry",
   "agentsmeter_period_label": "Period",
   "agentsmeter_period_24h": "24h",

@@ -7,29 +7,32 @@
   import AgentLogo from "../ui/AgentLogo.svelte";
   import { agentMark } from "../../utils/agent-logos.js";
   import { m } from "../../i18n/index.js";
+  import { RefreshCwIcon } from "../../icons.js";
   import { TICK_COUNT, type MeterRow, type ProviderView } from "./limits.js";
 
   interface Props {
     provider: ProviderView;
-    /** The provider's readings are being refreshed: rows dim and reset times blank. */
+    /**
+     * New readings are being fetched. The stored readings stay on the card;
+     * the header only says that an update is running.
+     */
     refreshing?: boolean;
-    onrefresh?: () => void;
   }
 
-  let { provider, refreshing = false, onrefresh }: Props = $props();
+  let { provider, refreshing = false }: Props = $props();
 
   const ticks = Array.from({ length: TICK_COUNT }, (_, i) => i);
   let hasMark = $derived(agentMark(provider.agent) !== undefined);
 
   function tickColor(row: MeterRow, stale: boolean): string {
-    if (stale || refreshing) return "var(--am-tick-off)";
+    if (stale) return "var(--am-tick-off)";
     if (row.severity === "hot") return "var(--am-hot)";
     if (row.severity === "warn") return "var(--am-warn)";
     return "var(--am-tick-on)";
   }
 
   function percentColor(row: MeterRow, stale: boolean): string {
-    if (stale || refreshing) return "var(--am-muted)";
+    if (stale) return "var(--am-muted)";
     if (row.severity === "hot") return "var(--am-hot)";
     if (row.severity === "warn") return "var(--am-warn)";
     return "var(--am-ink)";
@@ -46,26 +49,11 @@
       />
     {/if}
     <h2>{provider.name}</h2>
-    {#if provider.manualRefresh && onrefresh}
-      <button
-        type="button"
-        class="mini"
-        aria-label={m.agentsmeter_refresh_provider({ provider: provider.name })}
-        onclick={onrefresh}
-      >
-        <svg
-          class:spin={refreshing}
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg
-        >
-      </button>
+    {#if refreshing}
+      <span class="updating">
+        <span class="spin" aria-hidden="true"><RefreshCwIcon size={12} strokeWidth={2} /></span>
+        {m.agentsmeter_updating()}
+      </span>
     {/if}
   </div>
 
@@ -80,14 +68,13 @@
       </div>
       {#each account.rows as row (row.key)}
         {#if row.kind === "meter"}
-          {@const quiet = account.stale || refreshing}
-          <div class="row" class:dim={refreshing}>
+          <div class="row">
             <span class="label">{row.label}</span>
             <span class="bar" aria-hidden="true" style:--tick-color={tickColor(row, account.stale)}>
               {#each ticks as tick (tick)}
                 <span class="tick" class:on={tick < row.filled}></span>
               {/each}
-              {#if row.pace !== undefined && !refreshing}
+              {#if row.pace !== undefined}
                 <span class="pace" style:left={`calc(${row.pace}% - 1px)`}></span>
               {/if}
             </span>
@@ -95,18 +82,18 @@
               >{Math.round(row.percent)}%</span
             >
             <span class="reset num">
-              {#if row.reset !== undefined && !refreshing}
+              {#if row.reset !== undefined}
                 <span class="sr-only">{m.agentsmeter_resets_in()}</span>{row.reset}
               {:else}
                 <span aria-hidden="true">–</span>
               {/if}
             </span>
-            {#if row.todayDelta !== undefined && !quiet}
+            {#if row.todayDelta !== undefined && !account.stale}
               <span class="today num">{m.agentsmeter_today_delta({ delta: Math.round(row.todayDelta) })}</span>
             {/if}
           </div>
         {:else}
-          <div class="row kv" class:dim={refreshing}>
+          <div class="row kv">
             <span class="label">{row.label}</span>
             <span class="amount num">{row.value}</span>
           </div>
@@ -145,27 +132,25 @@
     line-height: 1.2;
   }
 
-  .mini {
-    position: relative;
-    width: 30px;
-    height: 30px;
-    border: 0;
-    border-radius: 15px;
-    padding: 0;
-    background: var(--am-inset);
-    color: inherit;
-    cursor: pointer;
-    display: flex;
+  .updating {
+    margin-left: auto;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    -webkit-tap-highlight-color: transparent;
+    gap: 5px;
+    padding: 3px 9px 3px 7px;
+    border-radius: 999px;
+    background: var(--am-inset);
+    color: var(--am-muted);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    animation: am-fade-in 0.2s ease;
   }
 
-  /* The visible button is 30px; the touch target is 44px. */
-  .mini::after {
-    content: "";
-    position: absolute;
-    inset: -7px;
+  @keyframes am-fade-in {
+    from {
+      opacity: 0;
+    }
   }
 
   .account {
@@ -225,7 +210,6 @@
     column-gap: 10px;
     align-items: center;
     padding: 5px 0;
-    transition: opacity 0.2s ease;
   }
 
   .row.kv {
@@ -233,10 +217,6 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-  }
-
-  .row.dim {
-    opacity: 0.45;
   }
 
   .label {
@@ -322,6 +302,7 @@
   }
 
   .spin {
+    display: flex;
     animation: am-spin 0.9s linear infinite;
   }
 
@@ -332,12 +313,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .spin {
+    .spin,
+    .updating {
       animation: none;
-    }
-
-    .row {
-      transition: none;
     }
   }
 

@@ -196,7 +196,7 @@ describe("AgentsMeterPage", () => {
     expect(within(screen.getByRole("status")).getByText("$20.60")).toBeTruthy();
     const models = screen.getByRole("region", { name: "By model" });
     expect(within(models).getByText("$34.00")).toBeTruthy();
-    expect(within(models).getByText("83%")).toBeTruthy();
+    expect(within(models).getByText("82.5%")).toBeTruthy();
   });
 
   it("selects another hour from its bar and fades the rest", async () => {

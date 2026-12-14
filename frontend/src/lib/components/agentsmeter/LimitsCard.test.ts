@@ -137,7 +137,7 @@ describe("LimitsCard", () => {
     expect(bar.style.getPropertyValue("--tick-color")).toBe("var(--am-tick-off)");
   });
 
-  describe("refresh button", () => {
+  describe("refresh status", () => {
     const antigravity = cardFor([
       account("antigravity@1", "g@example.com", {
         gemini_5h: session(40, 1.1),
@@ -145,32 +145,25 @@ describe("LimitsCard", () => {
       }),
     ]);
 
-    it("calls the handler from the card's own button", async () => {
-      const onrefresh = vi.fn();
-      render(LimitsCard, { provider: antigravity, onrefresh });
-      await fireEvent.click(screen.getByRole("button", { name: "Refresh Antigravity" }));
-      expect(onrefresh).toHaveBeenCalledTimes(1);
-    });
-
-    it("is absent for a provider the menu bar app keeps current", () => {
-      render(LimitsCard, { provider: chatgpt, onrefresh: vi.fn() });
+    it("has no refresh button of its own", () => {
+      render(LimitsCard, { provider: antigravity, refreshing: true });
       expect(screen.queryByRole("button")).toBeNull();
     });
 
-    it("dims the rows and blanks reset times and today's change while refreshing", () => {
-      const { container } = render(LimitsCard, {
-        provider: antigravity,
-        refreshing: true,
-        onrefresh: vi.fn(),
-      });
+    it("keeps the stored readings and says an update is running", () => {
+      const { container } = render(LimitsCard, { provider: antigravity, refreshing: true });
+      expect(screen.getByText("Updating")).toBeTruthy();
       const rows = [...container.querySelectorAll(".row")];
       expect(rows).toHaveLength(2);
       for (const row of rows) {
-        expect(row.classList.contains("dim")).toBe(true);
-        expect(row.querySelector(".reset")!.textContent!.trim()).toBe("–");
-        expect(row.querySelector(".pace")).toBeNull();
+        expect(row.querySelector(".reset")!.textContent!.trim()).not.toBe("–");
+        expect(row.querySelector(".pace")).not.toBeNull();
       }
-      expect(container.querySelector(".today")).toBeNull();
+    });
+
+    it("shows no status while idle", () => {
+      render(LimitsCard, { provider: chatgpt });
+      expect(screen.queryByText("Updating")).toBeNull();
     });
   });
 });

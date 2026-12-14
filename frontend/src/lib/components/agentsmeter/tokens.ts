@@ -55,11 +55,11 @@ export function splitBigNumber(value: number, metric: Metric): { value: string; 
   return match ? { value: match[1]!, unit: match[2]! } : { value: text, unit: "" };
 }
 
-/** Share of a total as 46%, with <1% for a nonzero share that rounds to 0. */
+/** Share of a total as 45.6%, with <0.1% for a nonzero share that rounds to 0. */
 export function formatShare(part: number, total: number): string {
   if (total <= 0 || part <= 0) return "0%";
   const percent = (part / total) * 100;
-  return percent < 0.5 ? "<1%" : `${Math.round(percent)}%`;
+  return percent < 0.05 ? "<0.1%" : `${percent.toFixed(1)}%`;
 }
 
 export interface Axis {
@@ -403,10 +403,10 @@ export function groupAgents(agents: UsageSeriesAgent[], metric: Metric): UsageSe
 }
 
 /**
- * Splits items into balanced rows of at most `maxPerRow` (e.g. 5 -> [3, 2])
+ * Splits items into balanced rows of at most `maxPerRow` (e.g. 4 -> [2, 2])
  * so wrapping never strands a single chip on a full-width trailing row.
  */
-export function splitChipRows<T>(items: readonly T[], maxPerRow = 4): T[][] {
+export function splitChipRows<T>(items: readonly T[], maxPerRow = 3): T[][] {
   if (items.length === 0) return [];
   const rowCount = Math.ceil(items.length / maxPerRow);
   const rows: T[][] = [];

@@ -208,15 +208,10 @@ export interface ProviderView {
   name: string;
   /** Agent key whose brand mark stands for the provider. */
   agent: string;
-  /** Whether the card gets its own refresh button. */
-  manualRefresh: boolean;
   accounts: AccountView[];
 }
 
 const PROVIDER_ORDER = ["claude", "codex", "antigravity", "gemini"];
-
-/** Providers whose readings need an explicit refresh to stay current. */
-const MANUAL_REFRESH_KINDS: ReadonlySet<string> = new Set(["antigravity"]);
 
 export function providerName(kind: string): string {
   return kind === "codex" ? "ChatGPT" : agentLabel(kind);
@@ -265,7 +260,6 @@ export function buildProviders(accounts: LimitsAccount[], now: number): Provider
       kind,
       name: providerName(kind),
       agent: kind,
-      manualRefresh: MANUAL_REFRESH_KINDS.has(kind),
       accounts: list,
     }));
 }

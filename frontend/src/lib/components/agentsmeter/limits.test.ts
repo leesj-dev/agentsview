@@ -280,17 +280,6 @@ describe("buildProviders", () => {
     );
     expect(providers.map((p) => p.kind)).toEqual(["codex"]);
   });
-
-  it("gives only Antigravity its own refresh button", () => {
-    const providers = buildProviders(
-      [
-        account("claude@1", "a@example.com", session(1)),
-        account("antigravity@1", "b@example.com", session(1)),
-      ],
-      NOW,
-    );
-    expect(providers.map((p) => p.manualRefresh)).toEqual([false, true]);
-  });
 });
 
 describe("distributeColumns", () => {

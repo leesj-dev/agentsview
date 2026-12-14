@@ -8,6 +8,7 @@
   import { onMount } from "svelte";
   import { getBasePath } from "../../stores/router.svelte.js";
   import { m } from "../../i18n/index.js";
+  import { RefreshCwIcon } from "../../icons.js";
   import "./fonts.css";
   import { AgentsMeterStore } from "./agentsmeter.svelte.js";
   import AuthPrompt from "./AuthPrompt.svelte";
@@ -166,18 +167,9 @@
           aria-label={m.agentsmeter_refresh_all()}
           onclick={() => void refreshAll()}
         >
-          <svg
-            class:spin={refreshing || store.seriesLoading}
-            width="19"
-            height="19"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg
-          >
+          <span class="refresh-icon" class:spin={refreshing || store.seriesLoading}>
+            <RefreshCwIcon size={19} strokeWidth={1.8} aria-hidden="true" />
+          </span>
           <span class="refresh-text" aria-hidden="true">{m.agentsmeter_refresh_all()}</span>
         </button>
       </div>
@@ -263,11 +255,7 @@
               {#each columns as column, c (c)}
                 <div class="column">
                   {#each column as provider (provider.kind)}
-                    <LimitsCard
-                      {provider}
-                      refreshing={provider.manualRefresh && refreshing}
-                      onrefresh={() => void store.refreshLimits()}
-                    />
+                    <LimitsCard {provider} {refreshing} />
                   {/each}
                 </div>
               {/each}
@@ -394,7 +382,7 @@
   h1 {
     margin: 0;
     font-family: "Gloock", Georgia, serif;
-    font-size: 32px;
+    font-size: 36px;
     font-weight: 400;
     line-height: 1;
     letter-spacing: -0.01em;
@@ -557,6 +545,10 @@
 
   .sync.failing {
     color: var(--am-warn);
+  }
+
+  .refresh-icon {
+    display: flex;
   }
 
   .spin {
