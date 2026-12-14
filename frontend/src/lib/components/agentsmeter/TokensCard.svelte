@@ -641,10 +641,20 @@
   .seg-fill {
     display: block;
     flex: none;
+    box-sizing: border-box;
     min-height: 1px;
     border-radius: 2px;
-    margin-top: 1px;
     transition: height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /*
+   * The 1px gap between segments comes out of the upper segment's own
+   * height, so a stack never rises above its value on the axis.
+   */
+  .seg-fill + .seg-fill {
+    min-height: 2px;
+    border-bottom: 1px solid transparent;
+    background-clip: padding-box;
   }
 
   @media (prefers-reduced-motion: reduce) {
