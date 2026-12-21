@@ -41,6 +41,7 @@ func (f *exportSessionsFormat) Set(v string) error {
 func (*exportSessionsFormat) Type() string { return "json|ndjson" }
 
 type exportSessionsConfig struct {
+	StartFolderFilter  []string
 	Project            string
 	ExcludeProject     string
 	Machine            string
@@ -124,6 +125,11 @@ func newExportCommandWithDeps(deps exportReportingDeps) *cobra.Command {
 			return cmd.Help()
 		},
 	}
+	cmd.PersistentPreRun = func(cmd *cobra.Command, _ []string) {
+		if cmd.Name() != "export" {
+			noticeLocalArchive(cmd)
+		}
+	}
 	cmd.AddCommand(newExportSessionsCommand())
 	cmd.AddCommand(newExportConversationsCommand())
 	cmd.AddCommand(newExportStatusCommand())
@@ -179,9 +185,7 @@ func openExportReadOnlyDB(ctx context.Context, appCfg config.Config) (*db.DB, er
 	if appCfg.HostedRawMode() || !db.IsSchemaUpgradeRequired(err) {
 		return nil, fmt.Errorf("open local archive: %w", err)
 	}
-	if upgradeErr := db.UpgradeExportSchemaInPlace(ctx,
-		appCfg.DBPath, err,
-	); upgradeErr != nil {
+	if upgradeErr := upgradeExportSchemaOwned(ctx, appCfg, err); upgradeErr != nil {
 		return nil, fmt.Errorf(
 			"upgrade local archive schema for export: %w\n\n%w", upgradeErr, err)
 	}
@@ -190,6 +194,21 @@ func openExportReadOnlyDB(ctx context.Context, appCfg config.Config) (*db.DB, er
 		return nil, fmt.Errorf("reopen upgraded local archive: %w", err)
 	}
 	return database, nil
+}
+
+func upgradeExportSchemaOwned(ctx context.Context, cfg config.Config, cause error) (retErr error) {
+	if err := rejectLiveWritableDaemonBeforeDirectWrite(ctx, cfg); err != nil {
+		return err
+	}
+	lock, err := acquireWriteOwnerLock(ctx, writeLockDataDir(cfg))
+	if err != nil {
+		return err
+	}
+	defer func() { retErr = errors.Join(retErr, lock.Close()) }()
+	if err := db.RecoverCompactManifest(cfg.DBPath); err != nil {
+		return fmt.Errorf("recovering interrupted archive compaction: %w", err)
+	}
+	return db.UpgradeExportSchemaInPlace(ctx, cfg.DBPath, cause)
 }
 
 func newExportSessionsCommand() *cobra.Command {
@@ -237,6 +256,8 @@ func newExportSessionsCommand() *cobra.Command {
 	flags := cmd.Flags()
 	flags.StringVar(&cfg.Project, "project", "",
 		"Filter by project name")
+	flags.StringArrayVar(&cfg.StartFolderFilter, "start-folder", nil,
+		"Filter local root sessions by exact starting folder (repeatable); --include-children also includes their children")
 	flags.StringVar(&cfg.ExcludeProject, "exclude-project", "",
 		"Exclude sessions from the given project")
 	flags.StringVar(&cfg.Machine, "machine", "",
@@ -290,7 +311,7 @@ func newExportSessionsCommand() *cobra.Command {
 	flags.BoolVar(&cfg.Locality, "include-locality", false,
 		"Deprecated: add locality to --fields. Include each session's locality")
 	flags.StringVar(&cfg.Fields, "fields", "",
-		"Comma-separated session fields to write, such as id,start_folder,last_activity_at (default: every field)")
+		"Comma-separated session fields to write, such as id,start_folder,last_activity_at (default excludes start_folder, project_root, locality)")
 	flags.BoolVar(&cfg.All, "all", false,
 		"Export every page as one output stream")
 	return cmd
@@ -325,6 +346,9 @@ func startExportDaemon(ctx context.Context, cfg *config.Config) (*DaemonRuntime,
 }
 
 func runExportSessions(cmd *cobra.Command, cfg exportSessionsConfig) error {
+	if slices.Contains(cfg.StartFolderFilter, "") {
+		return errors.New("--start-folder cannot be empty")
+	}
 	if cmd.Flags().Changed("fields") {
 		for _, opt := range []struct{ flag, field string }{
 			{"start-folders", "start_folder"}, {"include-locality", "locality"},
@@ -362,9 +386,8 @@ func runExportSessions(cmd *cobra.Command, cfg exportSessionsConfig) error {
 	defer func() { _ = database.Close() }()
 
 	ctx := cmd.Context()
-	// Project identity evidence only feeds the project field, so a field
-	// list without it can export before the backfill finishes.
-	needsProjects := cfg.fieldList == nil || slices.Contains(cfg.fieldList, "project")
+	// Both project fields use the stored project identity evidence.
+	needsProjects := cfg.fieldList == nil || slices.Contains(cfg.fieldList, "project") || slices.Contains(cfg.fieldList, "project_root")
 	backfill := db.BackgroundMigrationStatus{State: "not_needed"}
 	if needsProjects {
 		if backfill, err = database.ProjectIdentityBackfillStatus(ctx); err != nil {
@@ -782,6 +805,7 @@ func waitForExportBackfill(ctx context.Context, progress io.Writer, cfg *config.
 func validateExportSessionsCursorFlags(flags *pflag.FlagSet) error {
 	for _, name := range []string{
 		"project",
+		"start-folder",
 		"exclude-project",
 		"machine",
 		"git-branch",
@@ -845,6 +869,7 @@ func collectExportSessionPages(
 
 func exportSessionsFilter(cfg exportSessionsConfig) db.SessionFilter {
 	filter := db.SessionFilter{
+		StartFolders:     cfg.StartFolderFilter,
 		Project:          cfg.Project,
 		ExcludeProject:   cfg.ExcludeProject,
 		Machine:          cfg.Machine,

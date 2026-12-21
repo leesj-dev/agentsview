@@ -8,6 +8,16 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestSessionDateRangePredicatesSkippedMidnight(t *testing.T) {
+	b := NewQueryBuilder(SQLiteQueryDialect(), 0)
+	b.SessionDateRangePredicates("2018-11-04", "2018-11-04", "America/Sao_Paulo", func(col string) string { return col })
+	assert.Equal(t, []any{"2018-11-04T03:00:00Z", "2018-11-05T02:00:00Z"}, b.Args())
+
+	b = NewQueryBuilder(SQLiteQueryDialect(), 0)
+	b.SessionDateRangePredicates("2018-11-03", "2018-11-03", "America/Sao_Paulo", func(col string) string { return col })
+	assert.Equal(t, []any{"2018-11-03T03:00:00Z", "2018-11-04T03:00:00Z"}, b.Args())
+}
+
 func encodeBranchFilterTokensForTest(branches ...BranchInfo) string {
 	tokens := make([]string, 0, len(branches))
 	for _, branch := range branches {
@@ -251,6 +261,66 @@ func TestBuildSessionFilterSQLRendersBranchPairs(t *testing.T) {
 			assert.Equal(t, []any{"laptop", "alpha", "", "alpha", "unknown", "claude"}, args)
 		})
 	}
+}
+
+// branchPairClauseArgsForTest renders BranchPairPredicate with "?"
+// placeholders, appending bound values to args.
+func branchPairClauseArgsForTest(
+	projectCol, branchCol, tokens string, args []any,
+) (string, []any) {
+	clause := BranchPairPredicate(
+		projectCol, branchCol, tokens,
+		func(v string) string {
+			args = append(args, v)
+			return "?"
+		})
+	return clause, args
+}
+
+func TestBranchPairClauseArgsAcceptsBranchNamesAndLegacyPairs(t *testing.T) {
+	tokens := "main" + branchListSep +
+		EncodeBranchFilterToken("alpha", "legacy") + branchListSep +
+		NoBranchFilterToken
+
+	got, args := branchPairClauseArgsForTest("project", "git_branch", tokens, nil)
+
+	assert.Equal(t,
+		"(git_branch = ? OR ((project = ? AND git_branch = ?) OR git_branch = ?))",
+		normalizeSQL(got))
+	assert.Equal(t, []any{"main", "alpha", "legacy", ""}, args)
+}
+
+func TestBranchPairClauseArgsTreatsLegacyPrintableSentinelsAsBranchNames(t *testing.T) {
+	got, args := branchPairClauseArgsForTest(
+		"project", "git_branch",
+		"__agentsview_no_branch__"+branchListSep+
+			"__agentsview_no_branch_match__",
+		nil,
+	)
+
+	assert.Equal(t, "(git_branch = ? OR git_branch = ?)", normalizeSQL(got))
+	assert.Equal(t, []any{
+		"__agentsview_no_branch__", "__agentsview_no_branch_match__",
+	}, args)
+}
+
+func TestBranchPairClauseArgsMalformedTokenFailsClosed(t *testing.T) {
+	got, args := branchPairClauseArgsForTest(
+		"project", "git_branch", NoBranchMatchToken, nil,
+	)
+
+	assert.Equal(t, "1 = 0", normalizeSQL(got))
+	assert.Empty(t, args)
+}
+
+func TestBranchPairClauseArgsNoMatchDiscardsEarlierBindings(t *testing.T) {
+	got, args := branchPairClauseArgsForTest(
+		"project", "git_branch", "main"+branchListSep+NoBranchMatchToken,
+		[]any{"existing"},
+	)
+
+	assert.Equal(t, "1 = 0", normalizeSQL(got))
+	assert.Equal(t, []any{"existing"}, args)
 }
 
 func TestSessionCursorFragmentsAreParameterized(t *testing.T) {

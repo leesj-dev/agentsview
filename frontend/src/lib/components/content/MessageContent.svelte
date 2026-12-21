@@ -3,7 +3,7 @@
 import type { DbMessage as Message } from "../../api/generated/index.js";
   import type { DbCallTiming as CallTiming, DbTurnTiming as TurnTiming } from "../../api/generated/index.js";
   import { parseMessageContent, parseSkillInvocation, enrichSegments } from "../../utils/content-parser.js";
-  import { isSkillInvocationMessage } from "../../utils/messages.js";
+  import { IMAGE_UNAVAILABLE, isSkillInvocationMessage, splitUserImageLines } from "../../utils/messages.js";
   import { formatTimestamp, formatTokenUsage } from "../../utils/format.js";
   import { formatDuration } from "../../utils/duration.js";
   import { formatModelName } from "../../utils/model.js";
@@ -20,6 +20,7 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   import MessageLinkButton from "./MessageLinkButton.svelte";
   import DocbankMatches from "./DocbankMatches.svelte";
   import ToolBlock from "./ToolBlock.svelte";
+  import ToolResultImages from "./ToolResultImages.svelte";
   import ParallelGroup from "./ParallelGroup.svelte";
   import CodeBlock from "./CodeBlock.svelte";
   import MermaidBlock from "./MermaidBlock.svelte";
@@ -58,6 +59,7 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
     const segment = parseSkillInvocation(msg.content);
     return segment ? [segment] : null;
   }
+  let promptImages = $derived(message.role === "user" ? splitUserImageLines(message.content).groups : []);
   let copied = $state(false);
   let segments = $derived(enrichSegments(
     skillSegments(message) ?? parseMessageContent(message),
@@ -380,11 +382,23 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
         {#if showText}
           <div class="text-content markdown" {@attach searchBlock(searchKey)}
             use:highlightCodeFences={{ content: segment.content }} use:loadAssetImages={segment.content}>
-            {@html renderMarkdown(segment.content, { renderUnknownXmlBlocksAsPreformatted: ui.renderUnknownXmlBlocksAsPreformatted })}
+            {@html renderMarkdown(segment.content, {
+              renderUnknownXmlBlocksAsPreformatted: ui.renderUnknownXmlBlocksAsPreformatted,
+              fileLinksAsText: true,
+            })}
           </div>
         {/if}
       {/if}
     {/each}
+    {#if showText}
+      {#each promptImages as group, index (index)}
+        {#if group}
+          <ToolResultImages sources={group} />
+        {:else}
+          <div class="text-content image-unavailable">{IMAGE_UNAVAILABLE}</div>
+        {/if}
+      {/each}
+    {/if}
     </div>
     {#if canClampPrompt && (promptOverflows || promptExpanded)}
       <button type="button" class="prompt-more" aria-expanded={promptExpanded}
@@ -532,6 +546,9 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   .message-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .message:not(.is-user) .message-body { width: 100%; }
   .attached-skill { margin-bottom: 8px; }
+  /* The card already pads and separates pasted images, unlike a tool block. */
+  .message-body > :global(.tool-images) { padding: 0; border-top: none; }
+  .image-unavailable { font-size: 13px; color: var(--text-muted); }
   .markdown :global(p) { margin: 0.5em 0; }
   .markdown :global(p:first-child) { margin-top: 0; }
   .markdown :global(p:last-child) { margin-bottom: 0; }
@@ -547,6 +564,7 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
     font-family: var(--font-mono); font-size: 0.85em; background: var(--ui-hover);
     border-radius: var(--ui-radius-inline); padding: 0.15em 0.4em;
   }
+  .markdown :global(code.file-link-target) { color: var(--text-muted); }
   .markdown :global(pre:not(.unknown-xml-block)) {
     background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-lg); padding: 12px 16px; overflow-x: auto; margin: 0.5em 0;
     border: 1px solid var(--border-muted);

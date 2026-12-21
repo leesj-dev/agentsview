@@ -1069,6 +1069,7 @@ func TestLoadFile_ReadsDirArrays(t *testing.T) {
 
 func TestAgentDirsExplicitEmptyArrayOverridesDefaults(t *testing.T) {
 	t.Setenv("GROK_DIR", "")
+	t.Setenv("GROK_HOME", "")
 	t.Setenv("COPILOT_DIR", "")
 	defaults, err := Default()
 	require.NoError(t, err)
@@ -1084,6 +1085,27 @@ func TestAgentDirsExplicitEmptyArrayOverridesDefaults(t *testing.T) {
 	assert.True(t, cfg.IsUserConfigured(parser.AgentGrok))
 	assert.Empty(t, cfg.ResolveDirs(parser.AgentCopilot))
 	assert.True(t, cfg.IsUserConfigured(parser.AgentCopilot))
+}
+
+func TestResolveDirs_GrokDefaultsAndHomeEnvVar(t *testing.T) {
+	t.Setenv("GROK_DIR", "")
+	t.Setenv("GROK_HOME", "")
+
+	defaults, err := Default()
+	require.NoError(t, err)
+	defaultDirs := defaults.ResolveDirs(parser.AgentGrok)
+	require.Len(t, defaultDirs, 2)
+	assert.True(t, strings.HasSuffix(filepath.ToSlash(defaultDirs[0]), "/.grok/agent-host/sessions"))
+	assert.True(t, strings.HasSuffix(filepath.ToSlash(defaultDirs[1]), "/.grok/sessions"))
+
+	customHome := absoluteTestPath(t, "/custom/grok-home")
+	t.Setenv("GROK_HOME", customHome)
+	rerooted, err := Default()
+	require.NoError(t, err)
+	assert.Equal(t, []string{
+		filepath.Join(customHome, "agent-host", "sessions"),
+		filepath.Join(customHome, "sessions"),
+	}, rerooted.ResolveDirs(parser.AgentGrok))
 }
 
 func TestDefaultWatchExcludesTransientLockFiles(t *testing.T) {
@@ -2903,6 +2925,19 @@ func TestValidateRemoteHosts(t *testing.T) {
 	}
 }
 
+func TestValidateAutomaticRemoteHosts(t *testing.T) {
+	t.Parallel()
+	require.NoError(t, Config{RemoteHosts: []RemoteHost{
+		{Host: "manual"},
+		{Host: "a", Transport: RemoteTransportSSH, Interval: time.Minute},
+	}}.ValidateAutomaticRemoteHosts())
+	err := Config{RemoteHosts: []RemoteHost{
+		{Host: "a"},
+		{Host: "a", Transport: RemoteTransportSSH, Interval: time.Minute},
+	}}.ValidateAutomaticRemoteHosts()
+	requireErrorContains(t, err, "duplicate host")
+}
+
 func TestLoadFile_SyncIncludeCwdPrefixes(t *testing.T) {
 	f := newConfigFixture(t)
 	f.WriteConfigText(t, `sync_include_cwd_prefixes = ["/home/me/work", "/home/me/oss"]
@@ -3492,6 +3527,33 @@ func TestCursorMaxTranscriptMBSetsParserCap(t *testing.T) {
 			}
 			require.NoError(t, err)
 			assert.Equal(t, tt.want, parser.CursorMaxTranscriptBytes())
+		})
+	}
+}
+
+func TestAssetsMaxMB(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		value   any
+		want    int
+		invalid bool
+	}{
+		{name: "default"}, {name: "configured", value: 2048, want: 2048}, {name: "negative", value: -1, invalid: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := setupTestEnv(t)
+			data := map[string]any{}
+			if tt.value != nil {
+				data["assets_max_mb"] = tt.value
+			}
+			writeConfig(t, dir, data)
+			cfg, err := loadConfigFromFlags(t)
+			if tt.invalid {
+				require.ErrorContains(t, err, "assets_max_mb")
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, cfg.AssetsMaxMB)
 		})
 	}
 }

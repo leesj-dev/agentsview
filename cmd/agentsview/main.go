@@ -35,6 +35,7 @@ import (
 	"go.kenn.io/agentsview/internal/poller"
 	"go.kenn.io/agentsview/internal/power"
 	"go.kenn.io/agentsview/internal/rawderive"
+	"go.kenn.io/agentsview/internal/rawwatch"
 	"go.kenn.io/agentsview/internal/recall/extract"
 	"go.kenn.io/agentsview/internal/remotesync"
 	"go.kenn.io/agentsview/internal/secrets"
@@ -100,7 +101,10 @@ func main() {
 	secrets.EnableFixtureDeny()
 	ensureUsableTempDir(os.Stderr)
 
-	if err := executeCLI(); err != nil {
+	stopOpenTelemetry := startOpenTelemetry(context.Background(), os.Stderr)
+	err := executeCLI()
+	stopOpenTelemetry()
+	if err != nil {
 		os.Exit(reportCLIError(err, os.Stderr))
 	}
 }
@@ -389,9 +393,9 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 
 	var ingestion *daemonIngestion
 	var frictionReviews *frictionReviewer
-	if !hosted && cfg.Friction.Enabled {
+	if !hosted && !archiveOnly && cfg.Friction.Enabled {
 		frictionReviews = newFrictionReviewer()
-		emitter = notifyTeeEmitter{primary: emitter, notify: frictionReviews.Notify}
+		emitter = sync.NotifyTeeEmitter{Primary: emitter, Notify: frictionReviews.Notify}
 	}
 
 	var engine *sync.Engine
@@ -401,7 +405,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	var memoryRefresh *memoryRefreshQueue
 	if !hosted && !cfg.NoSync {
 		var onStartupReconciled func(sync.SyncStats, error)
-		var queueRebuildRetry func(sync.WatchBatch)
+		var queueRebuildRetry func(sync.WatchBatch) bool
 		engine = sync.NewEngine(ctx, database, sync.EngineConfig{
 			AgentDirs:         cfg.AgentDirs,
 			ProviderFactories: opts.providerFactories,
@@ -418,6 +422,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 			BlockedResultCategories: cfg.ResultContentBlockedCategories,
 			ArchiveContent:          cfg.ArchiveContent,
 			FrictionEnabled:         cfg.Friction.Enabled,
+			NoTrailerScan:           cfg.NoTrailerScan,
 			Emitter:                 emitter,
 			DeferStartupMaintenance: deferStartupMaintenance(
 				skipInitialSync || startupRebuild, workerAfterListen,
@@ -425,11 +430,11 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 			OnStartupReconciled: func(stats sync.SyncStats, err error) {
 				onStartupReconciled(stats, err)
 			},
-			OnRebuildDeferred: func(batch sync.WatchBatch) { queueRebuildRetry(batch) },
+			OnRebuildDeferred: func(batch sync.WatchBatch) bool { return queueRebuildRetry(batch) },
 		})
 		defer engine.Close()
 		if frictionReviews != nil {
-			frictionReviews.start(ctx, engine, idleTracker)
+			frictionReviews.start(ctx, func() *sync.Engine { return engine }, idleTracker)
 			defer frictionReviews.stop()
 			// Review sessions left stale before this start, such as an
 			// archive that has just enabled the setting.
@@ -502,6 +507,10 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 					return
 				}
 				workerStartupResult, _ := startupWorkerOutcome(result, err)
+				workerStats := statsFromWorkerResult(workerStartupResult)
+				if !queueWorkerRetries(ctx, engine, database, workerStartupResult, &workerStats, err, true) {
+					workerStats.Aborted = true
+				}
 				if err != nil {
 					log.Print(formatStartupWorkerIncompleteMessage(err, database.NeedsResync()))
 					if emitter != nil {
@@ -512,7 +521,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 				completeWorkerStartupReconciliation(
 					ctx,
 					reconcileRootPaths(ingestion.Config()),
-					statsFromWorkerResult(workerStartupResult),
+					workerStats,
 					engine.RetainSubagentLinkRetry,
 					engine,
 					ingestion.QueueWatchRetry,
@@ -532,12 +541,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 		// a deferred foreground sync and shares its lock with
 		// later sync/resync database swaps.
 		go idleTracker.Do(func() {
-			err := engine.RunStartupMaintenance(ctx, func() error {
-				return database.BackfillSignals(
-					ctx,
-					engine.BackfillSignalComputer(),
-				)
-			})
+			err := engine.RunStartupSignalBackfill(ctx, database)
 			if err != nil && ctx.Err() == nil {
 				log.Printf("signals backfill: %v", err)
 			}
@@ -579,6 +583,10 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 		defer engine.Close()
 	}
 
+	if closeScan := enableExtractScan(ctx, extractSched, cfg, database, engine); closeScan != nil {
+		defer closeScan()
+	}
+
 	var identityBackfillFailure atomic.Pointer[string]
 	if !archiveOnly && !hosted {
 		identityBackfillEngine := engine
@@ -612,6 +620,20 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	if !hosted {
 		seedPricing(ctx, database, engine)
 	}
+	rawSyncBoard := rawwatch.NewStatusBoard(cfg.RawSyncUploadEnabled())
+	var rawSyncRunner *daemonRawSync
+	if cfg.RawSyncUploadEnabled() {
+		switch {
+		case archiveOnly:
+			rawSyncBoard.SetState(rawwatch.StateOffArchive, "raw sync upload is off in archive-only mode")
+		case cfg.NoSync:
+			rawSyncBoard.SetState(rawwatch.StateOffNoSync, "raw sync upload is off because --no-sync is set")
+		default:
+			rawSyncRunner = newDaemonRawSync(cfg, rawSyncBoard, idleTracker)
+			defer rawSyncRunner.Stop()
+		}
+	}
+
 	codexCloudStatus := codexcloud.NewStatusBoard()
 	codexCloudSync := newCodexCloudSyncer(cfg, config.LoadReadOnly, codexCloudStatus)
 	codexCloudTrigger := &codexCloudTrigger{}
@@ -634,19 +656,12 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	if !database.ReadOnly() {
 		jobs = append(jobs, conversationPruneJob(database, idleTracker), launchParentJob(cfg.DataDir, database, emitter, idleTracker))
 		if engine != nil && ingestion != nil && !cfg.NoSync && !archiveOnly {
-			jobs = append(jobs, codexRetryLogJob(engine, idleTracker, ingestion.Active))
+			jobs = append(jobs,
+				codexRetryLogJob(engine, idleTracker, ingestion.Active),
+				t3DelegationsJob(config.T3StateDBPath(), cfg.DataDir, database, emitter, idleTracker, ingestion.Active),
+			)
 		}
 	}
-	scheduler := poller.Start(ctx, jobs...)
-	codexCloudTrigger.scheduler.Store(scheduler)
-	defer func() {
-		requestRestart(nil)
-		scheduler.Wait()
-		// After the jobs stop, so no discovery run adds a join; each
-		// joined thread flushes its buffered token records.
-		codexCloudMonitor.CloseAll()
-	}()
-
 	var restartExplicitPort *int
 	if cfg.PortExplicit {
 		restartExplicitPort = new(cfg.Port)
@@ -667,6 +682,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	srvOpts := []server.Option{
 		server.WithCodexCloudStatus(codexCloudStatus),
 		server.WithPlanLimits(planLimits),
+		server.WithRawCaptureStatus(rawSyncBoard),
 		server.WithVersion(server.VersionInfo{
 			Version:   version,
 			Commit:    commit,
@@ -754,6 +770,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 			return nil
 		}))
 	}
+	srvOpts = append(srvOpts, server.WithChromeSetup(chromeSetupServing(ctx, cfg.DataDir, func() *server.Server { return srv }, setupInstalledChrome)))
 	if rtOpts.BasePath != "" {
 		srvOpts = append(srvOpts, server.WithBasePath(rtOpts.BasePath))
 	}
@@ -804,7 +821,23 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	if ingestion != nil {
 		srvOpts = append(srvOpts, server.WithIngestionFreshness(ingestion))
 	}
+	if frictionReviews != nil && engine == nil {
+		srvOpts = append(srvOpts, server.WithOnDemandSyncDone(frictionReviews.Notify))
+	}
 	srv = server.New(cfg, database, engine, srvOpts...)
+	if !hosted && !database.ReadOnly() && cfg.AssetsMaxMB > 0 {
+		jobs = append(jobs, assetsCapJob(cfg.DataDir, cfg.AssetsMaxMB, database, srv))
+	}
+	scheduler := poller.Start(ctx, jobs...)
+	codexCloudTrigger.scheduler.Store(scheduler)
+	defer func() {
+		requestRestart(nil)
+		scheduler.Wait()
+		// After the jobs stop, so no discovery run adds a join; each
+		// joined thread flushes its buffered token records.
+		codexCloudMonitor.CloseAll()
+	}()
+
 	waitFriction := func() {}
 	if !hosted {
 		waitFriction = startLocalFrictionReview(ctx, cfg, database, srv, idleTracker)
@@ -813,6 +846,13 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 		requestRestart(nil)
 		waitFriction()
 	}()
+
+	if frictionReviews != nil && engine == nil {
+		frictionReviews.start(ctx, srv.OnDemandSyncEngine, idleTracker)
+		defer frictionReviews.stop()
+		// Review sessions left stale before this start.
+		frictionReviews.Notify()
+	}
 
 	stopAudit := func() {}
 	if engine != nil {
@@ -854,7 +894,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	// write fails, keep the start lock as a fallback "server
 	// is active" marker so token-use doesn't start a competing
 	// on-demand sync against our live DB.
-	if _, sfErr := writeDaemonRuntimeWithAuthAndNoSync(
+	if recordPath, sfErr := writeDaemonRuntimeWithAuthAndNoSync(
 		&daemonLifetime{Persistent: rt.Cfg.PersistentDaemon, IdleTimeout: effectiveDaemonIdleTimeout(rt.Cfg)},
 		rt.Cfg.DataDir, rt.Cfg.Host, rt.Cfg.Port, version, rt.PublicURL, false,
 		rt.Cfg.RequireAuth, rt.Cfg.NoSync, restartExplicitPort,
@@ -867,6 +907,12 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	} else {
 		runtimeRecordDataDir = rt.Cfg.DataDir
 		UnmarkDaemonStarting(rt.Cfg.DataDir)
+		recordWatchDone := make(chan struct{})
+		go func() {
+			defer close(recordWatchDone)
+			watchRuntimeRecord(ctx, recordPath, runtimeRecordCheckInterval, func() { requestRestart(nil) })
+		}()
+		defer func() { requestRestart(nil); <-recordWatchDone }()
 	}
 	releaseForegroundServeLaunch()
 	if idleTracker != nil {
@@ -875,6 +921,9 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	vectorServe.Start()
 	if ingestion != nil {
 		ingestion.StartWatchers()
+	}
+	if rawSyncRunner != nil {
+		rawSyncRunner.Start(ctx)
 	}
 	if idleTracker != nil {
 		go idleTracker.Run(ctx)
@@ -885,6 +934,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	}
 	if !hosted && !database.ReadOnly() {
 		startDaemonUsageCacheBackfill(ctx, database, idleTracker)
+		defer startAnalyticsPrewarm(ctx, database, broadcaster)()
 		repairDone := make(chan struct{})
 		go func() {
 			defer close(repairDone)
@@ -1265,6 +1315,8 @@ func startupWorkerOutcome(result workerResult, err error) (workerResult, bool) {
 		return result, true
 	case errors.Is(err, errWorkerSpawn):
 		return workerResult{}, false
+	case workerRetryableResult(result, err):
+		return result, true
 	default:
 		if result.Status == "" {
 			result.Status = "aborted"
@@ -1303,6 +1355,7 @@ func statsFromWorkerResult(r workerResult) sync.SyncStats {
 	if r.Stats != nil {
 		stats := *r.Stats
 		stats.SetDeferredRetryBatch(r.Deferred, r.DeferredRetry)
+		stats.SetFileRetryBatch(r.FileRetry)
 		if r.Tombstoned > stats.Tombstoned {
 			stats.Tombstoned = r.Tombstoned
 		}
@@ -1318,6 +1371,8 @@ func statsFromWorkerResult(r workerResult) sync.SyncStats {
 		Aborted:    !r.DiscoveryComplete,
 	}
 	stats.SetPlaceholdersDeleted(r.PlaceholdersDeleted)
+	stats.SetDeferredRetryBatch(r.Deferred, r.DeferredRetry)
+	stats.SetFileRetryBatch(r.FileRetry)
 	return stats
 }
 
@@ -2226,6 +2281,17 @@ func openWriteDBWith(
 		if err := launchParentJob(cfg.DataDir, database, nil, nil).Run(ctx); err != nil {
 			log.Printf("replay launcher links: %v", err)
 		}
+		// Same gate as runServe: no_sync and archive-only archives never
+		// read T3 state.
+		if archiveOnly, err := database.IsArchiveOnly(ctx); err != nil {
+			log.Printf("read archive mode for T3 links: %v", err)
+		} else if !cfg.NoSync && !archiveOnly {
+			if err := t3DelegationsJob(
+				config.T3StateDBPath(), cfg.DataDir, database, nil, nil, nil,
+			).Run(ctx); err != nil {
+				log.Printf("link T3 delegated runs: %v", err)
+			}
+		}
 	}
 	return database, lock, nil
 }
@@ -2876,6 +2942,12 @@ type fileWatcher struct {
 	unwatchedDirs []string
 }
 
+// newFileWatcher is replaced by tests that check the watcher's settings.
+var (
+	newFileWatcher             = sync.NewWatcherWithCallback
+	startFileWatcherCollection = (*sync.Watcher).StartCollecting
+)
+
 // startFileWatcher watches cfg's session roots and delivers change batches
 // whose starts are at least minInterval apart.
 func startFileWatcher(
@@ -2890,7 +2962,7 @@ func startFileWatcher(
 	if engine != nil && options.OnNativeEventsLost == nil {
 		options.OnNativeEventsLost = engine.InvalidateEventDependentTrust
 	}
-	watcher, err := sync.NewWatcherWithCallback(
+	watcher, err := newFileWatcher(
 		watcherBatchDelay,
 		minInterval,
 		onChange,
@@ -2913,7 +2985,7 @@ func startFileWatcher(
 		)
 		return fileWatcher{
 			stop: func() {}, openDispatch: func() {}, pauseDispatch: func() {},
-			queueRetry:    func(sync.WatchBatch) {},
+			queueRetry:    nil,
 			flushPending:  func(context.Context) error { return nil },
 			flushRetry:    func(context.Context) error { return nil },
 			unwatchedDirs: []string{"all"},
@@ -2983,19 +3055,21 @@ func startFileWatcher(
 	}
 	collecting := false
 	flushPending := startWatcherCollection(func() error {
-		err := watcher.StartCollecting()
+		err := startFileWatcherCollection(watcher)
 		collecting = err == nil
 		return err
 	}, watcher.FlushPending)
 	flushRetry := watcher.FlushPendingAndRetry
+	queueRetry := watcher.QueueRetryBatch
 	if !collecting {
 		flushRetry = flushPending
+		queueRetry = nil
 	}
 	return fileWatcher{
 		stop:          watcher.Stop,
 		openDispatch:  watcher.OpenDispatch,
 		pauseDispatch: watcher.PauseDispatch,
-		queueRetry:    watcher.QueueRetryBatch,
+		queueRetry:    queueRetry,
 		flushPending:  flushPending,
 		flushRetry:    flushRetry,
 		unwatchedDirs: unwatchedDirs,
@@ -3773,17 +3847,31 @@ func startArchiveAudit(
 	if startupReady != nil {
 		first = 0
 	}
+	firstWait := true
 	runArchiveAuditLoop(
 		ctx,
 		first,
 		func(ctx context.Context, delay time.Duration) bool {
-			timer := time.NewTimer(delay)
+			step := delay
+			if firstWait && delay == archiveAuditInterval && !cfg.NoSync {
+				step = archiveAuditRetryInitial
+			}
+			firstWait = false
+			timer := time.NewTimer(step)
 			defer timer.Stop()
 			for {
 				select {
 				case <-ctx.Done():
 					return false
 				case <-timer.C:
+					if step == archiveAuditRetryInitial && delay == archiveAuditInterval {
+						step = 0
+						pending, err := database.ScopedUpgradePending(ctx)
+						if err == nil && engine.StartupReconciled() && !pending {
+							timer.Reset(archiveAuditInterval - archiveAuditRetryInitial)
+							continue
+						}
+					}
 					if ingestion != nil && !ingestion.Active() {
 						timer.Reset(batteryRecheckInterval)
 						continue
@@ -3901,13 +3989,57 @@ func runArchiveAudit(
 	if cfg.NoSync {
 		return nil
 	}
-	result, err := runWorkerWritePass(
-		ctx, ctx, cfg, engine, database, lock, "audit", nil,
-	)
-	if workerResultHasSessionChanges(result) && emitter != nil {
+	pending, err := database.ScopedUpgradePending(ctx)
+	if err != nil {
+		return err
+	}
+	var pendingErr error
+	var auditResult workerResult
+	var auditErr error
+	audit := func(locked bool) error {
+		if locked {
+			auditResult, auditErr = workerWritePassLocked(ctx, ctx, cfg, engine, database, lock, "audit", func(line workerLine) {
+				if line.Progress != nil {
+					engine.UpdateProgress(*line.Progress)
+				}
+			})
+		} else {
+			auditResult, auditErr = runWorkerWritePass(ctx, ctx, cfg, engine, database, lock, "audit", nil)
+		}
+		stats := statsFromWorkerResult(auditResult)
+		if queueWorkerRetries(ctx, engine, database, auditResult, &stats, auditErr, false) {
+			auditErr = nil
+			return nil
+		}
+		if auditErr == nil {
+			auditErr = errors.New("archive audit did not complete")
+		}
+		return auditErr
+	}
+	audited := false
+	if !engine.StartupReconciled() || pending {
+		_, _, syncErr := runWorkerSyncPassExclusive(ctx, ctx, cfg, engine, database, lock, !engine.StartupReconciled() && !pending, nil, engine.RunExclusive, func() error {
+			audited = true
+			return audit(true)
+		})
+		pending, err = database.ScopedUpgradePending(ctx)
+		if err != nil {
+			return err
+		}
+		if !engine.StartupReconciled() || pending {
+			pendingErr = syncErr
+			if pendingErr == nil {
+				pendingErr = errors.New("startup or upgrade reconciliation remains pending")
+			}
+		}
+	}
+	if !audited {
+		_ = audit(false)
+	}
+	if workerResultHasSessionChanges(auditResult) && emitter != nil {
 		emitter.Emit("sessions")
 	}
-	return err
+	return errors.Join(pendingErr, auditErr)
 }
 
 // workerResultHasSessionChanges reports whether a worker pass changed rows
@@ -4049,8 +4181,12 @@ type remoteSyncRunner func(
 	bool,
 ) (remotesync.SyncStats, error)
 
-// remoteHostSyncFunc owns the HTTP cleanup registry and supplies the archive
-// write turn to the transport without acquiring the registry recursively.
+const scheduledRemoteSyncTimeout = time.Hour
+
+// remoteHostSyncFunc owns the HTTP cleanup registry, bounds each scheduled
+// pull to scheduledRemoteSyncTimeout after registry admission, and supplies
+// the archive write turn to the transport without acquiring the registry
+// recursively.
 func remoteHostSyncFunc(
 	ctx context.Context,
 	cfg config.Config,
@@ -4058,26 +4194,28 @@ func remoteHostSyncFunc(
 	runner remoteSyncExclusiveRunner,
 	rh config.RemoteHost,
 	runRemote remoteSyncRunner,
-) func() (int, error) {
-	return func() (int, error) {
+) func() (bool, error) {
+	return func() (bool, error) {
 		if runner == nil {
-			return 0, errors.New("scheduled remote sync missing exclusive runner")
+			return false, errors.New("scheduled remote sync missing exclusive runner")
 		}
-		stats, err := httpRemoteCleanupRegistry.Run(func() (remotesync.SyncStats, error) {
-			return runRemote(sync.WithWriteTurn(ctx, runner.HoldExclusiveCtx), cfg, database, rh, false)
+		stats, err := httpRemoteCleanupRegistry.RunCtx(ctx, func() (remotesync.SyncStats, error) {
+			attemptCtx, cancel := context.WithTimeout(ctx, scheduledRemoteSyncTimeout)
+			defer cancel()
+			return runRemote(sync.WithWriteTurn(attemptCtx, runner.HoldExclusiveCtx), cfg, database, rh, false)
 		})
-		return stats.SessionsSynced, err
+		return stats.ChangedArchive(), err
 	}
 }
 
-// runRemoteHostSyncLoop drives the per-host sync ticker. syncFn returns
-// the number of sessions synced so we only emit when data changed.
+// runRemoteHostSyncLoop drives the per-host sync ticker. syncFn reports
+// whether the archive changed so we only emit when data changed.
 // When done is non-nil, closing it stops the loop.
 func runRemoteHostSyncLoop(
 	ctx context.Context,
 	host string,
 	interval time.Duration,
-	syncFn func() (int, error),
+	syncFn func() (bool, error),
 	emitter sync.Emitter,
 	idleTracker *server.IdleTracker,
 	done <-chan struct{},
@@ -4098,17 +4236,17 @@ func runRemoteHostSyncLoop(
 			log.Printf("scheduled remote sync %s skipped: daemon is shutting down", host)
 			continue
 		}
-		var synced int
+		var changed bool
 		var err error
 		func() {
 			defer finishWork()
-			synced, err = syncFn()
+			changed, err = syncFn()
 		}()
 		if err != nil {
 			log.Printf("scheduled remote sync %s: %v", host, err)
 			continue
 		}
-		if synced > 0 && emitter != nil {
+		if changed && emitter != nil {
 			emitter.Emit("sessions")
 		}
 	}
@@ -4177,7 +4315,7 @@ func (r *frictionReviewer) Notify() {
 // start runs reviews for engine. Each drain holds an idle work lease, so a
 // detached daemon does not shut down partway through a review backlog.
 func (r *frictionReviewer) start(
-	ctx context.Context, engine *sync.Engine, idle *server.IdleTracker,
+	ctx context.Context, engine func() *sync.Engine, idle *server.IdleTracker,
 ) {
 	ctx, r.cancel = context.WithCancel(ctx)
 	go func() {
@@ -4188,7 +4326,11 @@ func (r *frictionReviewer) start(
 				return
 			case <-r.kick:
 			}
-			idle.Do(func() { drainFrictionReviews(ctx, engine) })
+			idle.Do(func() {
+				if e := engine(); e != nil {
+					drainFrictionReviews(ctx, e)
+				}
+			})
 		}
 	}()
 }

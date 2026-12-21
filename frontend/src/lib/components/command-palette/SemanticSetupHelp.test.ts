@@ -45,6 +45,7 @@ function idleStatus(overrides: Partial<VectorBuildStatus> = {}): VectorBuildStat
       busy: false,
       installing: false,
       missing_bytes: 0,
+      recall_auto_enabled: false,
       downloaded_bytes: 0,
       total_bytes: 0,
     },
@@ -69,6 +70,7 @@ function runningStatus(
       busy: false,
       installing: false,
       missing_bytes: 0,
+      recall_auto_enabled: false,
       downloaded_bytes: 0,
       total_bytes: 0,
     },
@@ -233,6 +235,7 @@ describe("SemanticSetupHelp", () => {
       action: "turn-on",
       provider: "built-in",
       missing_bytes: 295000000,
+      recall_auto_enabled: false,
       busy: false,
       installing: false,
       downloaded_bytes: 0,
@@ -336,7 +339,8 @@ describe("SemanticSetupHelp", () => {
   it("shows a specific search 501 reason verbatim in the ready state", async () => {
     const stale =
       "semantic search not available: index is stale (embedding config " +
-      "changed): run 'agentsview index embeddings build --full-rebuild'";
+      "changed): if it isn't rebuilding automatically, run " +
+      "'agentsview index embeddings build'";
     embeddingsService.getApiV1EmbeddingsStatus.mockResolvedValueOnce(idleStatus());
 
     const { component } = mountHelp(vi.fn(), stale);

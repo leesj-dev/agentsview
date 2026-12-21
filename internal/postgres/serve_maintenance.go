@@ -212,6 +212,7 @@ func extractNonUniqueCreateIndexName(header string) (string, bool) {
 }
 
 var partialIndexesPG = []namedIndexPG{
+	{"idx_messages_direct_skills", `CREATE INDEX IF NOT EXISTS idx_messages_direct_skills ON messages(session_id) WHERE direct_skills <> ''`},
 	{"idx_sessions_termination_status", `CREATE INDEX IF NOT EXISTS idx_sessions_termination_status ON sessions(termination_status)`},
 	{"idx_sessions_raw_group", `CREATE INDEX IF NOT EXISTS idx_sessions_raw_group ON sessions(raw_group_id) WHERE raw_group_id <> ''`},
 	// Match SQLite's bounded Activity terminal-event lookup, including
@@ -582,6 +583,9 @@ func ensureConcurrentIndexPG(ctx context.Context, conn *sql.Conn, schema, quoted
 var errPGTrgmUnavailable = errors.New("pg_trgm extension unavailable")
 
 func createContentSearchIndexesConcurrentPG(ctx context.Context, conn *sql.Conn, schema, quotedSchema string) error {
+	if err := createKeywordIndexes(ctx, conn, schema, quotedSchema); err != nil {
+		log.Printf("pg schema: concurrent keyword index setup failed: %v", err)
+	}
 	if _, err := conn.ExecContext(ctx, `CREATE EXTENSION IF NOT EXISTS pg_trgm`); err != nil {
 		if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && (pgErr.Code == "58P01" || pgErr.Code == "0A000") {
 			return errors.Join(errPGTrgmUnavailable, err)

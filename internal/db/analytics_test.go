@@ -5098,6 +5098,13 @@ func TestGetAnalyticsSignalSessionsModelFilterKeepsParserUserEvidence(
 	assert.Equal(t, 0, *resp.Sessions[0].MessageOrdinal)
 }
 
+func TestNormalizeEvidenceTextStripsPromptImages(t *testing.T) {
+	attachments := "![image](data:image/gif;base64,R0lGODlh)\n[image unavailable]"
+	assert.Equal(t, "fix bug", normalizeEvidenceText(attachments+"\n\nFix  bug"))
+	assert.Empty(t, normalizeEvidenceText(attachments))
+	assert.Equal(t, "literal [image unavailable]", normalizeEvidenceText("Literal\n[image unavailable]"))
+}
+
 func TestParseEvidenceTimeAcceptsPostgresUTCFormat(t *testing.T) {
 	got, ok := parseEvidenceTime("2024-06-01T12:34:56.123456Z")
 	if !ok {
@@ -5341,6 +5348,21 @@ func TestAnalyticsMessageWindowBoundsDoNotOverflowMaxDate(t *testing.T) {
 	t.Logf("max-date bounds: from=%s; to=%q", from, to)
 }
 
+func TestGetAnalyticsSkillsDirectEventBeforePrompt(t *testing.T) {
+	d := testDB(t)
+	insertSession(t, d, "direct", "window", func(s *Session) { s.StartedAt = new("2026-03-01T23:59:00Z") })
+	insertMessages(t, d, Message{
+		SessionID: "direct", Role: "user", Content: "Review", Timestamp: "2026-03-02T00:00:01Z",
+		DirectSkills: SkillInvocations{{SkillName: "before", Timestamp: "2026-03-01T23:59:59Z"}, {SkillName: "at-prompt"}},
+	})
+	for date, name := range map[string]string{"2026-03-01": "before", "2026-03-02": "at-prompt"} {
+		got, err := d.GetAnalyticsSkills(t.Context(), AnalyticsFilter{From: date, To: date, Timezone: "UTC"}, "day")
+		require.NoError(t, err)
+		assert.Equal(t, 1, got.TotalSkillCalls)
+		assert.Equal(t, []SkillTrendEntry{{Date: date, BySkill: map[string]int{name: 1}}}, got.Trend)
+	}
+}
+
 func TestGetAnalyticsSkillsKeepsUTCPlus14BoundaryCall(t *testing.T) {
 	d := testDB(t)
 	insertSession(t, d, "boundary", "window", func(s *Session) { s.StartedAt = new("2023-01-01T00:00:00Z") })
@@ -5534,5 +5556,44 @@ func TestAnalyticsDateWindowCreatedAtFallback(t *testing.T) {
 			require.Len(t, top.Sessions, 1)
 			assert.Equal(t, "fallback", top.Sessions[0].ID)
 		})
+	}
+}
+
+func TestAnalyticsSkillQueryPlan(t *testing.T) {
+	d := testDB(t)
+	ctx := t.Context()
+	_, err := d.getWriter().ExecContext(ctx, `WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<24)
+		INSERT INTO sessions(id, project, agent, message_count, started_at) SELECT printf('s%04d', i), CASE WHEN i <= 3 THEN 'rare' ELSE 'common' END, 'claude', 2, '2024-06-01T09:00:00Z' FROM n`)
+	require.NoError(t, err)
+	_, err = d.getWriter().ExecContext(ctx, `WITH RECURSIVE n(i) AS (VALUES(0) UNION ALL SELECT i+1 FROM n WHERE i<1) INSERT INTO messages(id, session_id, ordinal, role, content) SELECT CAST(substr(s.id, 2) AS INTEGER)*2+n.i, s.id, n.i, 'assistant', '' FROM sessions s CROSS JOIN n`)
+	require.NoError(t, err)
+	_, err = d.getWriter().ExecContext(ctx, `INSERT INTO tool_calls(message_id, session_id, tool_name, category, skill_name) SELECT id, session_id, 'Tool', 'Tool', CASE WHEN CAST(substr(session_id, 2) AS INTEGER) % 3 = 0 THEN 'review' ELSE NULL END FROM messages WHERE ordinal = 0`)
+	require.NoError(t, err)
+	_, err = d.getWriter().ExecContext(ctx, `ANALYZE`)
+	require.NoError(t, err)
+	var query, direct string
+	previousObserver := analyticsQueryObserver
+	analyticsQueryObserver = func(q string) { direct, query = query, q }
+	t.Cleanup(func() { analyticsQueryObserver = previousObserver })
+	for _, project := range []string{"", "rare"} {
+		f := baseFilter()
+		f.Project = project
+		_, err := d.GetAnalyticsSkills(ctx, f, "week")
+		require.NoError(t, err)
+		_, args := f.buildWhereWithoutDate()
+		assert.Contains(t, queryPlanOf(t, d, direct, args...), "idx_messages_direct_skills")
+		_, windowArgs := f.toolSessionWindowSQL("COALESCE(NULLIF(started_at, ''), created_at)", "sessions.id")
+		args = append(args, windowArgs...)
+		from, to := f.messageWindowBoundsUTC()
+		_, windowArgs = analyticsMessageWindowPred("m.timestamp", from, to)
+		args = append(args, windowArgs...)
+		plan := queryPlanOf(t, d, query, args...)
+		assert.Contains(t, plan, "SEARCH m USING")
+		assert.NotContains(t, plan, "USE TEMP B-TREE FOR ORDER BY")
+		if f.Project != "" {
+			require.Contains(t, plan, "SEARCH sessions")
+			require.Contains(t, plan, "idx_tool_calls_session")
+			assert.Less(t, strings.Index(plan, "sessions"), strings.Index(plan, "idx_tool_calls_session"), plan)
+		}
 	}
 }

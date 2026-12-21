@@ -1,6 +1,8 @@
 <script lang="ts">
   import { m } from "../../i18n/index.js";
-  import { FitStages, KbdBadge, Spinner, TopBar, type TopBarTab } from "@kenn-io/kit-ui";
+  import { FitStages, KbdBadge, MEDIA, Spinner, TopBar, type TopBarTab } from "@kenn-io/kit-ui";
+  import { tick } from "svelte";
+  import { MediaQuery } from "svelte/reactivity";
   import Menu from "../ui/Menu.svelte";
   import MenuContent from "../ui/MenuContent.svelte";
   import MenuItem from "../ui/MenuItem.svelte";
@@ -36,7 +38,6 @@
   import { copyToClipboard } from "../../utils/clipboard.js";
   import { reportTelemetry } from "../../utils/telemetry.js";
   import ProjectTypeahead from "./ProjectTypeahead.svelte";
-  import TranscriptControls from "./TranscriptControls.svelte";
   import ImportModal from "../import/ImportModal.svelte";
   import { browserSync, browserSyncPlatforms } from "../../stores/browserSync.svelte.js";
 
@@ -50,6 +51,40 @@
   /** True while TopBar has collapsed the nav tabs into its dropdown —
    * side-region snippets read it to drop their labels. */
   let navCollapsed = $state(false);
+
+  /** At phone width the bar keeps one row: menu button, nav dropdown,
+   * Search, Sync, and More actions. The logo's Home, Theme, Settings,
+   * Keyboard shortcuts, and a running import move into More actions. */
+  const phone = new MediaQuery(MEDIA.compact);
+
+  /** The wide search field's FitStages stage. */
+  let searchStage = $state(0);
+
+  // Crossing 640px, or the wide field changing stage, replaces or hides
+  // header controls. Hand keyboard focus to the control that stands in for
+  // the one that had it.
+  $effect.pre(() => {
+    const narrow = phone.current;
+    void searchStage;
+    const focused = document.activeElement;
+    if (!(focused instanceof HTMLElement)) return;
+    let standIn: string;
+    if (focused.matches(".search-hint")) standIn = "header .search-hint";
+    else if (focused.matches(".header-home, .header-btn, .import-btn")) standIn = ".overflow-btn";
+    else if (focused.closest(".kit-menu__content")) standIn = ".kit-menu__content";
+    else return;
+    void tick().then(() => {
+      // CSS hides Home at phone width; the rest leave the DOM.
+      if (focused.isConnected && !(narrow && focused.matches(".header-home"))) return;
+      document.querySelector<HTMLElement>(standIn)?.focus();
+    });
+  });
+
+  const moreActionsLabel = $derived(
+    phone.current && browserSync.running
+      ? m.header_actions_more_actions_status({ status: syncingLabel })
+      : m.header_actions_more_actions(),
+  );
 
   const frictionNavVisible = $derived(sync.serverVersion?.friction_readable === true);
 
@@ -84,9 +119,12 @@
 
   async function handleCopyMarkdownExportLink() {
     if (!sessions.activeSessionId) return;
+    // A host app sets this only for a daemon running on this computer.
+    const hostOrigin = (window as Window & { __EMBED_HOST_LOCAL_ORIGIN__?: unknown })
+      .__EMBED_HOST_LOCAL_ORIGIN__;
     const url = new URL(
       getMarkdownExportUrl(sessions.activeSessionId),
-      window.location.origin,
+      typeof hostOrigin === "string" && hostOrigin ? hostOrigin : window.location.origin,
     ).toString();
     const ok = await copyToClipboard(url);
     if (!ok) return;
@@ -118,7 +156,20 @@
   const activeSessionFilePath = $derived(
     sessions.activeSession?.file_path ?? "",
   );
+
+  // main.ts marks <html> when a host app embeds the page.
+  const hosted = document.documentElement.hasAttribute("data-kit-host");
 </script>
+
+{#snippet logo(size: number)}
+  <svg class="header-logo" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="6" fill="var(--accent-blue, #3b82f6)"/>
+    <rect x="13" y="10" width="6" height="16" rx="2" fill="var(--bg-surface, #fff)"/>
+    <rect x="11" y="5" width="10" height="7" rx="2" fill="var(--bg-surface, #fff)"/>
+    <circle cx="18" cy="8.5" r="2" fill="var(--accent-blue, #3b82f6)"/>
+    <circle cx="18" cy="8.5" r="1" fill="#1d4ed8"/>
+  </svg>
+{/snippet}
 
 {#snippet searchField()}
   <button
@@ -143,6 +194,14 @@
   </button>
 {/snippet}
 
+{#snippet searchRegion()}
+  <FitStages
+    class="search-fit"
+    stages={[searchField, searchIconOnly]}
+    bind:stage={searchStage}
+  />
+{/snippet}
+
 <!-- kit-ui charges the 16px gap before the search field to the collapse
      math, so 284 keeps the tabs collapsing at the same window width as a
      300px field did before that gap was counted. -->
@@ -152,7 +211,8 @@
   compact
   onchange={(id) => router.navigate(id as Route)}
   bind:collapsed={navCollapsed}
-  searchMinWidth={navCollapsed ? 32 : 284}
+  search={phone.current ? undefined : searchRegion}
+  searchMinWidth={navCollapsed ? 48 : 284}
   ariaLabel={m.nav_primary()}
 >
   {#snippet left()}
@@ -176,19 +236,17 @@
         <MenuIcon size="16" strokeWidth="2" aria-hidden="true" />
       </button>
     {/if}
-    <button
-      class="header-home"
-      onclick={() => router.navigate("sessions")}
-      title={m.nav_home()}
-    >
-      <svg class="header-logo" width="18" height="18" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="6" fill="var(--accent-blue, #3b82f6)"/>
-        <rect x="13" y="10" width="6" height="16" rx="2" fill="var(--bg-surface, #fff)"/>
-        <rect x="11" y="5" width="10" height="7" rx="2" fill="var(--bg-surface, #fff)"/>
-        <circle cx="18" cy="8.5" r="2" fill="var(--accent-blue, #3b82f6)"/>
-      </svg>
-      <span class="header-title">AgentsView</span>
-    </button>
+    <!-- A host's tab already names the app. -->
+    {#if !hosted}
+      <button
+        class="header-home"
+        onclick={() => router.navigate("sessions")}
+        title={m.nav_home()}
+      >
+        {@render logo(18)}
+        <span class="header-title">AgentsView</span>
+      </button>
+    {/if}
 
     <span class="project-picker">
       <ProjectTypeahead
@@ -199,16 +257,9 @@
     </span>
   {/snippet}
 
-  {#snippet search()}
-    <FitStages class="search-fit" stages={[searchField, searchIconOnly]} />
-  {/snippet}
-
   {#snippet right()}
-    <!-- On wide screens the transcript controls sit beside the session
-         title instead, so this bar stays the same on every page. -->
-    {#if hasActiveSession && ui.isMobileViewport}
-      <TranscriptControls />
-      <span class="header-divider"></span>
+    {#if phone.current}
+      {@render searchIconOnly()}
     {/if}
 
     {#if !sync.archiveOnly}
@@ -240,10 +291,17 @@
     <Menu align="end">
       <MenuTrigger
         class="header-btn overflow-btn"
-        title={m.header_actions_more_actions()}
-        ariaLabel={m.header_actions_more_actions()}
+        title={moreActionsLabel}
+        ariaLabel={moreActionsLabel}
       >
-        <MoreHorizontalIcon size="16" aria-hidden="true" />
+        {#if phone.current && browserSync.running}
+          <span class="overflow-progress" aria-hidden="true">
+            <span class="sync-spinner"><Spinner size={24} /></span>
+            <MoreHorizontalIcon size="14" />
+          </span>
+        {:else}
+          <MoreHorizontalIcon size="16" aria-hidden="true" />
+        {/if}
       </MenuTrigger>
       <MenuContent ariaLabel={m.header_actions_more_actions()}>
         {#if hasActiveSession}
@@ -285,17 +343,21 @@
             ? m.header_actions_import_unavailable()
             : m.header_actions_import_conversations()}
         </MenuItem>
-        {#if ui.isMobileViewport}
+        {#if phone.current}
           <MenuSeparator />
+          <MenuItem onselect={() => router.navigate("sessions")}>
+            {#snippet icon()}{@render logo(14)}{/snippet}
+            {m.nav_home()}
+          </MenuItem>
           <MenuItem onselect={() => ui.toggleTheme()}>
             {#snippet icon()}
-              {#if ui.theme === "light"}
-                <MoonIcon size="14" />
-              {:else}
-                <SunIcon size="14" />
-              {/if}
+              {#if ui.theme === "light"}<MoonIcon size="14" />{:else}<SunIcon size="14" />{/if}
             {/snippet}
             {m.header_actions_toggle_theme()}
+          </MenuItem>
+          <MenuItem onselect={() => router.navigate("settings")}>
+            {#snippet icon()}<SettingsIcon size="14" />{/snippet}
+            {m.header_actions_settings()}
           </MenuItem>
           <MenuItem onselect={() => (ui.activeModal = "shortcuts")} keyshortcuts="?">
             {#snippet icon()}<CircleQuestionMarkIcon size="14" />{/snippet}
@@ -306,9 +368,9 @@
       </MenuContent>
     </Menu>
 
-    <!-- A running browser Sync keeps a visible Import button so its
-         progress is never hidden in the menu. -->
-    {#if browserSync.running}
+    <!-- A running browser Sync keeps its progress visible: an Import
+         button here, or the spinner on More actions at phone width. -->
+    {#if browserSync.running && !phone.current}
     <button
         class="import-btn"
         onclick={() => {
@@ -333,9 +395,9 @@
       </button>
     {/if}
 
-    <span class="header-divider"></span>
+    {#if !phone.current}
+      <span class="header-divider"></span>
 
-    {#if !ui.isMobileViewport}
       <button
         class="header-btn"
         onclick={() => ui.toggleTheme()}
@@ -348,19 +410,17 @@
           <SunIcon size="16" aria-hidden="true" />
         {/if}
       </button>
-    {/if}
 
-    <button
-      class="header-btn"
-      class:active={router.route === "settings"}
-      onclick={() => router.navigate("settings")}
-      title={m.header_actions_settings()}
-      aria-label={m.header_actions_settings()}
-    >
-      <SettingsIcon size="16" aria-hidden="true" />
-    </button>
+      <button
+        class="header-btn"
+        class:active={router.route === "settings"}
+        onclick={() => router.navigate("settings")}
+        title={m.header_actions_settings()}
+        aria-label={m.header_actions_settings()}
+      >
+        <SettingsIcon size="16" aria-hidden="true" />
+      </button>
 
-    {#if !ui.isMobileViewport}
       <button
         class="header-btn help-btn"
         onclick={() => (ui.activeModal = "shortcuts")}
@@ -558,7 +618,7 @@
   :global(:root .ui-menu__trigger.overflow-btn:hover),
   :global(:root .ui-menu__trigger.overflow-btn[aria-expanded="true"]) {
     border-color: transparent;
-    background: var(--bg-surface-hover);
+    background-color: var(--bg-surface-hover);
     color: var(--text-primary);
   }
 
@@ -594,6 +654,16 @@
   .sync-spinner {
     display: flex;
     align-items: center;
+  }
+
+  /* The spinner rings the dots, so the button still reads as a menu. */
+  .overflow-progress {
+    display: grid;
+    place-items: center;
+  }
+
+  .overflow-progress > :global(*) {
+    grid-area: 1 / 1;
   }
 
   .sync-btn {
@@ -678,46 +748,13 @@
     }
   }
 
-  /* 640px: minimal mode — tighten bar spacing and let the collapsed
-     tab dropdown shrink instead of colliding with the search trigger */
-  @media (max-width: 640px) {
-    :global(.kit-top-bar) {
-      padding: 0 var(--space-3);
-      gap: var(--space-2);
-    }
-
-    :global(.kit-top-bar__left) {
-      gap: var(--space-2);
-    }
-
-    :global(.kit-top-bar__nav + .kit-top-bar__search--flexible) {
-      margin-inline-start: var(--space-1);
-    }
-
-    :global(.kit-top-bar__nav-select.kit-select-dropdown) {
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .header-title {
-      display: none;
-    }
-
-    .header-divider {
-      margin: 0 2px;
-    }
-
-    .search-hint {
-      padding: 0 8px;
-    }
-  }
-
   /* Touch targets for coarse pointers */
   @media (pointer: coarse) {
     .header-btn,
+    .search-hint--icon,
     .hamburger,
     .import-btn {
-      min-width: 44px;
+      min-width: min(44px, calc(44px * var(--agentsview-zoom-compensation, 1)));
       min-height: 44px;
     }
 
@@ -725,8 +762,63 @@
     :global(.overflow-btn),
     :global(.view-trigger) {
       --kit-control-height: 44px;
-      min-width: 44px;
+      min-width: min(44px, calc(44px * var(--agentsview-zoom-compensation, 1)));
       height: 44px;
+    }
+
+    /* The open or pressed fill stays inside the bar, rounded like other
+       controls, while the tap target keeps 44px. */
+    :global(:root .kit-menu__trigger.overflow-btn) {
+      border-width: 6px;
+      border-radius: calc(var(--radius-sm) + 6px);
+      background-clip: padding-box;
+    }
+  }
+
+  /* 640px: one phone row. The menu button and the page menu sit on the
+   * left, then 40px action squares on the right. It follows the touch rules
+   * so its sizes win. */
+  @media (max-width: 640px) {
+    /* :root outranks kit-ui's scoped padding and gaps. */
+    :global(:root header.kit-top-bar) {
+      gap: 0;
+      padding: 0 4px;
+    }
+
+    :global(:root .kit-top-bar__right) {
+      gap: 0;
+    }
+
+    .header-home {
+      display: none;
+    }
+
+    .hamburger {
+      width: min(44px, calc(44px * var(--agentsview-zoom-compensation, 1)));
+      min-width: 0;
+      height: 44px;
+    }
+
+    .search-hint--icon,
+    .header-btn,
+    :global(:root .kit-menu__trigger.overflow-btn) {
+      width: min(40px, calc(40px * var(--agentsview-zoom-compensation, 1)));
+      min-width: 0;
+      height: 40px;
+      min-height: 0;
+      padding: 0;
+    }
+
+    .header-btn,
+    .header-btn + .header-btn {
+      margin-left: 0;
+    }
+
+    /* A ghost button like the icons beside it. */
+    .search-hint--icon {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-secondary);
     }
   }
 </style>

@@ -49,6 +49,7 @@ func (e *Engine) applyRemoteRewritesContext(
 		p := applyIDPrefixToID(e.idPrefix, *s.ParserParentSessionID)
 		s.ParserParentSessionID = &p
 	}
+	s.ForkedFromSessionID = applyIDPrefixToID(e.idPrefix, s.ForkedFromSessionID)
 	s.LaunchedRuns = applyIDPrefixToIDs(e.idPrefix, s.LaunchedRuns)
 	for i := range msgs {
 		if err := ctx.Err(); err != nil {
@@ -160,8 +161,14 @@ func chunkHasRealUserPrompt(agent parser.AgentType, msgs []parser.ParsedMessage)
 			if parser.CodexPreviewText(m.Content, m.CodexImported) != "" {
 				return true
 			}
-		} else if m.Content != "" && !parser.IsSkippablePreviewCommand(m.Content) {
-			return true
+		} else {
+			text := m.Content
+			if agent == parser.AgentClaude {
+				text, _ = parser.SplitUserImageLines(text)
+			}
+			if text != "" && !parser.IsSkippablePreviewCommand(text) {
+				return true
+			}
 		}
 	}
 	return false

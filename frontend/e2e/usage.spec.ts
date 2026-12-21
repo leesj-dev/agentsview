@@ -334,11 +334,13 @@ test.describe("Usage input cards", () => {
         projectBreakdowns: [],
         agentBreakdowns: [],
         machineBreakdowns: [],
+        branchBreakdowns: [],
       },
     ],
     projectTotals: [],
     modelTotals: [],
     agentTotals: [],
+    branchTotals: [],
     sessionCounts: { total: 1, byProject: {}, byAgent: {} },
     cacheStats: {
       cacheReadTokens: totals.cacheReadTokens,
@@ -432,6 +434,20 @@ test.describe("Usage filter chips", () => {
     { name: "claude", session_count: 9 },
     { name: "antigravity-cli", session_count: 4 },
   ];
+
+  test("all four filters span the toolbar on phones", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/usage");
+    const toolbar = page.locator(".usage-toolbar .toolbar-controls");
+    const buttons = toolbar.locator(".kit-filter-dropdown__btn, .branch-picker-trigger");
+    await expect(buttons).toHaveCount(4);
+    const bounds = (await toolbar.boundingBox())!;
+    for (const button of await buttons.all()) {
+      const box = (await button.boundingBox())!;
+      expect(box.x).toBeCloseTo(bounds.x);
+      expect(box.width).toBeCloseTo(bounds.width);
+    }
+  });
 
   test("the Agent chip is as wide as its widest item and keeps that width", async ({ page }) => {
     await page.route("**/api/v1/agents*", (route) => route.fulfill({ json: { agents } }));

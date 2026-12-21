@@ -187,6 +187,9 @@ describe("buildResumeCommand", () => {
   });
 
   it("generates copilot resume command", () => {
+    expect(buildResumeCommand("copilot", "copilot:parent:subagent:worker")).toBe(
+      "copilot --resume=parent",
+    );
     expect(buildResumeCommand("copilot", "copilot:a108ddbe-acdb-42f4-a35e-6c2938bf038b")).toBe(
       "copilot --resume=a108ddbe-acdb-42f4-a35e-6c2938bf038b",
     );
@@ -313,6 +316,18 @@ describe("formatResumeResponseCommand", () => {
     ).toBe(
       "cd '/tmp/project dir/frontend' && " +
         "cursor agent --resume chat-7 --workspace '/tmp/project dir'",
+    );
+  });
+
+  it("enters a Windows cursor cwd with PowerShell", () => {
+    expect(
+      formatResumeResponseCommand("cursor", {
+        command: "cursor agent --resume chat-7 --workspace 'C:\\work'",
+        cwd: "C:\\work\\it's",
+      }),
+    ).toBe(
+      "Set-Location -LiteralPath 'C:\\work\\it''s' -ErrorAction Stop; " +
+        "cursor agent --resume chat-7 --workspace 'C:\\work'",
     );
   });
 

@@ -33,6 +33,9 @@
   import SessionFilterControl from "../filters/SessionFilterControl.svelte";
   import SessionActiveFilters from "../filters/SessionActiveFilters.svelte";
   import FilterDropdown from "./FilterDropdown.svelte";
+  import BranchPicker from "../shared/BranchPicker.svelte";
+  import { searchBranches } from "../../api/client.js";
+  import { BRANCH_LIST_SEP, branchNameList } from "../../branchFilters.js";
   import RefreshControl from "../shared/RefreshControl.svelte";
   import UsageModePicker from "./UsageModePicker.svelte";
   import TokenTypePicker from "./TokenTypePicker.svelte";
@@ -142,6 +145,29 @@
       usage.knownAgents = [...agents.values()].sort((a, b) => a.name.localeCompare(b.name));
     });
   });
+
+  // The server applies the page's project scope to the branch search, so a
+  // name used only in an excluded project is not offered.
+  const branchScope = $derived(usage.branchSearchScope);
+  const selectedBranchNames = $derived(
+    usage.selectedGitBranch ? usage.selectedGitBranch.split(BRANCH_LIST_SEP) : [],
+  );
+
+  function searchUsageBranches(params: {
+    projects?: string[];
+    search: string;
+    limit: number;
+  }) {
+    return searchBranches({
+      ...params,
+      projectKey: branchScope.projectKey,
+      excludeProjects: branchScope.excludeProjects,
+      excludeProjectKey: branchScope.excludeProjectKey,
+      includeOneShot: sessions.filters.includeOneShot,
+      includeAutomated: sessions.filters.includeAutomated,
+      scope: "all",
+    });
+  }
 
   const agentItems = $derived(usage.knownAgents);
 
@@ -267,10 +293,10 @@
   // apply params that are actually present in the URL.
   const USAGE_FILTER_KEYS = new Set([
     "from", "to", "window_days",
-    "exclude_model", "exclude_agent",
+    "exclude_model", "exclude_agent", "branch",
   ]);
   const SESSION_FILTER_KEYS = new Set([
-    "project", "machine", "agent",
+    "project", "machine", "git_branch", "agent",
     "termination",
     "active_since", "exclude_project",
     "min_messages", "max_messages", "min_user_messages",
@@ -309,6 +335,13 @@
     ));
     void usage.fetchTopSessions();
   }
+
+  // Reset before the URL write-back and hydration below, so the old
+  // exclusions never reach the URL that hydration reads back.
+  $effect(() => {
+    void sessions.filters.project;
+    untrack(() => usage.resetExclusionsOnScopeChange());
+  });
 
   $effect(() => {
     const route = router.route;
@@ -427,6 +460,7 @@
           updateYokeFromUsage(state);
         }
       }
+      usage.resetExclusionsOnScopeChange();
       const newExProject = splitExcludeProjectParam(
         params["exclude_project"],
       ).usageExcludedProjects;
@@ -437,6 +471,12 @@
       const newExAgent = params["exclude_agent"] ?? "";
       if (newExAgent !== usage.excludedAgents) {
         usage.excludedAgents = newExAgent;
+        changed = true;
+      }
+      const newBranch = branchNameList(params["branch"] ?? "");
+      if (newBranch !== usage.selectedGitBranch) {
+        usage.selectedGitBranch = newBranch;
+        usage.focusedBranch = null;
         changed = true;
       }
       const newExModel = params["exclude_model"] ?? "";
@@ -462,6 +502,7 @@
       excludedProjects: usage.excludedProjects,
       excludedProjectKeys: usage.excludedProjectKeys,
       excludedAgents: usage.excludedAgents,
+      selectedGitBranch: usage.selectedGitBranch,
       excludedModels: usage.excludedModels,
     };
     const nextParams = withSelectedTokenTypes(
@@ -588,6 +629,25 @@
         onSelectAll={() => usage.selectAllModels()}
         onDeselectAll={() =>
           usage.deselectAllModels(modelItems.map((m) => m.name))}
+      />
+
+      <BranchPicker
+        mode="multi"
+        selected={selectedBranchNames}
+        projects={branchScope.projects}
+        scopeKey={`${branchScope.projectKey}|${branchScope.excludeProjects.join(",")}|${branchScope.excludeProjectKey}`}
+        search={searchUsageBranches}
+        label={m.usage_branch()}
+        allLabel={m.activity_all_branches()}
+        idleLabel={m.usage_filter_all({ label: m.usage_branch() })}
+        selectedLabel={usage.focusedBranch?.label}
+        placeholder={m.activity_filter_branches_placeholder()}
+        clearSearchLabel={m.shared_branch_clear_search()}
+        loadingLabel={m.shared_branch_loading()}
+        emptyLabel={m.shared_branch_no_match()}
+        refineLabel={m.shared_branch_refine()}
+        noBranchLabel={m.shared_no_branch()}
+        onChange={(names) => usage.setBranchNames(names)}
       />
 
       <RefreshControl
@@ -825,6 +885,17 @@
   }
 
   @media (max-width: 760px) {
+    .toolbar-controls {
+      min-width: 0;
+      --branch-picker-min-width: 100%;
+      --branch-picker-max-width: 100%;
+    }
+
+    .toolbar-controls > :global(.filter-chip-dropdown),
+    .toolbar-controls > :global(.branch-picker) {
+      width: 100%;
+    }
+
     .bottom-grid {
       grid-template-columns: 1fr;
     }

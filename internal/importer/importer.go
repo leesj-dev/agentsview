@@ -341,6 +341,7 @@ type assetResolverAdapter struct {
 	ctx       context.Context
 	index     AssetIndex
 	assetsDir string
+	drop      bool
 }
 
 func (a *assetResolverAdapter) Resolve(
@@ -350,8 +351,11 @@ func (a *assetResolverAdapter) Resolve(
 }
 
 func (a *assetResolverAdapter) Copy(
-	srcPath string,
+	srcPath string, userMessage bool,
 ) (string, error) {
+	if a.drop && userMessage {
+		return "", errors.New("user image is not retained")
+	}
 	return assets.CopyAsset(a.ctx, srcPath, a.assetsDir)
 }
 
@@ -382,6 +386,10 @@ func ImportChatGPTWithOptions(
 		ctx:       ctx,
 		index:     index,
 		assetsDir: assetsDir,
+	}
+
+	if localDB, ok := store.(*db.DB); ok {
+		resolver.drop = localDB.ToolResultImages() == config.ToolResultImagesDrop
 	}
 
 	provider, ok := parser.NewProvider(
@@ -878,7 +886,7 @@ func compareSyncedPrefix(
 			return nil, false
 		}
 		replaceText := db.CompletesStoredText(a.Content, b)
-		if !replaceText && (a.Content != b.Content || a.ContentLength != b.ContentLength) {
+		if !replaceText && (sync || !db.RestoresImages(b.Content, a.Content)) && (a.Content != b.Content || a.ContentLength != b.ContentLength) {
 			return nil, false
 		}
 		if len(incoming[i].ToolCalls) < len(existing[i].ToolCalls) {

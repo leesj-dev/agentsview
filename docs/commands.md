@@ -1,5 +1,5 @@
 ---
-last_edited: 2026-11-28
+last_edited: 2026-12-15
 title: CLI Reference
 description: All AgentsView commands, flags, and environment variables
 ---
@@ -173,7 +173,8 @@ case, the hook treats lines starting with any of `#;@!$%^&|:` as possible
 comments, so a message made only of those lines gets no trailer, and commits
 that start from a commit template get none either.
 
-Make sure `agentsview` is on your `PATH`. If the binary is missing or fails, or
+The hooks record the absolute path of the executable that ran `git-hook install`.
+Update the hooks if the executable moves. If the binary is missing or fails, or
 if the session is missing, invalid, or ambiguous, the hook leaves your commit
 message unchanged.
 
@@ -208,11 +209,13 @@ set, including globally, installation applies to every repository sharing that
 path. The two hooks only work as a pair. When either file already exists with
 other content, installation writes nothing and prints the steps for both: the
 line to add to each existing hook, and the file to create for a missing one.
+If a hook already has an AgentsView line with a different path, replace that
+line with the one printed by the installer.
 Put the `prepare-commit-msg` line right after the hook's first line so it saves
 the template before your hook edits it:
 
 ```sh
-if command -v agentsview >/dev/null 2>&1; then agentsview git-trailer-prepare "$@" || :; fi
+if command -v /path/to/agentsview >/dev/null 2>&1; then /path/to/agentsview git-trailer-prepare "$@" || :; fi
 ```
 
 Put the `commit-msg` line last, before any final `exit`, so it stamps after your
@@ -220,7 +223,7 @@ hook's edits. It keeps the status of your hook's last command and doesn't exit,
 so a failing check still rejects the commit and a final `exit` still decides:
 
 ```sh
-agentsview_status=$?; if command -v agentsview >/dev/null 2>&1; then agentsview git-trailer "$1" || :; fi; (exit "$agentsview_status") && :
+agentsview_status=$?; if command -v /path/to/agentsview >/dev/null 2>&1; then /path/to/agentsview git-trailer "$1" || :; fi; (exit "$agentsview_status") && :
 ```
 
 To remove the hooks, delete the installed `prepare-commit-msg` and `commit-msg`
@@ -575,6 +578,11 @@ This command does not call a model. If you need newer records, run
 `agentsview source sync` first. A transcript link identifies the session that
 ran the commit, not who wrote each line. Deleted or trashed sessions appear as
 missing records without a prompt.
+
+To skip Git commit-trailer scans, set `disable_commit_trailer_scan = true` in
+`config.toml`, then restart AgentsView. AgentsView then stops recording new
+commit links; `agentsview why` and `agentsview session commits` still show
+links recorded earlier.
 
 ______________________________________________________________________
 
@@ -970,6 +978,10 @@ remote directly. Unknown host names are rejected, and ad hoc remotes are not
 supported. `--host` runs an entry with `transport = "ssh"` the same way as an
 HTTP entry; see [SSH Remote Sync](/docs/remote-access/#ssh-remote-sync).
 
+An archive-owning `agentsview replica pg push --watch` also collects hosts with
+a positive `interval` at startup and on schedule. Hosts with no interval stay
+manual. See [the push watcher](/docs/pg-sync/#automatic-push-watcher).
+
 Local sync can also read Claude, Codex, and Cursor roots from S3-compatible
 object storage. Add `s3://` entries to `agents.claude.dirs`,
 `agents.codex.dirs`, or `agents.cursor.dirs` in `~/.agentsview/config.toml`,
@@ -1269,8 +1281,9 @@ ______________________________________________________________________
 ### `agentsview db strip --images`
 
 Replace supported inline images and offloaded image references in stored tool
-results with text descriptions. You must pass `--images` and confirm the
-prompt. Provider source files and standalone image files stay untouched. To
+results with text descriptions, and replace pasted prompt images with `[image unavailable]`.
+Unused image files are deleted across the archive. You must pass `--images` and confirm the
+prompt. Provider source files stay untouched. To
 measure reclaimed SQLite file space, run `db compact` separately. Changed
 sessions are automatically rescanned for secrets so detections match the
 remaining content.
@@ -1327,8 +1340,8 @@ images in the same asset directory, set `tool_result_images = "offload"` and
 restart the daemon. With `keep`, a later reparse or full resync can restore
 inline images from provider source files; with `drop`, ingestion and full
 resync replace images with text descriptions. `db strip --images` also removes
-offloaded references from selected results, though neither operation deletes
-asset files. You must pass `--images`, and the command never modifies provider
+offloaded references and prompt images from selected sessions, then deletes unused
+asset files across the archive. You must pass `--images`, and the command never modifies provider
 source files. A separate serving host needs the matching `{dataDir}/assets`
 directory along with the copied database. Run `db compact` separately to
 measure SQLite file-space reclamation after migration, and back up
@@ -1480,7 +1493,10 @@ Report token usage and estimated cost grouped by local-time day, covering the
 last 30 days by default. For full reporting behavior and agent coverage, see
 [Token Usage & Costs](/docs/token-usage/).
 
-This report reads committed archive data. If it starts the daemon, session sync
+This report reads the configured [default remote](/docs/configuration/#default-remote-reads),
+or the local archive when no remote is configured. Pass `--local`, `--server`,
+or `--server-token-file` to select a target. `--offline` uses the local
+archive unless a remote target is explicit. If it starts the local daemon, session sync
 runs in the background; to include fresh source changes right away, run
 `agentsview source sync` first. When an older archive needs reparsing, the
 daemon upgrades it before serving and prints startup progress in your terminal.
@@ -1503,18 +1519,21 @@ upgrade, run `agentsview daemon restart` and wait before retrying.
 agentsview report usage daily [flags]
 ```
 
-| Flag          | Default       | Description                                                              |
-| ------------- | ------------- | ------------------------------------------------------------------------ |
-| `--format`    | `human`       | Output format: `human` or `json`                                         |
-| `--json`      | `false`       | Alias for `--format json`                                                |
-| `--since`     | `30 days ago` | Start of window, a duration like `28d` or a `YYYY-MM-DD` date, inclusive |
-| `--until`     |               | End of window, a duration like `28d` or a `YYYY-MM-DD` date, inclusive   |
-| `--all`       | `false`       | Scan all history; overrides the default 30-day window                    |
-| `--agent`     |               | Filter by agent name                                                     |
-| `--breakdown` | `false`       | Show per-model rows and populate detailed JSON breakdown arrays          |
-| `--offline`   | `false`       | Read the archive directly without sync or pricing fetches                |
-| `--no-sync`   | `false`       | Skip source refresh; daemon may collect in the background                |
-| `--timezone`  | system        | IANA timezone name for date bucketing                                    |
+| Flag                  | Default       | Description                                                              |
+| --------------------- | ------------- | ------------------------------------------------------------------------ |
+| `--format`            | `human`       | Output format: `human` or `json`                                         |
+| `--json`              | `false`       | Alias for `--format json`                                                |
+| `--since`             | `30 days ago` | Start of window, a duration like `28d` or a `YYYY-MM-DD` date, inclusive |
+| `--until`             |               | End of window, a duration like `28d` or a `YYYY-MM-DD` date, inclusive   |
+| `--all`               | `false`       | Scan all history; overrides the default 30-day window                    |
+| `--agent`             |               | Filter by agent name                                                     |
+| `--breakdown`         | `false`       | Show per-model rows and populate detailed JSON breakdown arrays          |
+| `--offline`           | `false`       | Read the local archive without sync or pricing fetches                   |
+| `--no-sync`           | `false`       | Skip source refresh; daemon may collect in the background                |
+| `--timezone`          | system        | IANA timezone name for date bucketing                                    |
+| `--local`             | `false`       | Read the local archive instead of the saved remote                       |
+| `--server`            |               | Remote daemon URL                                                        |
+| `--server-token-file` |               | File containing bearer token for explicit `--server` requests            |
 
 When the window includes Codex Cloud sessions that have only plan usage, the
 report leaves them out of the totals and prints "note: N sessions billed as plan
@@ -1631,21 +1650,25 @@ a resolved date range, using the same report model as the web UI's
 agentsview report activity [flags]
 ```
 
-| Flag         | Default   | Description                                           |
-| ------------ | --------- | ----------------------------------------------------- |
-| `--preset`   |           | Range preset: `day`, `week`, `month`, or `custom`     |
-| `--date`     | today     | Anchor date for day/week/month presets (`YYYY-MM-DD`) |
-| `--from`     |           | Start instant for custom range (RFC3339)              |
-| `--to`       |           | End instant for custom range (RFC3339)                |
-| `--timezone` | system    | IANA timezone for range bucketing                     |
-| `--bucket`   | automatic | Bucket size: `5m`, `15m`, `1h`, `1d`, or `1w`         |
-| `--project`  |           | Filter by project                                     |
-| `--agent`    |           | Filter by agent name                                  |
-| `--machine`  |           | ID, alias, ID/alias list, or unique display name      |
-| `--format`   | `human`   | Output format: `human` or `json`                      |
-| `--json`     | `false`   | Alias for `--format json`                             |
-| `--no-sync`  | `false`   | Skip on-demand sync before querying                   |
-| `--offline`  | `false`   | Use fallback pricing only                             |
+| Flag                  | Default   | Description                                                   |
+| --------------------- | --------- | ------------------------------------------------------------- |
+| `--preset`            |           | Range preset: `day`, `week`, `month`, or `custom`             |
+| `--date`              | today     | Anchor date for day/week/month presets (`YYYY-MM-DD`)         |
+| `--from`              |           | Start instant for custom range (RFC3339)                      |
+| `--to`                |           | End instant for custom range (RFC3339)                        |
+| `--timezone`          | system    | IANA timezone for range bucketing                             |
+| `--bucket`            | automatic | Bucket size: `5m`, `15m`, `1h`, `1d`, or `1w`                 |
+| `--project`           |           | Filter by project                                             |
+| `--branch`            |           | Filter by Git branch name (requires `--project`)              |
+| `--agent`             |           | Filter by agent name                                          |
+| `--machine`           |           | ID, alias, ID/alias list, or unique display name              |
+| `--format`            | `human`   | Output format: `human` or `json`                              |
+| `--json`              | `false`   | Alias for `--format json`                                     |
+| `--no-sync`           | `false`   | Skip on-demand sync before querying                           |
+| `--offline`           | `false`   | Read the local archive with fallback pricing                  |
+| `--local`             | `false`   | Read the local archive instead of the saved remote            |
+| `--server`            |           | Remote daemon URL                                             |
+| `--server-token-file` |           | File containing bearer token for explicit `--server` requests |
 
 **Examples:**
 
@@ -1658,9 +1681,9 @@ agentsview report activity --preset custom \
   --bucket 15m
 ```
 
-Human output prints totals, peak concurrency, top project, model, and agent
-breakdowns, and top sessions. JSON output includes the dense bucket timeline
-and session rows used by the web UI.
+Human output prints totals, peak concurrency, top project, model, agent, and
+branch breakdowns, and top sessions. JSON output includes the dense bucket
+timeline and session rows used by the web UI.
 
 ______________________________________________________________________
 
@@ -1954,16 +1977,20 @@ ______________________________________________________________________
 
 ### `agentsview project list`
 
-List all projects in the local database with their session counts.
+List all projects in the selected archive with their session counts. Without a
+target flag, the command follows the configured default remote.
 
 ```bash
 agentsview project list [flags]
 ```
 
-| Flag       | Default | Description                      |
-| ---------- | ------- | -------------------------------- |
-| `--format` | `human` | Output format: `human` or `json` |
-| `--json`   | `false` | Alias for `--format json`        |
+| Flag                  | Default | Description                                                   |
+| --------------------- | ------- | ------------------------------------------------------------- |
+| `--format`            | `human` | Output format: `human` or `json`                              |
+| `--json`              | `false` | Alias for `--format json`                                     |
+| `--local`             | `false` | Read the local archive instead of the saved remote            |
+| `--server`            |         | Remote daemon URL                                             |
+| `--server-token-file` |         | File containing bearer token for explicit `--server` requests |
 
 **Examples:**
 
@@ -1995,6 +2022,42 @@ agentsview project identities --out FILE
 
 ______________________________________________________________________
 
+<a id="agentsview-project-resolve"></a>
+
+### `agentsview project resolve`
+
+Print the project that sessions started in a directory are recorded under,
+along with its project key. Without a path, the command resolves the current
+directory. A linked Git worktree resolves to its repository's project, and a
+project mapping rule on this machine takes precedence over the repository. Pass
+the key to `session list` or `session search` with `--project-key`. Like those
+commands, it follows the configured default remote unless you pass `--local`,
+so the key matches the archive they read. The command fails when the selected
+archive is a read-only mirror, or when the selected daemon runs on another
+machine, because the path belongs to this machine.
+
+```bash
+agentsview project resolve [path] [flags]
+```
+
+| Flag                  | Default | Description                                                   |
+| --------------------- | ------- | ------------------------------------------------------------- |
+| `--format`            | `human` | Output format: `human` or `json`                              |
+| `--json`              | `false` | Alias for `--format json`                                     |
+| `--local`             | `false` | Read the local archive instead of the saved remote            |
+| `--server`            |         | Remote daemon URL                                             |
+| `--server-token-file` |         | File containing bearer token for explicit `--server` requests |
+
+**Examples:**
+
+```bash
+agentsview project resolve
+key=$(agentsview project resolve --json | jq -r .project_key)
+agentsview session search "flaky test" --project-key "$key" --json
+```
+
+______________________________________________________________________
+
 <a id="agentsview-health"></a>
 
 ### `agentsview session health`
@@ -2007,11 +2070,14 @@ model.
 agentsview session health [session-id] [flags]
 ```
 
-| Flag       | Default | Description                                            |
-| ---------- | ------- | ------------------------------------------------------ |
-| `--format` | `human` | Output format: `human` or `json`                       |
-| `--json`   | `false` | Alias for `--format json`                              |
-| `--limit`  | `20`    | Number of sessions to list when no session ID is given |
+| Flag                  | Default | Description                                                   |
+| --------------------- | ------- | ------------------------------------------------------------- |
+| `--format`            | `human` | Output format: `human` or `json`                              |
+| `--json`              | `false` | Alias for `--format json`                                     |
+| `--limit`             | `20`    | Number of sessions to list when no session ID is given        |
+| `--local`             | `false` | Read the local archive instead of the saved remote            |
+| `--server`            |         | Remote daemon URL                                             |
+| `--server-token-file` |         | File containing bearer token for explicit `--server` requests |
 
 **Examples:**
 
@@ -2033,22 +2099,27 @@ ______________________________________________________________________
 ### `agentsview report stats`
 
 View experimental, window-scoped workspace analytics across sessions and git
-activity. For the full write-up, see [Stats](/docs/stats/).
+activity. It follows the configured default remote; use `--local`, `--server`,
+or `--server-token-file` to select a target. Servers without session stats
+cannot serve this report. For details, see [Stats](/docs/stats/).
 
 ```bash
 agentsview report stats [flags]
 ```
 
-| Flag                | Default | Description                                                           |
-| ------------------- | ------- | --------------------------------------------------------------------- |
-| `--format`          | `human` | Output format: `human` or `json`                                      |
-| `--json`            | `false` | Alias for `--format json`                                             |
-| `--since`           | `28d`   | Start of window, either `YYYY-MM-DD` or a compact duration like `28d` |
-| `--until`           |         | End of window as `YYYY-MM-DD`                                         |
-| `--agent`           | `all`   | Restrict to one agent or use `all`                                    |
-| `--include-project` |         | Repeatable project allowlist                                          |
-| `--exclude-project` |         | Repeatable project blocklist                                          |
-| `--timezone`        | local   | Timezone used for temporal reporting                                  |
+| Flag                  | Default | Description                                                           |
+| --------------------- | ------- | --------------------------------------------------------------------- |
+| `--format`            | `human` | Output format: `human` or `json`                                      |
+| `--json`              | `false` | Alias for `--format json`                                             |
+| `--since`             | `28d`   | Start of window, either `YYYY-MM-DD` or a compact duration like `28d` |
+| `--until`             |         | End of window as `YYYY-MM-DD`                                         |
+| `--agent`             | `all`   | Restrict to one agent or use `all`                                    |
+| `--include-project`   |         | Repeatable project allowlist                                          |
+| `--exclude-project`   |         | Repeatable project blocklist                                          |
+| `--timezone`          | local   | Timezone used for temporal reporting                                  |
+| `--local`             | `false` | Read the local archive instead of the saved remote                    |
+| `--server`            |         | Remote daemon URL                                                     |
+| `--server-token-file` |         | File containing bearer token for explicit `--server` requests         |
 
 **Examples:**
 
@@ -2233,8 +2304,9 @@ agentsview export sessions [flags]
 | `--wait`              | `false` | Wait for project identification                           |
 | `--start-folders`     | `false` | Deprecated: add `start_folder` to `--fields`              |
 | `--include-locality`  | `false` | Deprecated: add `locality` to `--fields`                  |
-| `--fields`            |         | Comma-separated session fields to write; default is all   |
+| `--fields`            |         | Comma-separated session fields to write; excludes start_folder, project_root, and locality by default |
 | `--project`           |         | Filter by exact project name                              |
+| `--start-folder`      |         | Match an exact local start folder; repeatable             |
 | `--exclude-project`   |         | Exclude sessions from the given project                   |
 | `--machine`           |         | ID, alias, ID/alias list, or unique display name          |
 | `--git-branch`        |         | Filter by project/branch token                            |
@@ -2260,12 +2332,16 @@ Cancel the command to stop waiting. If the backfill fails or the daemon is
 unavailable, the error includes recovery commands. Archive-only databases
 cannot run the backfill; finish it on the writable source and restore an
 archive that already contains the evidence.
-A `--fields` list without `project` does not use this evidence, so it
-exports without waiting.
+A `--fields` list without `project` or `project_root` does not use this
+evidence, so it exports without waiting. `project_root` adds the local path
+used for a `machine_root` identity; it is omitted for other origins and
+identities.
 
 Because one-shot and automated sessions are excluded by default, token and cost
 totals can be lower than the full archive unless you pass the corresponding
 include flags.
+
+`--start-folder` matches the exact stored path for local sessions. Sessions without a stored folder do not match. With `--include-children`, children of matching sessions are included regardless of their folder.
 
 `--fields` writes only the listed row keys and skips the work behind the rest,
 such as usage and pricing when `model_usage` is not listed. See
@@ -2324,7 +2400,8 @@ agentsview export conversations changes --text-mode visible --machines --display
 agentsview export conversations changes --include-locality
 agentsview export conversations message SESSION_ID MESSAGE_ID \
   --database-id DATABASE_ID --revision REVISION
-agentsview export conversations session SESSION_ID --text-mode visible
+agentsview export conversations session SESSION_ID --text-mode visible --images
+agentsview export conversations image SHA256 > image.png
 ```
 
 `session` exports one complete session from a single archive snapshot as JSON
@@ -2339,6 +2416,7 @@ On `changes`, pass `--include-locality` to report whether each session is
 and `--display-names` to `changes` or `session` to include each session's
 originating machine ID and display name; see
 [Session context in visible exports](/docs/conversation-export/#session-context-in-visible-exports).
+Pass `--images` to `message` or `session` to list stored image metadata, and use `image SHA256` to retrieve its bytes; see [Images](/docs/conversation-export/#images).
 `message` and `session` mask detected secrets by default and mark redacted
 bodies with `redacted: true`; pass `--reveal` to return the stored text
 unchanged. Existing session summary and activity exports stay content-free.
@@ -2361,6 +2439,7 @@ agentsview export hour 2026-07-28-13
 agentsview export day 2026-07-28
 agentsview export day --schema-version 5 --bucket 1m 2026-07-28
 agentsview export day --schema-version 5 --by-machine 2026-07-28
+agentsview export day --schema-version 9 --by-machine --mark-start-folder /path/to/folder 2026-07-28
 agentsview export digest --from 2026-06-28 --to 2026-07-27
 ```
 
@@ -2374,6 +2453,10 @@ repositories that share a project name separate. Version 5 also accepts
 repeatable `--project-key` filters and a `--bucket` duration such as `1m`,
 `5m`, or `15m`, which must be a positive whole-minute divisor of one hour;
 version 3 rejects both options. Versions 1, 2, and 4 are no longer available.
+For schema 10, use `--by-machine` to attribute joint cells to sessions.
+
+For schema 9 or 10 exports, repeat `--mark-start-folder PATH` with `--by-machine` to mark projects whose contributing work started in the specified local folders and was charged to its own project. Paths must match exactly, including case and trailing slashes. The folders change hour and day digests, so pass the same ones to `hour`, `day`, and `digest`.
+Start-folder evidence currently comes from Claude Code and Codex sessions. Projects with contributions from other agents or sessions without stored start folders, including older sessions awaiting reparse, remain unmarked.
 Validate your chosen `schema_version` and content digest before accepting a
 document, and refresh saved digests whenever you change versions.
 
@@ -2384,6 +2467,9 @@ ______________________________________________________________________
 Access session data programmatically from scripts, automation agents, and CI
 jobs. For full documentation, including stability guarantees, transport
 auto-detection, and every subcommand, see [Session API](/docs/session-api/).
+
+A configured [default remote](/docs/configuration/#default-remote-reads)
+serves ordinary reads. Use `--local` to select the workstation archive.
 
 Machine filters accept exact IDs, aliases, comma-separated ID or alias lists,
 or a unique whole display label. A valid 32-hex installation ID takes
@@ -2402,7 +2488,7 @@ agentsview session retries --since 1h --error capacity --group-by-error
 agentsview session commits <id>          # commits and their prompts
 agentsview session tool-calls <id>       # flat tool-call list
 agentsview session export <id>           # stream raw source, secrets masked
-agentsview session materialize <id> --cwd <path>  # install Claude source into a checkout
+agentsview session materialize <id> --cwd <path>  # install Claude, Codex, or Pi source into a checkout
 agentsview session sync <path-or-id>     # parse + insert
 agentsview session watch <id>            # NDJSON event stream
 agentsview session search <pattern>      # content search across sessions
@@ -2418,26 +2504,43 @@ agentsview session parent <id> <parent>  # record the launching session
 `session export` can locate the source through saved rows during a scoped
 parser upgrade. It reads the current source file.
 
-`session materialize <id> --cwd <path>` installs the original Claude Code or Pi
-transcript, and Claude's native companions, for an existing local checkout,
-then prints a resume command. It reads the local archive without starting a
-daemon and finds originals in configured local roots, remote mirrors,
-configured S3 roots, or, for Claude, configured archive snapshots
-(`[[archive_sources]]` with `snapshot` and `repository`). For a
-snapshot-backed Claude session, it installs the transcript and companions kept
-by that snapshot without changing the archive or keeping an on-disk cache, and
-refuses when the snapshot is unconfigured, missing, or busy, or when saved
-records are ambiguous. Directory captures cannot materialize native sessions,
-Pi sessions are not installed from snapshots, and Codex is not yet supported.
-Archive-only Claude fork sessions cannot be installed; select a
-session with a native Claude UUID. The transcript and companions together are
-limited to 512 MiB. `--server`, `--server-token-file`, and `--pg` are
-unavailable. Use `--json` for the source, installed paths, checkout, command,
-and installed or unchanged status. Claude's native home and supported
-environment overrides determine the destination, independently of discovery
-roots. Local companions must resolve inside the configured root when the
-transcript is inside it; an externally linked project is confined to that
-project. Remote mirror files must remain inside the mirror root.
+`session materialize <id> --cwd <path>` installs an original Claude Code
+transcript with its native companions, a Pi transcript, or a Codex thread with
+its history for an existing local checkout, then prints a resume command. It
+reads the local archive without starting a daemon and finds originals in
+configured local roots, remote mirrors, or configured S3 roots. Claude and
+Codex also support configured archive snapshots (`[[archive_sources]]` with
+`snapshot` and `repository`), the local retained archive, and configured
+directory attachments that own the session; Pi has no retained captures and
+uses none of these archive sources. For local sessions, configured originals
+are tried first; a retained original is used when the configured source is
+unavailable. A seeded local session can use a uniquely matching recorded source
+without reparsing. If an owning snapshot is unavailable before selection, an
+equivalent configured directory attachment can be used. Recovery installs the
+saved files without changing the archive or keeping an on-disk cache. It
+refuses ambiguous saved records or a busy owning snapshot.
+
+Retained and directory recovery needs an idle, prepared raw vault. Stop the
+owner and retry if the vault is busy; an unprepared vault or an uncheckpointed
+directory database requires its owner to prepare it first. Directory recovery
+takes the existing application lock in shared read-only mode; attach the
+directory or start its owner once to create the lock before using recovery.
+Reconstruction requires temporary scratch space. Snapshot recovery also needs
+scratch space for a saved archive database of up to 16 GiB and holds a
+snapshot repository lease; if the repository is busy, retry after the other
+operation finishes.
+
+Archive-only Claude fork sessions cannot be installed; select a session with a
+native Claude UUID. The transcript and companions together are limited to 512
+MiB and are buffered in memory. `--server`, `--server-token-file`, and `--pg`
+are unavailable. Use `--json` for the source, installed paths, checkout,
+command, and installed or unchanged status. Archive recovery reports
+`snapshot:<id>`, `directory:<archive-id>`, or `retained:<archive-id>` as its
+source. Claude's native home and supported environment overrides determine the
+destination, independently of discovery roots. Local companions must resolve
+inside the configured root when the transcript is inside it; an externally
+linked project is confined to that project. Remote mirror files must remain
+inside the mirror root.
 An explicitly set `CLAUDE_CONFIG_DIR` must be an absolute path; the printed
 command preserves its spelling so Claude uses the same credentials.
 
@@ -2467,11 +2570,29 @@ reflect different upload moments.
 If the destination is a configured Claude source root, a later sync may also
 discover the installed copy as a separate local session.
 
+For Codex, the command installs the newest available page of the thread and its
+complete `history_base` chain under the Codex sessions directory, keeping their
+original names and bytes, including compressed files. It prefers live over
+archived originals and plain over compressed copies, and refuses two
+equal-ranked copies of one page. Different bytes already installed for the same
+rollout are refused before anything is written; when the newest page already
+holds this session with appended turns, the error includes its resume command.
+The printed `codex resume <thread> -C <checkout>` command resumes the thread in
+the requested checkout; when `CODEX_HOME` is set, the command sets it to the
+absolute Codex home the thread was installed in. Codex may still pick an
+already-running thread, a path from its own index, or a newer rollout of the
+thread before the installed files; materialization does not update its index.
+
 In `session compactions`, `--limit` counts sessions per page rather than
-response bytes, and `--limit 0` uses the default of 20. Keep the same
-`--active-since` when resuming with `--cursor`, even if a page has no
-summaries. Ambiguous older Evener labels appear separately with their session
-ID and ordinal.
+response bytes, and `--limit 0` uses the default of 20. With `--active-since`,
+you can also filter by session class (`--include-automated=false`,
+`--include-one-shot=false`, `--include-children=false`), exclude exact labels
+(repeatable `--exclude-label`), keep only the newest summary per session
+(`--latest-only`), or cap response size by whole sessions (`--max-bytes`,
+reporting dropped IDs in `omitted_sessions`). Keep the same `--active-since`
+and filters when resuming with `--cursor`, even if a page has no summaries.
+Ambiguous older Evener labels appear separately with their session ID and
+ordinal.
 
 `session retries` reads Codex reconnect reasons from the local SQLite archive
 without starting a daemon. The daemon reads retry warnings from
@@ -2517,9 +2638,11 @@ retention and lookup limits, see
 Archives that retain full or transcript content keep trailer links, while
 usage-only archives have no links. Hosted PostgreSQL returns HTTP 501.
 
-Pass `session list --label k=v` and `--pr owner/repo#123` to filter by
-[labels](/docs/session-api/#agentsview-session-label) and
-[pull request links](/docs/session-api/#pull-request-links).
+Pass `session list --label k=v`, `--pr owner/repo#123`, `--model <name>`, and
+`--branch <name>` (with `--project`) to filter by
+[labels](/docs/session-api/#agentsview-session-label),
+[pull request links](/docs/session-api/#pull-request-links), exact model name,
+and Git branch (`session search` also accepts `--branch` with `--project`).
 
 `session usage` includes archived subagent spend in the parent total. With
 `--wait`, the 30-second deadline extends while a scoped upgrade reports
@@ -2743,12 +2866,14 @@ Install the conversation search skill, a SessionStart hook, and the focused
 MCP profile for installed Claude Code and Codex clients:
 
 ```bash
-agentsview agent setup [--agent claude|codex]... [--check] [--force] [--mcp=false] [--print] [--format json]
+agentsview agent setup [--agent claude|codex]... [--check] [--replace] [--force] [--mcp=false] [--print] [--format json]
 ```
 
-Setup refuses to replace a different `agentsview` MCP entry unless you pass
-`--force`, and leaves other entries intact. Pass `--force` to replace the
-entry and overwrite edited skill files. `--check` makes no changes, `--print`
+Pass `--replace` to replace a different `agentsview` MCP entry or foreign
+hooks while preserving edited skill files. Setup reports edited skills and
+leaves them unchanged unless you pass `--force`. You can also use `--force`
+to replace a different MCP entry. Setup leaves other MCP entries intact.
+`--check` makes no changes, `--print`
 shows the MCP commands to run by hand, and `--mcp=false` installs or checks
 the skill without inspecting or changing the MCP entry.
 
@@ -2767,10 +2892,12 @@ links nothing, a resumed run (`codex exec resume`, `claude --resume` or
 
 A ClickHouse sidebar hides automated launched runs.
 
-Setup registers `agentsview mcp --profile memory` without server flags. The
-MCP entry runs the bare `agentsview` when `PATH` finds the binary that ran
-setup, and that binary's full path otherwise. Setup switches its own memory
-entry between those two commands without `--force`. The hook always runs an
+Setup registers `agentsview mcp` with the full tool list and no server flags.
+The MCP entry runs the bare `agentsview` when `PATH` finds the binary that ran
+setup, and that binary's full path otherwise. Setup switches its own entry
+between those two commands without `--force`, and moves an
+`agentsview mcp --profile memory` entry that an earlier release wrote to the
+full tool list, keeping any options you added to it. The hook always runs an
 absolute path: the `PATH` link to this binary when `PATH` finds it, else the
 binary itself. Rerunning setup from a different binary repoints the hook, and
 Codex then asks you to trust hooks again. To use a remote
@@ -2801,8 +2928,8 @@ archive.
 
 By default, the client section checks installed Claude Code and Codex
 integrations. When `--plugin-root`, `PLUGIN_ROOT`, or `CLAUDE_PLUGIN_ROOT`
-identifies a native package, it checks that package's recall skill, focused
-MCP configuration, and SessionStart hook. It also detects standalone
+identifies a native package, it checks that package's recall skill, MCP
+configuration, and SessionStart hook. It also detects standalone
 AgentsView skills and warns when their baked target differs from the selected
 archive. Both human and JSON output omit plugin paths, server URLs, and token
 values.
@@ -2814,7 +2941,7 @@ can create its own runtime state. The diagnostic does not probe an embedding
 provider or modify client configuration. `--server`, `--pg`, and the
 `AGENTSVIEW_MEMORY_SERVER`, `AGENTSVIEW_MEMORY_SERVER_TOKEN_FILE`, and
 `AGENTSVIEW_MEMORY_PG` environment variables select the same read target used
-by `agentsview mcp --profile memory`.
+by `agentsview mcp`.
 
 ______________________________________________________________________
 
@@ -2842,6 +2969,16 @@ existing debounce, credentials, embedding work, and push cadence.
 `hosted-reader` checks an explicit authenticated daemon or configured
 PostgreSQL read target without starting a local archive or claiming to refresh
 hosted data.
+
+When a Claude Code or Codex session compacts, `--hook` also prints one line
+telling the agent to search that session's earlier history with
+`search_content` before reading its transcript file. Codex reports a manual
+compaction at the start of the next turn, so a Codex session closed right after
+one gets the line when it resumes. For a Codex thread that was
+reverted, the line also names the session holding its turns since the revert.
+For turns from before a fork or revert, it tells the agent to search each parent
+session up the chain and to confirm anything found only there, since a parent
+may hold turns the fork or revert dropped.
 
 The refresh returns within 1.9 seconds and does not wait for archive-scale
 work. With `--hook`, recording a launcher link can take another 6 seconds.
@@ -2910,7 +3047,7 @@ first:
 agentsview friction run [--date YYYY-MM-DD] [--rebuild] [--dry-run] [--format human|json | --json]
 agentsview friction digest [--date D | --from D --to D] [--format md|json | --json]
 agentsview friction findings [--date D] [--kind K] [--session ID] [--limit N] [--cursor C] [--format table|json | --json]
-agentsview friction groups [--session ID] [--limit N] [--format table|json | --json] [--pg]
+agentsview friction groups [--session ID] [--limit N] [--format table|json | --json] [--pg | --server URL]
 agentsview friction patterns [--kind K] [--since D] [--limit N] [--cursor C] [--format table|json | --json]
 agentsview friction file <fingerprint> [--dry-run] [--format human|json | --json]
 agentsview friction link <fingerprint> <issue>
@@ -2921,13 +3058,36 @@ agentsview friction unlink <fingerprint>
   digest yet. Pass `--date` to build one day, `--rebuild` to rebuild an
   existing day while keeping the sessions it already covered, and `--dry-run`
   to compute without writing. It prints one summary line per day, or the
-  summary JSON with `--json`.
+  summary JSON with `--json`. When sessions on a day are still waiting for
+  review, a dry run says its preview is incomplete and how many sessions it
+  leaves out, on the day's line or, with `--json`, on stderr. The HTTP API
+  reports the count as `sessions_pending`. A dry run against a server too old
+  to report it fails. On a PostgreSQL hub, sessions the hub can't review
+  because their source never reviewed or skipped them aren't counted as left
+  out.
+- Before it builds a day, `friction run` reviews that day's sessions that haven't
+  been reviewed yet, such as ones synced while Friction Log was off. A dry run
+  reviews nothing.
+- When Friction Log is off, `friction run` in a terminal asks whether to turn it
+  on. Answering yes saves the setting, restarts the running server if there is
+  one, and runs the review. A restarted server also reviews your other sessions
+  in the background. It doesn't ask with `--dry-run`, `--json`, or
+  `--format json`, when the server can't restart itself, or when the archive
+  can't build digests; the error then says how to turn Friction Log on, or that
+  the archive doesn't support it. A `--date` that isn't a complete day in the
+  server's Friction Log time zone is refused before anything is turned on.
 - `friction digest` prints the latest digest as Markdown unless you pass
   `--date` or a range; pass `--format json` to print the stored summary JSON.
 - `friction findings` lists stored findings, while `friction patterns` ranks
   recurring patterns by occurrences and shows each pattern's Kata issue.
   `--kind` accepts `correction`, `error`, `workaround`, `deferral`, `pattern`,
-  `frustration`, and `interruption`.
+  `frustration`, and `interruption`. The `RETRY` column points to the first
+  later successful call in the same session as `message_ordinal:call_index`.
+  JSON (including `GET /api/v1/friction/findings`) exposes the same coordinates
+  in the optional `retry` object. Links currently cover fx `read_file` and
+  `edit_file` when the tool, retained inputs, and explicit outcomes match the
+  failed-call and retry requirements. Both results must retain complete inline
+  text. Old archives without this evidence can add it by reparsing the source.
 - `friction groups` ranks current, stored tool failures by the number of calls.
   It reports each group's call and session counts and the location of its most
   recent failure. Use `--session` to count within one session and `--limit` to
@@ -2936,11 +3096,12 @@ agentsview friction unlink <fingerprint>
   Kata already holds for it, and `friction link` and `friction unlink` set or
   remove a pattern's issue by hand. Only the AgentsView hub files.
 
-`friction groups` reads the local SQLite archive or the configured ordinary
-PostgreSQL replica (`--pg`) directly. It does not start a daemon, run a review,
-or use `--server`. After an upgrade, the writable archive backfills from saved
-transcripts with Friction Log enabled. Run a push to publish the new findings to
-your replica.
+`friction groups` reads stored findings without running a review. It supports
+the local archive, an ordinary PostgreSQL replica (`--pg`), or an AgentsView
+server (`--server URL`, API version 74 or later). Hosted PostgreSQL tenants and
+restricted ingress do not serve error groups. After an upgrade, the writable
+archive backfills from saved transcripts with Friction Log enabled. Run a push
+to publish the new findings to your replica.
 
 Groups keep tool names exact. They ignore source coordinates in recognized
 leading TypeScript diagnostics and measured wall time in Codex's `apply_patch`
@@ -2949,7 +3110,7 @@ Other error text matches byte for byte. Failures without readable full text or a
 known tool appear separately. The group keys are independent of the pattern
 fingerprints used by Kata.
 
-The other read commands use the running daemon, starting one when needed, or an
+The read commands use the running daemon, starting one when needed, or an
 explicit `--server <url>` or `--pg` for the configured PostgreSQL hub. Supply a
 `--server` token with `AGENTSVIEW_SERVER_TOKEN` or `--server-token-file <path>`.
 `friction run`, `friction file`, `friction link`, and `friction unlink` use the
@@ -2959,8 +3120,8 @@ ______________________________________________________________________
 
 ### `agentsview mcp`
 
-Run a read-only Model Context Protocol server for assistant clients that can call
-MCP tools. The server exposes session search, listing, overview, message
+Run a Model Context Protocol server for assistant clients that can call MCP
+tools. The server exposes session search, listing, overview, message
 retrieval, content search, and usage-summary tools over the same service layer
 as the CLI and HTTP API. For setup examples and operational guidance, see
 [MCP Server](/docs/mcp/).
@@ -2995,13 +3156,18 @@ reuses the connection across tool calls without opening the local SQLite
 archive directly. See [daemon-backed reads](/docs/mcp/#daemon-backed-reads)
 for when it rediscovers the daemon.
 
-Pass `--profile memory` when you want the client to see only the
-`agentsview_skills`, `get_memory_status`, `search_content`, `get_messages`, and
+The default `full` profile advertises the complete MCP tool set. Pass
+`--profile memory` only for a client that loads every tool definition into the
+model's context up front; it then sees only the `agentsview_skills`,
+`get_memory_status`, `search_content`, `get_messages`, and
 `get_compaction_summaries` conversation-memory tools. `get_memory_status`
 reports archive, lexical, semantic, vector coverage, and source-telemetry
-readiness without running a search probe. The default `full` profile keeps the
-complete MCP tool set. Profile selection works with both stdio and
-StreamableHTTP and does not change backend selection.
+readiness without running a search probe. Profile selection works with both
+stdio and StreamableHTTP and does not change backend selection.
+
+Without a `--server`, `--server-token-file`, `--pg`, or `--local` flag,
+`AGENTSVIEW_MEMORY_SERVER`, `AGENTSVIEW_MEMORY_SERVER_TOKEN_FILE`, and
+`AGENTSVIEW_MEMORY_PG` select the archive under either profile.
 
 To point at an explicit running daemon, pass `--server <url>`, and provide
 `AGENTSVIEW_SERVER_TOKEN` or `--server-token-file <path>` when that daemon
@@ -3016,7 +3182,7 @@ its URL with `--server`.
 | `--server <url>`             |         | Explicit daemon URL for MCP tool calls              |
 | `--server-token-file <path>` |         | Bearer token file for an explicit daemon URL        |
 | `--pg`                       | `false` | Read from configured PostgreSQL                     |
-| `--profile <name>`           | `full`  | Advertise the `full` or focused `memory` tool set    |
+| `--profile <name>`           | `full`  | Advertise the `full` or reduced `memory` tool set    |
 
 ______________________________________________________________________
 
@@ -3208,7 +3374,8 @@ agentsview help
 | `GEMINI_DIR`                          | `~/.gemini`                                                                     | Gemini CLI directory                                                                                            |
 | `GOOSE_PATH_ROOT`                     | (platform-specific)                                                             | Goose path root; sessions are read from `<root>/data/sessions/sessions.db`                                      |
 | `GPTME_DIR`                           | `~/.local/share/gptme/logs`                                                     | gptme logs directory                                                                                            |
-| `GROK_DIR`                            | `~/.grok/sessions`                                                              | Grok sessions directory                                                                                         |
+| `GROK_DIR`                            | `~/.grok/agent-host/sessions` and `~/.grok/sessions`                            | Grok sessions directory (2.x `agent-host/sessions` or legacy 1.x `sessions`; use `GROK_HOME` for a Grok home)   |
+| `GROK_HOME`                           | `~/.grok`                                                                       | Grok home that re-roots the default `agent-host/sessions/` and `sessions/` discovery paths                      |
 | `HERMES_SESSIONS_DIR`                 | `~/.hermes/sessions` (macOS/Linux), `~/AppData/Local/hermes/sessions` (Windows) | Hermes Agent sessions root; sibling SQLite `state.db` is discovered even when `sessions/` is absent             |
 | `IFLOW_DIR`                           | `~/.iflow/projects`                                                             | iFlow projects directory                                                                                        |
 | `FX_SESSIONS_DIR`                     | `~/.fx/sessions`                                                                | fx sessions directory                                                                                           |
@@ -3311,8 +3478,7 @@ daemon and continues in the background, so searches can return partial results
 at first. AgentsView checks for new images every minute and retries missing or
 damaged assets and failed extractions with backoff. You can search image text
 from the web palette or the CLI, for example with
-`agentsview session search 'invoice 42' --in tool_result`. Substring and regex
-`tool_result` searches include image text, while other `--in` sources and
+`agentsview session search 'invoice 42' --in tool_result`. Substring and regex searches include text from tool-result images (`tool_result`) and prompt screenshots (`messages`); `--fts`, `--terms`, and semantic searches don't. Substring searches match image text only as the exact query text; any-order word matching for multiword queries doesn't search image text. Other `--in` sources and
 in-session find search only text shown in the transcript. Each new extraction
 goes out on the next incremental push to PostgreSQL and ClickHouse, so
 `pg serve` and `clickhouse serve` return the same matches. Removing the last

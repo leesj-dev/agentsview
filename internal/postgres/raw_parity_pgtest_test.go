@@ -346,6 +346,7 @@ func TestRawParityColumnCoverage(t *testing.T) {
 			cwd = '/work/changed',
 			git_branch = 'other',
 			source_session_id = 'changed-src',
+			forked_from_session_id = 'changed-fork',
 			source_version = '9.9.9',
 			group_key = 'grp-changed',
 			transcript_fidelity = 'partial',
@@ -397,6 +398,7 @@ func TestRawParityColumnCoverage(t *testing.T) {
 			"cwd":                            "sessions.cwd",
 			"git_branch":                     "sessions.git_branch",
 			"source_session_id":              "sessions.source_session_id",
+			"forked_from_session_id":         "sessions.forked_from_session_id",
 			"source_version":                 "sessions.source_version",
 			"group_key":                      "sessions.group_key",
 			"transcript_fidelity":            "sessions.transcript_fidelity",
@@ -436,6 +438,7 @@ func TestRawParityColumnCoverage(t *testing.T) {
 			source_type = 'user',
 			source_subtype = 'other',
 			prompt_source = 'batch',
+			direct_skills = '[{"name":"review"}]',
 			source_uuid = 'uuid-2',
 			source_parent_uuid = 'uuid-9',
 			is_sidechain = true,
@@ -463,6 +466,7 @@ func TestRawParityColumnCoverage(t *testing.T) {
 			"source_type":         "messages.source_type",
 			"source_subtype":      "messages.source_subtype",
 			"prompt_source":       "messages.prompt_source",
+			"direct_skills":       "messages.direct_skills",
 			"source_uuid":         "messages.source_uuid",
 			"source_parent_uuid":  "messages.source_parent_uuid",
 			"is_sidechain":        "messages.is_sidechain",
@@ -736,7 +740,10 @@ func TestRawParityColumnCoverage(t *testing.T) {
 			"spawn_linked": true, "received_by_push": true,
 		},
 		"messages": {
-			"tenant_id": true, "session_id": true, "dialogue_text": true,
+			"tenant_id": true, "session_id": true,
+			// CompareRawParity excludes derived dialogue. Hosted projection tests
+			// verify both columns against the retained projection instead.
+			"dialogue_text": true, "dialogue_is_content": true,
 		},
 		"tool_calls": {
 			"id": true, "tenant_id": true, "session_id": true,

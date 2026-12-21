@@ -3720,7 +3720,7 @@ func TestSyncEngineMappingPreservesParserProjectIdentitySnapshot(t *testing.T) {
 	require.NoError(t, err, "ListProjectIdentityObservations")
 	require.Len(t, observations, 1)
 	assert.Equal(t, "canonical_app", observations[0].Project)
-	assert.Equal(t, filepath.ToSlash(sessionCwd), observations[0].RootPath)
+	assert.Equal(t, sessionCwd, observations[0].RootPath)
 
 	snapshots, err := env.db.ListSessionProjectIdentitySnapshots(
 		t.Context(),
@@ -3729,7 +3729,7 @@ func TestSyncEngineMappingPreservesParserProjectIdentitySnapshot(t *testing.T) {
 	require.Len(t, snapshots, 1)
 	assert.Equal(t, "mapped-worktree", snapshots[0].SessionID)
 	assert.Equal(t, "feature_login", snapshots[0].Project)
-	assert.Equal(t, filepath.ToSlash(sessionCwd), snapshots[0].RootPath)
+	assert.Equal(t, sessionCwd, snapshots[0].RootPath)
 }
 
 func TestDeletedLinkedWorktreeProjectSurvivesReparseAndResync(t *testing.T) {
@@ -12836,6 +12836,43 @@ func TestSyncPathsVSCodeCopilotPersistsUsageEvents(t *testing.T) {
 	assert.Equal(t, "claude-opus-4-8", events[0].Model)
 }
 
+func TestCopilotRetriesInterruptedSplit(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	root := t.TempDir()
+	body, err := os.ReadFile(filepath.Join("..", "parser", "testdata", "data-version-corpus", "copilot", "session-state", "delegated.jsonl"))
+	require.NoError(t, err)
+	dbtest.WriteTestFile(t, filepath.Join(root, "session-state", "delegated.jsonl"), body)
+	database := dbtest.OpenTestDB(t)
+	cfg := sync.EngineConfig{Machine: "local", AgentDirs: map[parser.AgentType][]string{parser.AgentCopilot: {root}}}
+	require.NoError(t, database.Update(ctx, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(ctx, `CREATE TRIGGER fail_child BEFORE INSERT ON sessions
+			WHEN NEW.id = 'copilot:delegated:subagent:worker' BEGIN SELECT RAISE(FAIL, 'child write failed'); END`)
+		return err
+	}))
+	engine := sync.NewEngine(ctx, database, cfg)
+	failed := engine.SyncAll(ctx, nil)
+	engine.Close()
+	require.Equal(t, 1, failed.Failed)
+	parent, err := database.GetSession(ctx, "copilot:delegated")
+	require.NoError(t, err)
+	require.NotNil(t, parent)
+	assert.Less(t, parent.DataVersion, db.CurrentDataVersion())
+
+	require.NoError(t, database.Update(ctx, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(ctx, `DROP TRIGGER fail_child`)
+		return err
+	}))
+	restarted := sync.NewEngine(ctx, database, cfg)
+	t.Cleanup(restarted.Close)
+	require.Zero(t, restarted.SyncAll(ctx, nil).Failed)
+	messages := fetchMessages(t, database, "copilot:delegated:subagent:worker")
+	require.Len(t, messages, 2)
+	assert.Equal(t, "Looks good", messages[1].Content)
+	assert.Equal(t, db.CurrentDataVersion(), database.GetSessionDataVersion(ctx, parent.ID))
+	assert.Zero(t, restarted.SyncAll(ctx, nil).Synced)
+}
+
 func TestSyncPathsCopilotUsesAssistantOutputFallback(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
@@ -18871,15 +18908,20 @@ func TestImageTextSurvivesFullResync(t *testing.T) {
 			ctx := t.Context()
 			env.writeClaudeSession(t, "test-proj", "present.jsonl", testjsonl.NewSessionBuilder().AddClaudeUser(tsEarly, "hello").AddClaudeAssistant(tsEarlyS5, "answer").String())
 			require.Equal(t, 1, env.engine.SyncAll(ctx, nil).Synced)
+			content := `![image](data:image/png;base64,AAEC)`
+			message := db.Message{SessionID: "orphan-image", Role: "user", Content: content}
+			hash := db.MarkdownAssetImages(content)[0].SHA256
 			if mode == "full" {
-				content := `[{"type":"input_image","image_url":"data:image/png;base64,AAEC"}]`
-				require.NoError(t, env.db.UpsertSession(ctx, db.Session{ID: "orphan-image", Project: "demo", Agent: "claude", MessageCount: 1}))
-				require.NoError(t, env.db.InsertMessages(ctx, []db.Message{{SessionID: "orphan-image", Role: "assistant", Content: "answer", ToolCalls: []db.ToolCall{{ToolName: "Read", ResultContent: content}}}}))
-				identity, err := ocr.NewIdentity("test", "model", "revision")
-				require.NoError(t, err)
-				require.NoError(t, env.db.BackfillImageTextOccurrences(ctx))
-				require.NoError(t, env.db.SaveImageText(ctx, db.RetainedToolResultImages(content)[0].SHA256, identity, "invoice 42", false))
+				content = `[{"type":"input_image","image_url":"data:image/png;base64,AAEC"}]`
+				message = db.Message{SessionID: "orphan-image", Role: "assistant", Content: "answer", ToolCalls: []db.ToolCall{{ToolName: "Read", ResultContent: content}}}
+				hash = db.RetainedToolResultImages(content)[0].SHA256
 			}
+			require.NoError(t, env.db.UpsertSession(ctx, db.Session{ID: "orphan-image", Project: "demo", Agent: "claude", MessageCount: 1}))
+			require.NoError(t, env.db.InsertMessages(ctx, []db.Message{message}))
+			identity, err := ocr.NewIdentity("test", "model", "revision")
+			require.NoError(t, err)
+			require.NoError(t, env.db.BackfillImageTextOccurrences(ctx))
+			require.NoError(t, env.db.SaveImageText(ctx, hash, identity, "invoice 42", false))
 			engine := env.engine
 			if mode == "transcripts" {
 				env.engine.Close()
@@ -18890,15 +18932,13 @@ func TestImageTextSurvivesFullResync(t *testing.T) {
 			stats := engine.ResyncAll(ctx, nil)
 			require.False(t, stats.Aborted, "%v", stats.Warnings)
 			require.Empty(t, stats.Warnings)
-			if mode == "full" {
-				var count int
-				require.NoError(t, env.db.Reader().QueryRow(ctx, `SELECT count(*) FROM image_text_cache WHERE text='invoice 42'`).Scan(&count))
-				require.Equal(t, 1, count)
-				after, err := env.db.Search(ctx, db.SearchFilter{Query: "invoice"})
-				require.NoError(t, err)
-				require.Len(t, after.Results, 1)
-				require.Equal(t, "orphan-image", after.Results[0].SessionID)
-			}
+			var count int
+			require.NoError(t, env.db.Reader().QueryRow(ctx, `SELECT count(*) FROM image_text_cache WHERE text='invoice 42'`).Scan(&count))
+			require.Equal(t, 1, count)
+			after, err := env.db.Search(ctx, db.SearchFilter{Query: "invoice"})
+			require.NoError(t, err)
+			require.Len(t, after.Results, 1)
+			require.Equal(t, "orphan-image", after.Results[0].SessionID)
 		})
 	}
 }

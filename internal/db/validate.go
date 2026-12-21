@@ -213,6 +213,9 @@ func SanitizeMessage(m *Message) ValidationStats {
 	sanitizeStringField(&m.SourceType, &stats)
 	sanitizeStringField(&m.SourceSubtype, &stats)
 	sanitizeStringField(&m.PromptSource, &stats)
+	for i := range m.DirectSkills {
+		sanitizeStringField(&m.DirectSkills[i].SkillName, &stats)
+	}
 	sanitizeStringField(&m.SourceUUID, &stats)
 	sanitizeStringField(&m.SourceParentUUID, &stats)
 
@@ -358,6 +361,7 @@ func SanitizeSession(s *Session) ValidationStats {
 		sanitizeStringField(&s.PRLinks[i].Repository, &stats)
 	}
 	sanitizeStringField(&s.SourceSessionID, &stats)
+	sanitizeStringField(&s.ForkedFromSessionID, &stats)
 	sanitizeStringField(&s.SourceVersion, &stats)
 	sanitizeStringField(&s.TranscriptFidelity, &stats)
 	sanitizeStringPtrField(s.FirstMessage, &stats)

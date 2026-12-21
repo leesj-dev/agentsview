@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     -- those read-side stores, and any copy that drops it degrades to
     -- the conservative NULL verdict (full parse re-derives it).
     claude_linear_parse INTEGER,
+    -- SQLite-only split of a migrated Grok summary's turn count.
+    grok_legacy_turns INTEGER NOT NULL DEFAULT 0,
     file_inode  INTEGER,
     file_device INTEGER,
     file_hash   TEXT,
@@ -82,6 +84,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     pr_links TEXT NOT NULL DEFAULT '',
     structured_pr_links TEXT NOT NULL DEFAULT '',
     source_session_id TEXT NOT NULL DEFAULT '',
+    forked_from_session_id TEXT NOT NULL DEFAULT '',
     source_version TEXT NOT NULL DEFAULT '',
     group_key TEXT NOT NULL DEFAULT '',
     transcript_fidelity TEXT NOT NULL DEFAULT '',
@@ -170,6 +173,7 @@ CREATE TABLE IF NOT EXISTS messages (
     source_type TEXT NOT NULL DEFAULT '',
     source_subtype TEXT NOT NULL DEFAULT '',
     prompt_source TEXT NOT NULL DEFAULT '',
+    direct_skills TEXT NOT NULL DEFAULT '',
     source_uuid TEXT NOT NULL DEFAULT '',
     source_parent_uuid TEXT NOT NULL DEFAULT '',
     is_sidechain INTEGER NOT NULL DEFAULT 0,
@@ -1092,6 +1096,7 @@ CREATE TABLE IF NOT EXISTS session_project_identity_snapshots (
     normalized_remote  TEXT NOT NULL DEFAULT '',
     key_source         TEXT NOT NULL DEFAULT '',
     key                TEXT NOT NULL DEFAULT '',
+    path_exact         INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
 );
 
@@ -1972,6 +1977,7 @@ CREATE TABLE IF NOT EXISTS image_text_occurrences (
     -- Source rows can be replaced before the session refreshes this projection.
     call_id INTEGER,
     event_id INTEGER,
+    message_id INTEGER,
     image_index INTEGER NOT NULL,
     image_hash TEXT NOT NULL
 );

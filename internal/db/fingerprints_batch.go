@@ -125,7 +125,7 @@ func (db *DB) MessageTokenFingerprints(ctx context.Context,
 			SELECT session_id, ordinal, model, reasoning_effort, provider_id, token_usage, context_tokens,
 				output_tokens, has_context_tokens, has_output_tokens,
 				claude_message_id, claude_request_id,
-				source_type, source_subtype, prompt_source, source_uuid,
+				source_type, source_subtype, prompt_source, direct_skills, source_uuid,
 				source_parent_uuid, is_sidechain, is_compact_boundary
 			 FROM messages
 			 WHERE session_id IN (`+ph+`)
@@ -145,7 +145,7 @@ func (db *DB) MessageTokenFingerprints(ctx context.Context,
 				&r.contextTokens, &r.outputTokens,
 				&r.hasContextTokens, &r.hasOutputTokens,
 				&r.claudeMessageID, &r.claudeRequestID,
-				&r.sourceType, &r.sourceSubtype, &r.promptSource, &r.sourceUUID,
+				&r.sourceType, &r.sourceSubtype, &r.promptSource, &r.directSkills, &r.sourceUUID,
 				&r.sourceParentUUID, &r.isSidechain, &r.isCompactBoundary,
 			); err != nil {
 				return err
@@ -297,15 +297,47 @@ func (db *DB) MessageFlagsFingerprints(ctx context.Context,
 	return out, nil
 }
 
-// MessageDialogueFingerprints hashes stored dialogue in ordinal order: the
-// non-NULL dialogue_text values that StoredDialogue writes to every backend.
-// Sessions with no stored dialogue have an empty fingerprint.
+// MessageDialogueCopy identifies a classified copy by its mirrored content.
+type MessageDialogueCopy struct {
+	SessionID string
+	Ordinal   int
+	Hash      [sha256.Size]byte
+}
+
+// MessageDialogueCopies includes explicit copies awaiting SQLite deduplication.
+func (db *DB) MessageDialogueCopies(ctx context.Context, sessionIDs []string) ([]MessageDialogueCopy, error) {
+	var copies []MessageDialogueCopy
+	err := forEachSessionIDBatch(sessionIDs, func(chunk []string) error {
+		ph, args := sessionIDArgs(chunk)
+		rows, err := db.getReader().Query(ctx, `SELECT session_id, ordinal, content
+			FROM messages WHERE session_id IN (`+ph+`) AND thinking_text = ''
+			AND (dialogue_is_content OR dialogue_text = content)`, args...)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var copyRow MessageDialogueCopy
+			var content string
+			if err := rows.Scan(&copyRow.SessionID, &copyRow.Ordinal, &content); err != nil {
+				return err
+			}
+			copyRow.Hash = sha256.Sum256([]byte(SanitizeUTF8(content)))
+			copies = append(copies, copyRow)
+		}
+		return rows.Err()
+	})
+	return copies, err
+}
+
+// MessageDialogueFingerprints hashes classified dialogue in ordinal order.
+// A marked copy and an explicit projection with the same text hash alike.
 func (db *DB) MessageDialogueFingerprints(ctx context.Context, sessionIDs []string) (map[string]string, error) {
 	out := make(map[string]string, len(sessionIDs))
 	err := forEachSessionIDBatch(sessionIDs, func(chunk []string) error {
 		ph, args := sessionIDArgs(chunk)
-		rows, err := db.getReader().Query(ctx, `SELECT session_id, ordinal, dialogue_text
-            FROM messages WHERE session_id IN (`+ph+`) AND dialogue_text IS NOT NULL
+		rows, err := db.getReader().Query(ctx, `SELECT session_id, ordinal, `+sqliteDialogueExprBare+`
+            FROM messages WHERE session_id IN (`+ph+`) AND (dialogue_text IS NOT NULL OR dialogue_is_content)
             ORDER BY session_id, ordinal`, args...)
 		if err != nil {
 			return err
@@ -662,6 +694,7 @@ type tokenFingerprintRow struct {
 	sourceType        string
 	sourceSubtype     string
 	promptSource      string
+	directSkills      string
 	sourceUUID        string
 	sourceParentUUID  string
 	isSidechain       bool
@@ -702,6 +735,9 @@ func (r tokenFingerprintRow) appendTo(b *strings.Builder) {
 		len(srcParentUUID), srcParentUUID,
 		r.isSidechain, r.isCompactBoundary,
 	)
+	if r.directSkills != "" {
+		fmt.Fprintf(b, "skills%d:%s;", len(r.directSkills), r.directSkills)
+	}
 }
 
 func appendContentHashFingerprintRow(
@@ -886,14 +922,14 @@ func MessageComparisonRow(m Message, normalizeTimestamp func(string) string) Mes
 	appendContentHashFingerprintRow(&contentHash, m.Ordinal, m.ContentLength, m.Content)
 	appendRoleTimeFingerprintRow(&roleTime, m.Ordinal, m.Role, m.Timestamp, normalizeTimestamp)
 	flagsFingerprintRow{ordinal: m.Ordinal, isSystem: m.IsSystem, hasThinking: m.HasThinking, hasToolUse: m.HasToolUse, thinkingText: m.ThinkingText}.appendTo(&flags)
-	if stored, _ := StoredDialogue(m.Content, m.ThinkingText, m.DialogueText); stored != nil {
-		EncodeMessageDialogueFingerprint(&dialogue, m.Ordinal, *stored)
+	if m.DialogueText != nil {
+		EncodeMessageDialogueFingerprint(&dialogue, m.Ordinal, *m.DialogueText)
 	}
 	tokenFingerprintRow{
 		ordinal: m.Ordinal, model: m.Model, reasoningEffort: m.ReasoningEffort, providerID: m.ProviderID, tokenUsage: string(m.TokenUsage),
 		contextTokens: m.ContextTokens, outputTokens: m.OutputTokens, hasContextTokens: m.HasContextTokens, hasOutputTokens: m.HasOutputTokens,
 		claudeMessageID: m.ClaudeMessageID, claudeRequestID: m.ClaudeRequestID, sourceType: m.SourceType, sourceSubtype: m.SourceSubtype,
-		promptSource: m.PromptSource, sourceUUID: m.SourceUUID, sourceParentUUID: m.SourceParentUUID, isSidechain: m.IsSidechain, isCompactBoundary: m.IsCompactBoundary,
+		directSkills: m.DirectSkills.Encode(), promptSource: m.PromptSource, sourceUUID: m.SourceUUID, sourceParentUUID: m.SourceParentUUID, isSidechain: m.IsSidechain, isCompactBoundary: m.IsCompactBoundary,
 	}.appendTo(&token)
 	for i, tc := range m.ToolCalls {
 		callIndex := ResolvedToolCallIndex(i, tc)

@@ -139,11 +139,10 @@ func RefuseRedirects(req *http.Request, _ []*http.Request) error {
 }
 
 // transientError marks a failure worth retrying: network errors, timeouts,
-// rate limits, and server errors. RetryAfter carries the server's requested
-// delay, zero when it gave none.
+// rate limits, and server errors.
 type transientError struct {
 	err        error
-	retryAfter time.Duration
+	retryAfter string
 }
 
 func (e *transientError) Error() string { return e.err.Error() }
@@ -369,8 +368,10 @@ func (c *Client) distillWithRecovery(
 		if attempt+1 >= maxAttempts {
 			break
 		}
-		delay := transient.retryAfter
-		if delay <= 0 {
+		delay, parseErr := httputil.ParseRetryAfter(transient.retryAfter)
+		if errors.Is(parseErr, httputil.ErrRetryAfterRange) {
+			delay = maxRetryDelay
+		} else if parseErr != nil {
 			delay = c.retryBackoff() << attempt
 		}
 		if delay > maxRetryDelay {
@@ -387,6 +388,19 @@ func (c *Client) distillWithRecovery(
 	return nil, total, fmt.Errorf(
 		"distilling unit after %d attempts: %w", maxAttempts, lastErr,
 	)
+}
+
+// routeURL joins route onto the parsed endpoint path so query parameters
+// (Azure-style ?api-version=...) survive.
+func (c *Client) routeURL(route string) (*url.URL, error) {
+	endpoint, err := url.Parse(c.BaseURL)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"invalid endpoint %s", config.RedactedEndpoint(c.BaseURL))
+	}
+	endpoint.Path = strings.TrimRight(endpoint.Path, "/") + route
+	endpoint.RawPath = ""
+	return endpoint, nil
 }
 
 func (c *Client) distill(
@@ -421,12 +435,10 @@ func (c *Client) distill(
 	// The route joins the parsed endpoint path so query parameters
 	// (Azure-style ?api-version=...) survive; string concatenation would
 	// land the route inside the query value.
-	endpoint, err := url.Parse(c.BaseURL)
+	endpoint, err := c.routeURL("/chat/completions")
 	if err != nil {
-		return nil, Usage{}, fmt.Errorf(
-			"invalid endpoint %s", config.RedactedEndpoint(c.BaseURL))
+		return nil, Usage{}, err
 	}
-	endpoint.Path = strings.TrimRight(endpoint.Path, "/") + "/chat/completions"
 	request, err := http.NewRequestWithContext(
 		ctx, http.MethodPost, endpoint.String(), bytes.NewReader(body),
 	)
@@ -472,11 +484,10 @@ func (c *Client) distill(
 		// parsed before CheckRedirect runs and echoed raw by its parse
 		// error, and a malformed HTTP response is quoted verbatim — so
 		// the detail is withheld for credentialed endpoints and
-		// control-stripped and bounded otherwise. Classification needs
-		// nothing from the chain here: everything but a redirect
+		// control-stripped and bounded otherwise. Everything but a redirect
 		// refusal is transient.
 		return nil, Usage{}, &transientError{err: fmt.Errorf(
-			"posting distill request to %s: %s",
+			"%w: posting distill request to %s: %s", ErrModelServerUnreachable,
 			config.RedactedEndpoint(endpoint.String()),
 			c.transportErrorDetail(cause))}
 	}
@@ -537,10 +548,8 @@ func (c *Client) distill(
 		)
 		if httputil.IsTransientStatus(response.StatusCode) {
 			return nil, Usage{}, &transientError{
-				err: statusErr,
-				retryAfter: httputil.ParseRetryAfter(
-					response.Header.Get("Retry-After"),
-				),
+				err:        statusErr,
+				retryAfter: response.Header.Get("Retry-After"),
 			}
 		}
 		return nil, Usage{}, &requestStatusError{

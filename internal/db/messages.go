@@ -1,10 +1,12 @@
 package db
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"log"
@@ -21,6 +23,13 @@ import (
 )
 
 var claudeHookSubtypeSQL = "('" + strings.Join(parser.ClaudeHookSubtypes(), "', '") + "')"
+
+// CountsAsPromptSQL excludes tool results and harness deliveries from the
+// messages Activity counts as typed. subtypeColumn is a trusted SQL column
+// reference, optionally qualified.
+func CountsAsPromptSQL(subtypeColumn string) string {
+	return subtypeColumn + " NOT IN ('tool_result', '" + parser.SourceSubtypeHarnessMessage + "')"
+}
 
 // ExcludeClaudeHooksSQL excludes imported hooks while retaining other system rows.
 // subtypeColumn is a trusted SQL column reference, optionally qualified.
@@ -42,7 +51,7 @@ const (
 		model, reasoning_effort, token_usage, context_tokens, output_tokens, provider_id,
 		has_context_tokens, has_output_tokens,
 		claude_message_id, claude_request_id,
-		source_type, source_subtype, prompt_source, source_uuid,
+		source_type, source_subtype, prompt_source, direct_skills, source_uuid,
 		source_parent_uuid, is_sidechain, is_compact_boundary`
 
 	insertMessageCols = `session_id, ordinal, role, content,
@@ -52,7 +61,7 @@ const (
 		model, reasoning_effort, token_usage, context_tokens, output_tokens, provider_id,
 		has_context_tokens, has_output_tokens,
 		claude_message_id, claude_request_id,
-		source_type, source_subtype, prompt_source, source_uuid,
+		source_type, source_subtype, prompt_source, direct_skills, source_uuid,
 		source_parent_uuid, is_sidechain, is_compact_boundary,
 		usage_output_tokens, usage_web_search_requests`
 
@@ -68,7 +77,7 @@ const (
 	// Keep multi-row INSERT statements below SQLite's historic
 	// 999-variable limit so binaries built against older SQLite
 	// versions still work.
-	messageInsertRowsPerStmt         = 31  // 32 params per row
+	messageInsertRowsPerStmt         = 30  // 33 params per row
 	toolCallInsertRowsPerStmt        = 62  // 16 params per row
 	toolResultEventInsertRowsPerStmt = 70  // 14 params per row
 	toolCallAgentStateRowsPerStmt    = 142 // 7 params per row
@@ -103,6 +112,18 @@ type ToolCall struct {
 	// content for this call. It is consumed by the storage projection and
 	// never persisted.
 	Rendering string `json:"-"`
+	// Commands lists the shell commands a Codex code-mode script runs. It is
+	// read from InputJSON when the call is encoded and never persisted.
+	Commands []string `json:"commands,omitempty"`
+}
+
+// MarshalJSON adds Commands, leaving the stored script as the call's input.
+func (c ToolCall) MarshalJSON() ([]byte, error) {
+	type toolCallAlias ToolCall
+	if c.ToolName == "exec" && !jsontext.Value(c.InputJSON).IsValid() {
+		c.Commands = parser.CodeModeCommands(c.InputJSON)
+	}
+	return json.Marshal(toolCallAlias(c))
 }
 
 // ToolResult holds a tool_result content block for pairing.
@@ -576,11 +597,23 @@ type Message struct {
 	SourceParentUUID  string         `json:"source_parent_uuid,omitempty"`
 	IsSidechain       bool           `json:"is_sidechain,omitempty"`
 	IsCompactBoundary bool           `json:"is_compact_boundary,omitempty"`
+
+	DirectSkills SkillInvocations `json:"-"`
+
+	legacyPinOrdinal *int
+
+	Images []parser.MessageImage `json:"-"` // transient prompt image bytes
 }
 
 type ModelCount struct {
 	Model string
 	Count int
+}
+
+// SetLegacyPinOrdinal links a newly identified message to its old pin during
+// replacement. The ordinal is local to this archive and excluded from content hashes.
+func SetLegacyPinOrdinal(m *Message, ordinal int) {
+	m.legacyPinOrdinal = &ordinal
 }
 
 // TokenPresence reports whether context/output token fields were
@@ -1185,6 +1218,7 @@ func (r *unitReducer) closeRun() error {
 
 // userUnit builds the single-member "user" unit for an embeddable user row.
 func userUnit(row unitRow) EmbeddableUnit {
+	text, _ := parser.SplitUserImageLines(row.content)
 	return EmbeddableUnit{
 		SessionID:   row.sessionID,
 		Kind:        "user",
@@ -1192,7 +1226,7 @@ func userUnit(row unitRow) EmbeddableUnit {
 		Ordinal:     row.ordinal,
 		OrdinalEnd:  row.ordinal,
 		Subordinate: row.subordinateSession || row.sidechain,
-		Content:     row.content,
+		Content:     text,
 	}
 }
 
@@ -1366,7 +1400,7 @@ func insertMessagesTx(
 	for start := 0; start < len(msgs); start += messageInsertRowsPerStmt {
 		end := min(start+messageInsertRowsPerStmt, len(msgs))
 		batch := msgs[start:end]
-		args := make([]any, 0, len(batch)*32)
+		args := make([]any, 0, len(batch)*33)
 		for i, m := range batch {
 			id := nextID + int64(start+i)
 			ids[start+i] = id
@@ -1376,7 +1410,7 @@ func insertMessagesTx(
 		query := fmt.Sprintf(
 			"INSERT INTO messages (id, %s) VALUES %s",
 			insertMessageCols,
-			multiRowPlaceholders(len(batch), 32),
+			multiRowPlaceholders(len(batch), 33),
 		)
 		if _, err := tx.Exec(query, args...); err != nil {
 			first := batch[0].Ordinal
@@ -1955,9 +1989,6 @@ func (db *DB) writeSessionIncremental(ctx context.Context,
 	if err := db.checkArchiveSessionProvenanceTx(ctx, tx, SessionBatchWrite{Session: Session{ID: sessionID}}); err != nil {
 		return false, err
 	}
-	if err := promoteIncrementalRepositoryTouches(contextTransaction{ctx, tx}, sessionID, rawMessages); err != nil {
-		return false, err
-	}
 
 	var replaced *messageRangeTotals
 	var pendingRecallRevocations recallEvidenceRevocationEvents
@@ -2199,6 +2230,8 @@ type savedPin struct {
 	sourceIdentityRank  int
 	legacyIdentityCount int
 	legacyIdentityRank  int
+	promptIdentityCount int
+	promptIdentityRank  int
 	messageFound        int
 	note                *string
 	createdAt           string
@@ -2266,7 +2299,7 @@ func (db *DB) replaceSessionMessages(ctx context.Context,
 	}
 	rawMessages := msgs
 	if sess != nil && db.usageOnlyStorage() {
-		msgs = usageOnlyMessages(msgs, usageBoundaryAgent(sess.Agent), codexUsageAgent(sess.Agent))
+		msgs = usageOnlyMessages(msgs, sess.Agent, false)
 	} else {
 		msgs = db.messagesForStorage(ctx, msgs)
 	}
@@ -2829,6 +2862,7 @@ func sessionAutomationStateTx(
 	var (
 		firstMessage     sql.NullString
 		firstUserMessage sql.NullString
+		firstUserSubtype sql.NullString
 		userMsgCount     int
 		sessionKind      string
 		entrypoint       string
@@ -2840,25 +2874,27 @@ func sessionAutomationStateTx(
 			s.first_message,
 			s.user_message_count,
 			s.is_automated,
-			(
-				SELECT m.content
-				FROM messages m
-				WHERE m.session_id = s.id
-				  AND m.role = 'user'
-				  AND m.source_subtype <> 'tool_result'
-				  AND m.is_system = 0
-				  AND TRIM(m.content) <> ''
-				ORDER BY m.ordinal
-				LIMIT 1
-			) AS first_user_message
+			first_user.content,
+			first_user.source_subtype
 		FROM sessions s
+		LEFT JOIN messages first_user ON first_user.id = (
+			SELECT m.id
+			FROM messages m
+			WHERE m.session_id = s.id
+			  AND m.role = 'user'
+			  AND m.source_subtype <> 'tool_result'
+			  AND m.is_system = 0
+			  AND TRIM(m.content) <> ''
+			ORDER BY m.ordinal
+			LIMIT 1
+		)
 		WHERE s.id = ?`,
 		sessionID,
 	).Scan(
 		&sessionKind,
 		&entrypoint,
 		&firstMessage, &userMsgCount,
-		&rowAutomated, &firstUserMessage,
+		&rowAutomated, &firstUserMessage, &firstUserSubtype,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, false, false, nil
@@ -2871,7 +2907,10 @@ func sessionAutomationStateTx(
 	}
 
 	want = IsAutomatedSessionMetadata(sessionKind, entrypoint) ||
-		isAutomatedFromTextCandidates(userMsgCount, firstUserMessage, firstMessage)
+		IsAutomatedFromTextCandidates(
+			userMsgCount, firstUserMessage, firstMessage,
+			firstUserSubtype.String == parser.SourceSubtypeAcceptedPlan,
+		)
 	return want, rowAutomated, true, nil
 }
 
@@ -2913,6 +2952,25 @@ func savePinsTx(tx transactionQueries, sessionID string, incoming []Message) ([]
 	pins, err := savePinsFromTx(tx, sessionID, math.MinInt)
 	if err != nil {
 		return nil, err
+	}
+	// A Grok migration can introduce additional identical replies. Use the
+	// ordered matches from history reconciliation before falling back to rank.
+	legacy := make(map[int]*savedPin)
+	for i := range pins {
+		if pins[i].messageFound != 0 && pins[i].sourceUUID == "" {
+			legacy[pins[i].ordinal] = &pins[i]
+		}
+	}
+	if len(legacy) > 0 {
+		for i := range incoming {
+			m := &incoming[i]
+			if m.legacyPinOrdinal == nil || m.SourceUUID == "" || m.IsSystem {
+				continue
+			}
+			if pin := legacy[*m.legacyPinOrdinal]; pin != nil && pin.role == m.Role && pin.content == cmp.Or(m.PriorContent, m.Content) {
+				pin.sourceUUID, pin.sourceUUIDCount = m.SourceUUID, 1
+			}
+		}
 	}
 	if err := identifyLegacyVSCodePinsTx(tx, sessionID, pins, incoming); err != nil {
 		return nil, err
@@ -3095,6 +3153,23 @@ func savePinsFromSchemaTx(tx transactionQueries, schema, sessionID string, fromO
 					AND legacy_rank.is_system = 0
 					AND legacy_rank.ordinal <= m.ordinal
 			),
+			(
+				SELECT COUNT(*)
+				FROM %[1]s.messages prompt
+				WHERE m.role = 'user' AND COALESCE(m.source_uuid, '') = '' AND m.is_system = 0
+					AND prompt.session_id = m.session_id
+					AND prompt.role = 'user' AND prompt.is_system = 0
+					AND agentsview_prompt_pin_text(prompt.content) = agentsview_prompt_pin_text(m.content)
+			),
+			(
+				SELECT COUNT(*)
+				FROM %[1]s.messages prompt
+				WHERE m.role = 'user' AND COALESCE(m.source_uuid, '') = '' AND m.is_system = 0
+					AND prompt.session_id = m.session_id
+					AND prompt.role = 'user' AND prompt.is_system = 0
+					AND agentsview_prompt_pin_text(prompt.content) = agentsview_prompt_pin_text(m.content)
+					AND prompt.ordinal <= m.ordinal
+			),
 			p.note, p.created_at
 		FROM %[1]s.pinned_messages p
 		LEFT JOIN %[1]s.messages m ON m.id = p.message_id
@@ -3113,6 +3188,7 @@ func savePinsFromSchemaTx(tx transactionQueries, schema, sessionID string, fromO
 			&sp.messageFound, &sp.sourceUUIDCount,
 			&sp.sourceIdentityCount, &sp.sourceIdentityRank,
 			&sp.legacyIdentityCount, &sp.legacyIdentityRank,
+			&sp.promptIdentityCount, &sp.promptIdentityRank,
 			&sp.note, &sp.createdAt,
 		); err != nil {
 			return nil, fmt.Errorf("scanning pin: %w", err)
@@ -3241,10 +3317,32 @@ func restorePinBySourceUUIDTx(
 // the saved ordinal instead could attach the pin to an earlier equal
 // message that shifted into its place. A changed group size — or an
 // edit to the pinned message itself — means the pinned message can no
-// longer be identified and the pin is dropped.
+// longer be identified and the pin is dropped. For a prompt without an
+// attachment, match by text and rank if the prompt group retains its size.
 func restoreLegacyPinByRankTx(
 	tx transactionQueries, sessionID string, sp savedPin,
 ) error {
+	if _, images := parser.SplitUserImageLines(sp.content); sp.promptIdentityCount > 0 && images == "" {
+		_, err := tx.Exec(`
+			WITH prompts AS (
+				SELECT id, ordinal, content, agentsview_prompt_pin_text(content) AS text
+				FROM messages WHERE session_id = ? AND role = 'user' AND is_system = 0
+			), matching AS (
+				SELECT id, ordinal, content,
+					COUNT(*) OVER () AS size, ROW_NUMBER() OVER (ORDER BY ordinal) AS rank
+				FROM prompts WHERE text = ?
+			)
+			INSERT OR IGNORE INTO pinned_messages (session_id, message_id, ordinal, note, created_at)
+			SELECT ?, id, ordinal, ?, ? FROM matching
+			WHERE size = ? AND rank = ?`,
+			sessionID, promptPinText(sp.content), sessionID, sp.note, sp.createdAt,
+			sp.promptIdentityCount, sp.promptIdentityRank,
+		)
+		if err != nil {
+			return fmt.Errorf("restoring image prompt pin ord=%d: %w", sp.ordinal, err)
+		}
+		return nil
+	}
 	_, err := tx.Exec(`
 		INSERT OR IGNORE INTO pinned_messages
 			(session_id, message_id, ordinal, note, created_at)
@@ -3280,6 +3378,18 @@ func restoreLegacyPinByRankTx(
 		)
 	}
 	return nil
+}
+
+func promptPinText(content string) string {
+	if text, images := parser.SplitUserImageLines(content); images != "" {
+		return text
+	}
+	return parser.StripLegacyCodexImageWrappers(content)
+}
+
+func hasPromptImages(content string) bool {
+	_, lines := parser.SplitUserImageLines(content)
+	return lines != ""
 }
 
 // attachToolCalls loads tool_calls for the given messages
@@ -3536,7 +3646,7 @@ func scanMessages(rows MessageRows) ([]Message, error) {
 			&m.ProviderID,
 			&m.HasContextTokens, &m.HasOutputTokens,
 			&m.ClaudeMessageID, &m.ClaudeRequestID,
-			&m.SourceType, &m.SourceSubtype, &m.PromptSource, &m.SourceUUID,
+			&m.SourceType, &m.SourceSubtype, &m.PromptSource, &m.DirectSkills, &m.SourceUUID,
 			&m.SourceParentUUID, &m.IsSidechain, &m.IsCompactBoundary,
 		)
 		if err != nil {
@@ -3645,7 +3755,7 @@ func (db *DB) MessageTokenFingerprint(ctx context.Context, sessionID string) (st
 		`SELECT ordinal, model, reasoning_effort, provider_id, token_usage, context_tokens,
 			output_tokens, has_context_tokens, has_output_tokens,
 			claude_message_id, claude_request_id,
-			source_type, source_subtype, prompt_source, source_uuid,
+			source_type, source_subtype, prompt_source, direct_skills, source_uuid,
 			source_parent_uuid, is_sidechain, is_compact_boundary
 		 FROM messages
 		 WHERE session_id = ?
@@ -3664,7 +3774,7 @@ func (db *DB) MessageTokenFingerprint(ctx context.Context, sessionID string) (st
 			&r.ordinal, &r.model, &r.reasoningEffort, &r.providerID, &r.tokenUsage, &r.contextTokens,
 			&r.outputTokens, &r.hasContextTokens, &r.hasOutputTokens,
 			&r.claudeMessageID, &r.claudeRequestID,
-			&r.sourceType, &r.sourceSubtype, &r.promptSource, &r.sourceUUID,
+			&r.sourceType, &r.sourceSubtype, &r.promptSource, &r.directSkills, &r.sourceUUID,
 			&r.sourceParentUUID, &r.isSidechain, &r.isCompactBoundary,
 		); err != nil {
 			return "", err
@@ -4424,7 +4534,7 @@ func (db *DB) GetMessageByOrdinal(ctx context.Context,
 		&m.ProviderID,
 		&m.HasContextTokens, &m.HasOutputTokens,
 		&m.ClaudeMessageID, &m.ClaudeRequestID,
-		&m.SourceType, &m.SourceSubtype, &m.PromptSource, &m.SourceUUID,
+		&m.SourceType, &m.SourceSubtype, &m.PromptSource, &m.DirectSkills, &m.SourceUUID,
 		&m.SourceParentUUID, &m.IsSidechain, &m.IsCompactBoundary,
 	)
 	if err == sql.ErrNoRows {

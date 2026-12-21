@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -14,6 +15,9 @@ import (
 	"go.kenn.io/agentsview/internal/ctxio"
 	"go.kenn.io/kit/atomicfile"
 )
+
+// MaxImageBytes limits an individual stored prompt image.
+const MaxImageBytes = 20 << 20
 
 // allowedImageExts is the set of passive image formats safe to serve inline.
 // Active content (svg, html, js) is rejected to prevent stored XSS.
@@ -160,6 +164,9 @@ func writeObject(assetsDir, destPath string, fill func(*os.File) error) error {
 	}
 	if err := atomicfile.Replace(tmpPath, destPath); err != nil {
 		return fmt.Errorf("publishing asset: %w", err)
+	}
+	if err := os.Remove(destPath + ".evicted"); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("removing eviction marker: %w", err)
 	}
 	return nil
 }

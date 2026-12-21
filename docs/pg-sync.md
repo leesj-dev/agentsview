@@ -348,6 +348,16 @@ available provider roots. The interval sets a floor: even if filesystem events
 are missed or a root cannot be watched because of OS watch limits, the next
 interval push catches up.
 
+When the watcher owns the local archive, it also pulls each configured remote
+host with a positive `interval` before the first push and on that interval.
+Hosts with an omitted or zero interval remain manual, and their stored sessions
+survive a full rebuild. An offline host keeps its stored sessions; other host
+failures are logged and retried. A failed rebuild holds pushes until it succeeds.
+Each scheduled host attempt is bounded by a 1-hour timeout once it starts.
+Do not run another archive-writing sync beside the owning watcher.
+When a daemon owns the archive, its own host loop collects on the configured
+interval; the first push can precede that collection by one interval.
+
 Operational details:
 
 - Only one watcher can run per AgentsView data directory; a runtime lock
@@ -486,6 +496,13 @@ even if an older generation is still active locally. While another process holds
 `vectors.write.lock`, such as a direct `agentsview index embeddings build`, the
 watcher keeps pushing sessions, logs that embeddings have not started, and
 starts them on the first push after the lock frees.
+
+Both modes honor the local
+[`[vector.embed] settle_after`](/docs/semantic-search/#enabling-vector) even
+when they adopt a published recipe. Sessions still push immediately. One
+pending document can delay the entire vector export for the selected sessions.
+Run `pg push --embed` again after the wait, or let watch mode build the settled
+documents and push them on a later interval.
 
 A one-shot `pg push --embed` checks for a published recipe before it syncs, so a
 missing or ambiguous recipe fails before any session work. It then pushes

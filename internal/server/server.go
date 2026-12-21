@@ -39,6 +39,7 @@ import (
 	"go.kenn.io/agentsview/internal/planlimits"
 	"go.kenn.io/agentsview/internal/pricingrefresh"
 	"go.kenn.io/agentsview/internal/rawsync"
+	"go.kenn.io/agentsview/internal/rawwatch"
 	"go.kenn.io/agentsview/internal/recall/extract"
 	"go.kenn.io/agentsview/internal/remotesync"
 	"go.kenn.io/agentsview/internal/service"
@@ -79,7 +80,7 @@ type VersionInfo struct {
 // Bump it when a client-visible contract cannot be decoded safely by an older
 // CLI or daemon.
 const (
-	APIVersion = 59
+	APIVersion = 80
 	// SyncPendingAPIVersion reports catch-up in sync status.
 	SyncPendingAPIVersion = 15
 	// UsageWaitAPIVersion supports bounded usage waits and safe refresh retries.
@@ -89,6 +90,9 @@ const (
 	ArchiveWatchPushAPIVersion = 27
 	// KataAPIVersion is the first daemon API that serves /api/v1/kata/status.
 	KataAPIVersion = 14
+	// FrictionRunDateAPIVersion is the first daemon API whose settings update
+	// accepts friction_run_date.
+	FrictionRunDateAPIVersion = 64
 	// FrictionAPIVersion is the first daemon API that serves
 	// /api/v1/friction digests, findings, patterns and runs.
 	FrictionAPIVersion = 13
@@ -123,6 +127,8 @@ type Server struct {
 	cfg                     config.Config
 	activeDisabledAgents    []parser.AgentType
 	activeArchiveContent    config.ArchiveContent
+	activeNoTrailerScan     bool
+	activeRecallExtract     config.RecallExtractConfig
 	activeCwdPrefixes       []string
 	activeBlockedCategories []string
 	// ingestionReloader applies saved provider settings to the running
@@ -140,6 +146,8 @@ type Server struct {
 	activityReportFlights *kept.Flights[activity.CandidateArtifacts]
 	engine                *sync.Engine
 	onDemandEngine        *sync.Engine
+	onDemandSyncDone      func()
+	onDemandClosed        bool
 	sessions              service.SessionService
 	broadcaster           *Broadcaster
 	syncInterval          *sync.IntervalOverride
@@ -262,6 +270,7 @@ type Server struct {
 	rawSyncDeviceAuth RawSyncDeviceAuth
 	rawSyncCustody    RawSyncCustody
 	rawSyncStatus     RawSyncStatusReader
+	rawCaptureStatus  *rawwatch.StatusBoard
 	codexCloudStatus  *codexcloud.StatusBoard
 	rawSyncSchemaOnly bool
 	rawSyncUploads    RawSyncUploads
@@ -310,11 +319,14 @@ func New(
 	modelGroups := service.NewModelGroups(cfg.ModelAliases)
 	backendOptions := []service.DirectBackendOption{
 		service.WithModelGroups(modelGroups), service.WithConfiguredDocbank(cfg),
+		service.WithLocalMachine(cfg.LocalSessionMachine()),
 	}
 	var sessions service.SessionService
 	if local, ok := database.(*db.DB); ok {
 		local.SetArchiveContent(cfg.ArchiveContent)
-		sessions = service.NewDirectBackend(local, engine, backendOptions...)
+		sessions = service.NewDirectBackend(
+			local, engine, append(backendOptions, service.WithT3Code(cfg.T3StateDB))...,
+		)
 	} else {
 		sessions = service.NewReadOnlyBackend(database, backendOptions...)
 	}
@@ -325,6 +337,8 @@ func New(
 		modelGroups:               modelGroups,
 		activeDisabledAgents:      append([]parser.AgentType(nil), cfg.DisabledAgents...),
 		activeArchiveContent:      cfg.ArchiveContent,
+		activeNoTrailerScan:       cfg.NoTrailerScan,
+		activeRecallExtract:       cloneRecallExtract(cfg.Recall.Extract),
 		activeCwdPrefixes:         append([]string{}, cfg.SyncIncludeCwdPrefixes...),
 		activeBlockedCategories:   append([]string{}, cfg.ResultContentBlockedCategories...),
 		db:                        database,
@@ -423,6 +437,7 @@ func (s *Server) ingestionConfig() config.Config {
 func (s *Server) ingestionConfigLocked() config.Config {
 	cfg := s.cfg
 	cfg.ArchiveContent = s.activeArchiveContent
+	cfg.NoTrailerScan = s.activeNoTrailerScan
 	cfg.SyncIncludeCwdPrefixes = append([]string(nil), s.activeCwdPrefixes...)
 	cfg.ResultContentBlockedCategories = append([]string(nil), s.activeBlockedCategories...)
 	cfg.DisabledAgents = append(
@@ -694,6 +709,7 @@ func WithInsightLogDrainTimeouts(drain, stopWait time.Duration) Option {
 type IngestionFreshness interface {
 	EnsureFresh(context.Context) bool
 	RefreshSessionDuringStartupCatchup(context.Context, string)
+	QueueRestoredSession(context.Context, string)
 	Pending() bool
 	// FlushChanges syncs what the file watchers collected. It reports false
 	// when only a full discovery pass can bring the archive up to date.
@@ -712,6 +728,18 @@ func WithProjectIdentityBackfillFailure(f func() string) Option {
 
 func WithIdleTracker(t *IdleTracker) Option {
 	return func(s *Server) { s.idle = t }
+}
+
+// WithOnDemandSyncDone signals manual sync completion.
+// fn must be thread-safe and non-blocking.
+func WithOnDemandSyncDone(fn func()) Option {
+	return func(s *Server) { s.onDemandSyncDone = fn }
+}
+
+// OnDemandSyncEngine returns the engine for background reviews, creating it
+// on first use, or nil where this server never syncs sources.
+func (s *Server) OnDemandSyncEngine() *sync.Engine {
+	return s.frictionSyncEngine()
 }
 
 // WithSessionMutationNotifier registers fn to run after a route changes a
@@ -1063,7 +1091,7 @@ func (s *Server) Handler() http.Handler {
 // Archive probes report readiness rather than archive results.
 func archiveFreshnessProbe(path string) bool {
 	switch path {
-	case "/api/ping", "/api/v1/version", "/api/v1/sync/status":
+	case "/api/ping", "/api/v1/version", "/api/v1/sync/status", "/api/v1/daemon/raw-sync":
 		return true
 	}
 	return false
@@ -1665,6 +1693,7 @@ func (s *Server) Shutdown(ctx context.Context) error {
 	s.mu.Lock()
 	engine := s.onDemandEngine
 	s.onDemandEngine = nil
+	s.onDemandClosed = true
 	attachments := s.onDemandArchiveSources
 	s.onDemandArchiveSources = nil
 	s.mu.Unlock()
@@ -1997,6 +2026,12 @@ func WithRawSyncTenant(tenant string) Option { return func(s *Server) { s.rawSyn
 // WithDaemonPersistence installs the writable local daemon's lifetime publisher.
 func WithDaemonPersistence(publish func() error) Option {
 	return func(s *Server) { s.persistDaemon = publish }
+}
+
+// WithChromeSetup installs the Chrome setup that the Import window runs. It
+// writes Chrome's files and returns the extension folder.
+func WithChromeSetup(setup func() (folder string, err error)) Option {
+	return func(s *Server) { s.chrome.setup = setup }
 }
 
 // WithDaemonRestart installs the background daemon's restart launcher.

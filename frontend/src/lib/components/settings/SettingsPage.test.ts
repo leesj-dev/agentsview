@@ -538,6 +538,45 @@ describe("SettingsPage", () => {
     unmount(component);
   });
 
+  it("lists Recall after Search by meaning and finds it by keyword", async () => {
+    settingsService.getApiV1Settings.mockResolvedValue({
+      agent_dirs: {},
+      chart_palette: "agentsview",
+      github_configured: false,
+      host: "127.0.0.1",
+      port: 8080,
+      read_only: false,
+      require_auth: false,
+      terminal: { mode: "auto" },
+      tool_result_images: "keep",
+    });
+    const component = mount(SettingsPage, { target: document.body });
+    await tick();
+    await tick();
+
+    const nav = document.body.querySelector('nav[aria-label="Settings"]')!;
+    const labels = () =>
+      Array.from(nav.querySelectorAll<HTMLElement>(".kit-settings__nav-item")).map(
+        (item) =>
+          item.querySelector(".kit-settings__nav-label")?.textContent?.trim() ??
+          item.textContent?.trim() ??
+          "",
+      );
+    const all = labels();
+    const meaning = all.findIndex((label) => label.startsWith("Search by meaning"));
+    expect(all[meaning + 1]).toMatch(/^Recall/);
+
+    const search = document.body.querySelector<HTMLInputElement>(
+      'input[type="search"][aria-label="Search settings"]',
+    )!;
+    search.value = "ollama";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    await tick();
+    expect(labels().some((label) => label.startsWith("Recall"))).toBe(true);
+
+    unmount(component);
+  });
+
   it("preserves a terminal draft while switching panels", async () => {
     settingsService.getApiV1Settings.mockResolvedValue({
       agent_dirs: {},
@@ -675,7 +714,7 @@ describe("SettingsPage", () => {
 
     const nav = document.body.querySelector('nav[aria-label="Paramètres"]')!;
     expect(nav.querySelectorAll("button")).toHaveLength(1);
-    expect(nav.textContent).toContain("Langue");
+    expect(nav.textContent).toContain("Général");
 
     unmount(component);
   });

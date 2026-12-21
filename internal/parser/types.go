@@ -893,13 +893,17 @@ var Registry = []AgentDef{
 		RemoteSyncExcluded: true,
 	},
 	{
-		Type:        AgentGrok,
-		DisplayName: "Grok",
-		EnvVar:      "GROK_DIR",
-		ConfigKey:   "grok_dirs",
-		DefaultDirs: []string{".grok/sessions"},
-		IDPrefix:    "grok:",
-		FileBased:   true,
+		Type:              AgentGrok,
+		DisplayName:       "Grok",
+		EnvVar:            "GROK_DIR",
+		DefaultRootEnvVar: "GROK_HOME",
+		ConfigKey:         "grok_dirs",
+		DefaultDirs: []string{
+			".grok/agent-host/sessions",
+			".grok/sessions",
+		},
+		IDPrefix:  "grok:",
+		FileBased: true,
 	},
 	{
 		Type:        AgentFactory,
@@ -1580,6 +1584,14 @@ const (
 // tool output can recognize them.
 const SourceSubtypeToolResult = "tool_result"
 
+// SourceSubtypeCodexPatchEvent marks a completed patch event, not a model response.
+const SourceSubtypeCodexPatchEvent = "codex_patch_event"
+
+// SourceSubtypeAcceptedPlan marks the prompt Claude Code writes when a person
+// accepts a plan with the context cleared. It stays on the stored message so
+// the session keeps its provider-owned session kind.
+const SourceSubtypeAcceptedPlan = "accepted_plan"
+
 // Transcript fidelity values for ParsedSession.TranscriptFidelity. Empty
 // is treated as full (no degradation signalled).
 const (
@@ -1652,15 +1664,25 @@ type ParsedSession struct {
 	RelationshipType RelationshipType
 	Cwd              string
 	// StartCwd is the first recorded working folder; empty means unknown.
-	StartCwd  string
-	GitBranch string
+	StartCwd string
+	// SourceRootPath is the git root the source recorded as exact bytes; empty
+	// means the source recorded none or only a lossy spelling.
+	SourceRootPath string
+	// SourceRepositoryPath is the main checkout of SourceRootPath as recorded by the source.
+	SourceRepositoryPath string
+	GitBranch            string
 	// GitRemote is the sanitized repository URL recorded by the provider.
 	// It remains evidence when the original checkout is no longer available.
-	GitRemote          string
-	SourceSessionID    string
-	SourceVersion      string
-	GroupKey           string `json:"group_key,omitempty"`
-	KeepStoredGroupKey bool   `json:"keep_stored_group_key,omitempty"`
+	GitRemote       string
+	SourceSessionID string
+	SourceVersion   string
+	// ForkedFromSessionID is the session this one was forked from, set when
+	// ParentSessionID names the agent that launched it instead.
+	ForkedFromSessionID string
+	GroupKey            string            `json:"group_key,omitempty"`
+	KeepStoredGroupKey  bool              `json:"keep_stored_group_key,omitempty"`
+	GrokMissingUsage    *GrokMissingUsage `json:"grok_missing_usage,omitempty"`
+	GrokLegacyTurns     int               `json:"grok_legacy_turns,omitzero"`
 	// TranscriptFidelity classifies how complete a stored transcript is
 	// relative to the agent's full session data: "full" when the
 	// high-resolution source was used, "summary" for a degraded/fallback
@@ -1775,7 +1797,7 @@ type ParsedToolCall struct {
 	Category          string // normalized: Read, Edit, Write, Bash, etc.
 	InputJSON         string // raw JSON of the input object
 	FilePath          string // resolved edit/write target path, when known natively
-	SkillName         string // skill name when ToolName is "Skill"
+	SkillInvocation          // explicit skill call or inferred load, e.g. reading SKILL.md
 	SubagentSessionID string // linked subagent session file (e.g. "agent-{task_id}")
 	ResultEvents      []ParsedToolResultEvent
 	// Rendering is the exact text, if any, the parser inlined into the
@@ -1874,6 +1896,8 @@ type ParsedToolResultEvent struct {
 // the transcript hides it while usage and cost count its tokens. Build that row
 // with usageOnlyMessage.
 type ParsedMessage struct {
+	Images []MessageImage `json:"-"`
+
 	CodexOrigin   CodexMessageOrigin `json:"-"`
 	CodexImported bool               `json:"-"`
 	Ordinal       int
@@ -1891,6 +1915,7 @@ type ParsedMessage struct {
 	HasToolUse    bool
 	IsSystem      bool
 	ContentLength int
+	DirectSkills  []SkillInvocation
 	ToolCalls     []ParsedToolCall
 	ToolResults   []ParsedToolResult
 

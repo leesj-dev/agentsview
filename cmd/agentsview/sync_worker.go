@@ -31,6 +31,7 @@ type syncWorkerPrivacy struct {
 	Folders          []string
 	Blocked          []string
 	ToolResultImages config.ToolResultImages
+	NoTrailerScan    bool
 }
 
 // runningAsSyncWorker reports whether this process is a sync-worker child
@@ -61,8 +62,10 @@ type workerResult struct {
 	Tombstoned          int             `json:"tombstoned,omitempty"`
 	PlaceholdersDeleted int             `json:"placeholdersDeleted,omitempty"`
 	DiscoveryComplete   bool            `json:"discoveryComplete"`
+	OnlyFileFailures    bool            `json:"onlyFileFailures,omitempty"`
 	Error               string          `json:"error,omitempty"`
 	Deferred            int             `json:"deferred,omitempty"`
+	FileRetry           sync.WatchBatch `json:"fileRetry,omitempty"`
 	DeferredRetry       sync.WatchBatch `json:"deferredRetry,omitempty"`
 	// Stats carries the complete public SyncStats payload so the daemon's
 	// /sync and /resync responses keep result parity with in-process passes
@@ -110,6 +113,7 @@ func newSyncWorkerCommand() *cobra.Command {
 				cfg.SyncIncludeCwdPrefixes = privacy.Folders
 				cfg.ResultContentBlockedCategories = privacy.Blocked
 				cfg.ToolResultImages = privacy.ToolResultImages
+				cfg.NoTrailerScan = privacy.NoTrailerScan
 			}
 			// Route log output to debug.log like every other subcommand.
 			// The daemon passes its own stderr to this child, so engine
@@ -262,6 +266,7 @@ func runSyncWorkerStartup(
 	cleanResyncTemp(cfg.DBPath)
 
 	engineConfig := workerEngineConfig(cfg)
+	engineConfig.WorkerRetryHandoff = true
 	engineConfig.Emitter = workerSessionEmitter(func() { emit(workerLine{SessionsChanged: true}) })
 	engine := sync.NewEngine(ctx, database, engineConfig)
 	defer engine.Close()
@@ -311,14 +316,7 @@ func runSyncWorkerStartup(
 		}
 		result = workerResultFromStats(ctx, stats)
 		result.Tombstoned = tombstoned
-		if auditErr != nil {
-			if result.Status == "ok" {
-				result.Status = "failed"
-			}
-			// The reconciliation error names the cause more precisely than
-			// the stats summary.
-			result.Error = auditErr.Error()
-		}
+		applyAuditError(&result, auditErr)
 	default:
 		if mode == "startup" || request.Startup {
 			ctx = sync.WithStartupReconciliation(ctx)
@@ -338,6 +336,24 @@ func runSyncWorkerStartup(
 		return fmt.Errorf("sync worker %s: %s", mode, workerResultDetail(result))
 	}
 	return nil
+}
+
+func applyAuditError(result *workerResult, auditErr error) {
+	if auditErr == nil {
+		return
+	}
+	// Only a direct, file-only or deferred-only reconciliation error proves
+	// that the worker's retry batches cover the whole unfinished audit.
+	retry, ok := auditErr.(interface {
+		ReconciliationRetryFileOnly() bool
+		ReconciliationRetryDeferOnly() bool
+	})
+	if !ok || (!retry.ReconciliationRetryFileOnly() && !retry.ReconciliationRetryDeferOnly()) {
+		result.Status = "aborted"
+	} else if result.Status == "ok" {
+		result.Status = "failed"
+	}
+	result.Error = auditErr.Error()
 }
 
 // runSyncWorkerResyncBuild builds a replacement archive at the resync temp path
@@ -462,6 +478,8 @@ func workerResultFromStats(
 		Tombstoned:          stats.Tombstoned,
 		PlaceholdersDeleted: stats.PlaceholdersDeleted(),
 		DiscoveryComplete:   stats.AuthoritativeDiscoveryComplete(),
+		OnlyFileFailures:    stats.OnlyFileFailures(),
+		FileRetry:           stats.FileRetryBatch(),
 		Stats:               &statsCopy,
 		Deferred:            stats.Deferred,
 		DeferredRetry:       stats.DeferredRetryBatch(),
@@ -523,5 +541,6 @@ func workerEngineConfig(cfg config.Config) sync.EngineConfig {
 		ToolResultImages:        cfg.ToolResultImages,
 		AssetsDir:               filepath.Join(cfg.DataDir, "assets"),
 		ArchiveContent:          cfg.ArchiveContent,
+		NoTrailerScan:           cfg.NoTrailerScan,
 	}
 }

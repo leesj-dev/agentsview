@@ -1,6 +1,6 @@
 <script lang="ts">
   import { m } from "../../i18n/index.js";
-  import { CopyValue, KbdBadge, overlayScrollbars, trapFocus } from "@kenn-io/kit-ui";
+  import { CopyValue, EmptyState, KbdBadge, overlayScrollbars, trapFocus } from "@kenn-io/kit-ui";
   import SegmentedControl from "../ui/SegmentedControl.svelte";
   import type { SegmentedControlOption } from "../ui/segmented-control.js";
   import Button from "../ui/Button.svelte";
@@ -10,6 +10,9 @@
   import { ui } from "../../stores/ui.svelte.js";
   import { sessions } from "../../stores/sessions.svelte.js";
   import { searchStore } from "../../stores/search.svelte.js";
+  import { sync } from "../../stores/sync.svelte.js";
+  import { supportsLocalDateSearch } from "../../api/remoteVersion.js";
+  import StateNotice from "../shared/StateNotice.svelte";
   import { router } from "../../stores/router.svelte.js";
   import {
     formatRelativeTime,
@@ -56,7 +59,7 @@
   ];
   // An open after a picked result reopens that search, with the picked
   // result selected. Any other open starts from the sidebar's project.
-  const restored = searchStore.restore();
+  const restored = searchStore.restore(sessions.filters.includeAutomated);
   let project = $state(restored?.project ?? sessions.filters.project);
   let selectedIndex: number = $state(restored?.selectedIndex ?? 0);
   // 0: the result itself; 1: its copy-session-ID cell.
@@ -120,6 +123,17 @@
   // Combined results: server search results once the query is long enough,
   // else recent sessions
   let showSearchResults = $derived(isServerSearchQuery(inputValue));
+
+  // A bounded Full text search sends the browser timezone. A server known to
+  // predate local-day filtering ignores it and filters by UTC; the search still
+  // runs, so only warn. An unknown version (not yet loaded) stays quiet.
+  let utcDateFilter = $derived(
+    showSearchResults &&
+      searchStore.mode === "fulltext" &&
+      !(searchStore.range.mode === "relative" && searchStore.range.days === 0) &&
+      sync.serverVersion !== null &&
+      !supportsLocalDateSearch(sync.serverVersion.api_version),
+  );
 
   let totalItems = $derived(
     showSearchResults
@@ -438,6 +452,12 @@
       {/if}
     </div>
 
+    {#if utcDateFilter}
+      <div class="palette-date-note">
+        <StateNotice role="status" description={m.command_palette_local_date_unsupported()} />
+      </div>
+    {/if}
+
     <!-- Always mounted and outside the busy results, so screen readers
          announce "Searching..." when the text appears. -->
     <div class="kit-sr-only palette-search-status" role="status">
@@ -495,7 +515,12 @@
             </div>
           </div>
         {:else if searchStore.results.length === 0}
-          <div class="palette-empty">{m.command_palette_no_results()}</div>
+          <EmptyState
+            align="top"
+            class="palette-empty"
+            title={m.command_palette_no_results()}
+            description={m.command_palette_no_results_hint()}
+          />
         {:else}
           <!-- Cells are virtual-focus targets of the input (aria-activedescendant),
                so they stay out of the tab order and keep focus in the input
@@ -610,6 +635,12 @@
 
 <style>
   .meaning-hint { padding: 8px 16px; }
+  .palette-date-note {
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--border-default);
+    font-size: 12px;
+  }
+  .palette-date-note :global(.state-notice__body) { font-size: 12px; }
   .palette-overlay {
     position: fixed;
     /* kit-ui-check-ignore: top-aligned command-palette overlay with palette-owned focus handling; kit-ui Modal's centered dialog chrome does not apply — adopting kit-ui CommandPalette wholesale is tracked as a follow-up */
@@ -899,11 +930,9 @@
     }
   }
 
-  .palette-empty {
-    padding: 16px;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 13px;
+  /* The meaning-search hint follows, so kit-ui's page-sized top gap is too big. */
+  :global(.kit-empty-state.palette-empty) {
+    padding: var(--space-6) var(--space-4);
   }
 
   .palette-error {

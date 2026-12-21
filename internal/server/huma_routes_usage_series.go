@@ -149,7 +149,7 @@ func (s *Server) humaUsageSeries(
 		if ferr != nil {
 			return nil, ferr
 		}
-		res, herr := local.GetHourlyUsage(ctx, f)
+		res, herr := local.GetUsageSeriesHourly(ctx, f)
 		if herr != nil {
 			return nil, usageSeriesError(herr)
 		}

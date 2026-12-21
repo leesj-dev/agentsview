@@ -1,8 +1,66 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 import { SessionsPage } from "./pages/sessions-page";
 
-test.afterEach(async ({ page }) => {
+const activeRoutes = new WeakMap<Page, Set<Promise<void>>>();
+
+async function trackRoute(page: Page, url: string, handler: (route: Route) => Promise<void>) {
+  let active = activeRoutes.get(page);
+  if (!active) {
+    active = new Set();
+    activeRoutes.set(page, active);
+  }
+  const pending = active;
+  await page.route(url, async (route) => {
+    const handling = handler(route);
+    pending.add(handling);
+    try {
+      await handling;
+    } finally {
+      pending.delete(handling);
+    }
+  });
+}
+
+async function finishRoutes(page: Page) {
+  // Removing routes while two callbacks are active can make Playwright
+  // continue the second request when the first callback finishes.
+  const pending = activeRoutes.get(page);
+  while (pending?.size) await Promise.allSettled(pending);
   await page.unrouteAll({ behavior: "wait" });
+}
+
+test.afterEach(async ({ page }) => {
+  await finishRoutes(page);
+});
+
+test("route cleanup lets concurrent callbacks finish their responses", async ({ page }) => {
+  await page.goto("/sessions");
+  const started = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+  const release = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+  await trackRoute(page, "**/route-cleanup/*", async (route) => {
+    const index = Number(route.request().url().at(-1));
+    started[index]!.resolve();
+    await release[index]!.promise;
+    await route.fulfill({ body: `handled ${index}` });
+  });
+  const responses = page.evaluate(() =>
+    Promise.all([0, 1].map((index) => fetch(`/route-cleanup/${index}`).then((r) => r.text()))),
+  );
+  await Promise.all(started.map((entry) => entry.promise));
+  const firstFinished = page.waitForEvent("requestfinished", {
+    predicate: (request) => request.url().endsWith("/route-cleanup/0"),
+  });
+  const cleanup = finishRoutes(page);
+  try {
+    release[0]!.resolve();
+    await firstFinished;
+    // Give the browser a round trip while the second callback is held.
+    await page.evaluate(() => fetch("/api/v1/openers").then((response) => response.text()));
+  } finally {
+    release[1]!.resolve();
+  }
+  await cleanup;
+  expect(await responses).toEqual(["handled 0", "handled 1"]);
 });
 
 type Box = { x: number; y: number; width: number; height: number };
@@ -16,7 +74,7 @@ async function box(page: Page, selector: string): Promise<Box> {
 // Give the open session usage steps so the header shows the usage
 // breakdown trigger; the fixture sessions have none.
 async function withUsageSteps(page: Page) {
-  await page.route("**/api/v1/sessions/*/usage**", async (route) => {
+  await trackRoute(page, "**/api/v1/sessions/*/usage**", async (route) => {
     const response = await route.fetch();
     const body = await response.json();
     const url = new URL(route.request().url());
@@ -244,9 +302,9 @@ test("the View trigger shows its full label and keeps its width across layouts a
 });
 
 for (const width of [600, 760]) {
-  // On phones the transcript controls move into the top bar beside its
-  // actions.
-  test(`every top bar control stays on screen with a session open at ${width}px`, async ({
+  // The transcript controls sit in the session header, leaving the top bar
+  // the same with or without a session.
+  test(`every header control stays on screen with a session open at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -254,24 +312,30 @@ for (const width of [600, 760]) {
     const id = (await listed.json()).sessions[0].id;
     await page.goto(`/sessions/${id}`);
     await expect(page.locator(".virtual-row").first()).toBeVisible();
-    const header = page.locator(".kit-top-bar");
+    const header = page.locator(".session-breadcrumb");
     await expect(header.locator(".view-trigger")).toBeVisible();
     const offscreen = await header.evaluate((element) => {
       const pane = element.getBoundingClientRect();
       const right = Math.min(pane.right, window.innerWidth);
-      return [...element.querySelectorAll<HTMLElement>("button, summary, a[href]")]
-        .filter((control) => {
-          const r = control.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && getComputedStyle(control).visibility !== "hidden";
-        })
-        .filter((control) => {
-          const r = control.getBoundingClientRect();
-          return r.left < pane.left - 0.5 || r.right > right + 0.5;
-        })
-        .map(
-          (control) =>
-            control.getAttribute("aria-label") ?? control.textContent?.trim() ?? control.className,
-        );
+      return (
+        [...element.querySelectorAll<HTMLElement>("button, summary, a[href]")]
+          .filter((control) => {
+            const r = control.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && getComputedStyle(control).visibility !== "hidden";
+          })
+          // The phone metadata strip scrolls sideways.
+          .filter((control) => window.innerWidth > 640 || !control.closest(".meta-groups"))
+          .filter((control) => {
+            const r = control.getBoundingClientRect();
+            return r.left < pane.left - 0.5 || r.right > right + 0.5;
+          })
+          .map(
+            (control) =>
+              control.getAttribute("aria-label") ??
+              control.textContent?.trim() ??
+              control.className,
+          )
+      );
     });
     expect(offscreen).toEqual([]);
   });
@@ -283,7 +347,7 @@ for (const width of [320, 360, 400]) {
   }) => {
     // A long model name with an effort badge gives the metadata strip more
     // content than a phone header can show at once.
-    await page.route("**/api/v1/sessions/*/messages*", async (route) => {
+    await trackRoute(page, "**/api/v1/sessions/*/messages*", async (route) => {
       const response = await route.fetch();
       const body = await response.json();
       for (const message of body.messages ?? []) {
@@ -333,8 +397,59 @@ for (const width of [320, 360, 400]) {
 const PHONE_SESSION = "test-session-duration-showcase";
 const PHONE_LOCALES = ["en", "zh-CN", "zh-TW", "ko", "fr", "ja", "az", "es"];
 
+for (const width of [320, 390]) {
+  test(`phone-width header keeps transcript warnings reachable at ${width}px`, async ({ page }) => {
+    await trackRoute(page, `**/api/v1/sessions/${PHONE_SESSION}`, async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      await route.fulfill({
+        response,
+        json: {
+          ...body,
+          agent: "antigravity-cli",
+          transcript_fidelity: "summary",
+          parser_malformed_lines: 12,
+          decode_confidence: "low",
+          health_grade: "A",
+          total_output_tokens: 1234567,
+          has_total_output_tokens: true,
+          peak_context_tokens: 765432,
+          has_peak_context_tokens: true,
+        },
+      });
+    });
+    // The session list's agent wins over the session details.
+    await trackRoute(page, "**/api/v1/sessions/sidebar-index**", async (route) => {
+      const response = await route.fetch();
+      const index = await response.json();
+      for (const row of index.sessions ?? []) {
+        if (row.id === PHONE_SESSION) row.agent = "antigravity-cli";
+      }
+      await route.fulfill({ response, json: index });
+    });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`/sessions/${PHONE_SESSION}`);
+
+    for (const selector of [".summary-badge", ".malformed-badge", ".decode-badge"]) {
+      const badge = page.locator(selector);
+      await expect(badge).toBeVisible();
+      await expect(async () => {
+        const reachable = await badge.evaluate((el) => {
+          el.scrollIntoView({ inline: "nearest", block: "nearest" });
+          const box = el.getBoundingClientRect();
+          const y = box.top + box.height / 2;
+          return [box.left + 2, box.right - 2].every((x) =>
+            el.contains(document.elementFromPoint(x, y)),
+          );
+        });
+        expect(reachable, selector).toBe(true);
+      }).toPass({ timeout: 5_000 });
+    }
+  });
+}
+
 test("usage figures stay clear of the health grade on a phone", async ({ page }) => {
-  await page.route(`**/api/v1/sessions/${PHONE_SESSION}`, async (route) => {
+  await trackRoute(page, `**/api/v1/sessions/${PHONE_SESSION}`, async (route) => {
     const response = await route.fetch();
     const body = await response.json();
     await route.fulfill({
@@ -349,7 +464,7 @@ test("usage figures stay clear of the health grade on a phone", async ({ page })
       },
     });
   });
-  await page.route("**/api/v1/sessions/*/usage**", async (route) => {
+  await trackRoute(page, "**/api/v1/sessions/*/usage**", async (route) => {
     const response = await route.fetch();
     const body = await response.json();
     await route.fulfill({
@@ -407,7 +522,7 @@ async function openPhoneHeader(page: Page, locale: string) {
   await page.addInitScript((value) => {
     localStorage.setItem("agentsview-locale", value);
   }, locale);
-  await page.route("**/api/v1/sessions/*/messages*", async (route) => {
+  await trackRoute(page, "**/api/v1/sessions/*/messages*", async (route) => {
     const response = await route.fetch();
     const body = await response.json();
     for (const message of body.messages ?? []) {
@@ -417,7 +532,7 @@ async function openPhoneHeader(page: Page, locale: string) {
     }
     await route.fulfill({ response, json: body });
   });
-  await page.route("**/api/v1/openers", (route) =>
+  await trackRoute(page, "**/api/v1/openers", (route) =>
     route.fulfill({
       json: {
         openers: [{ id: "wt", name: "Windows Terminal", kind: "terminal", bin: "wt" }],
@@ -480,7 +595,7 @@ for (const locale of PHONE_LOCALES) {
     // header title, and its first read can land after the rename, so these
     // routes go in before the page loads.
     let savedName: string | undefined;
-    await page.route(`**/api/v1/sessions/${PHONE_SESSION}`, async (route) => {
+    await trackRoute(page, `**/api/v1/sessions/${PHONE_SESSION}`, async (route) => {
       const response = await route.fetch();
       const detail = await response.json();
       await route.fulfill({
@@ -488,7 +603,7 @@ for (const locale of PHONE_LOCALES) {
         json: savedName ? { ...detail, display_name: savedName } : detail,
       });
     });
-    await page.route("**/api/v1/sessions/sidebar-index**", async (route) => {
+    await trackRoute(page, "**/api/v1/sessions/sidebar-index**", async (route) => {
       const response = await route.fetch();
       const index = await response.json();
       for (const row of index.sessions ?? []) {
@@ -496,7 +611,7 @@ for (const locale of PHONE_LOCALES) {
       }
       await route.fulfill({ response, json: index });
     });
-    await page.route("**/api/v1/sessions/*/rename", async (route) => {
+    await trackRoute(page, "**/api/v1/sessions/*/rename", async (route) => {
       const detail = await (await page.request.get(`/api/v1/sessions/${PHONE_SESSION}`)).json();
       savedName = route.request().postDataJSON().display_name;
       await route.fulfill({ json: { ...detail, display_name: savedName } });
@@ -554,7 +669,7 @@ for (const locale of PHONE_LOCALES) {
     await expectPhoneHeaderFits(page, "renamed");
 
     // A successful launch names the terminal in the Resume button.
-    await page.route("**/api/v1/sessions/*/resume", (route) =>
+    await trackRoute(page, "**/api/v1/sessions/*/resume", (route) =>
       route.fulfill({ json: { launched: true, terminal: "Windows Terminal" } }),
     );
     await page.locator(".session-breadcrumb .resume-btn").click();
@@ -600,7 +715,7 @@ test("the translated cost badge fits in the phone metadata viewport", async ({ p
 
 test("the phone header stays reachable at 125% zoom", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("agentsview-zoom-level", "125"));
-  await page.route("**/api/v1/sessions/*/usage**", async (route) => {
+  await trackRoute(page, "**/api/v1/sessions/*/usage**", async (route) => {
     const response = await route.fetch();
     const body = await response.json();
     await route.fulfill({
@@ -630,6 +745,10 @@ test("the phone header stays reachable at 125% zoom", async ({ page }) => {
   });
   await page.mouse.click(point.x, point.y);
   await expect(page.locator(".plan-usage-headline")).toBeVisible();
+  // At this width the actions sit under the metadata row, where the popup
+  // opens, so close it before using them.
+  await page.mouse.click(point.x, point.y);
+  await expect(page.locator(".plan-usage-headline")).toBeHidden();
   await page.locator(".session-breadcrumb .actions-btn").click();
   const menu = page.locator(".actions-menu");
   await expect(menu).toBeVisible();
@@ -694,7 +813,7 @@ test("phone Resume feedback names what happened in a visible status panel", asyn
     });
   });
   await openPhoneHeader(page, "en");
-  await page.route("**/api/v1/sessions/*/resume", (route) =>
+  await trackRoute(page, "**/api/v1/sessions/*/resume", (route) =>
     route.fulfill({
       json: {
         launched: false,
@@ -730,7 +849,7 @@ test("a failed rename at 320px shows its error and keeps every action on screen"
   await openPhoneHeader(page, "en");
   const message =
     "Synthetic rename failure: the archive could not save this display name right now";
-  await page.route("**/api/v1/sessions/*/rename", (route) =>
+  await trackRoute(page, "**/api/v1/sessions/*/rename", (route) =>
     route.fulfill({ status: 400, json: { error: message } }),
   );
   await page.locator(".session-breadcrumb .actions-btn").click();
@@ -766,7 +885,7 @@ test("the plan usage popup opens inside a 320px screen after scrolling into view
   page,
 }) => {
   // A plan usage outcome without figures gives any session the popup.
-  await page.route("**/api/v1/sessions/*/usage**", async (route) => {
+  await trackRoute(page, "**/api/v1/sessions/*/usage**", async (route) => {
     const response = await route.fetch();
     const body = await response.json();
     await route.fulfill({

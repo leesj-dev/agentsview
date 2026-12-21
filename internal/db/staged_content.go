@@ -11,6 +11,8 @@ import (
 	"log"
 	"slices"
 	"strconv"
+
+	"go.kenn.io/agentsview/internal/config"
 )
 
 // StagedToolResults is the publish-side handle for tool-result rows staged
@@ -176,7 +178,7 @@ func stagedSessionContentDigestTx(ctx context.Context,
 		       reasoning_effort, token_usage, context_tokens, output_tokens,
 		       has_context_tokens, has_output_tokens,
 		       claude_message_id, claude_request_id, source_type,
-		       source_subtype, prompt_source, source_uuid,
+		       source_subtype, prompt_source, direct_skills, source_uuid,
 		       source_parent_uuid, is_sidechain, is_compact_boundary
 		FROM messages WHERE session_id = ? ORDER BY ordinal`, sessionID)
 	if err != nil {
@@ -189,14 +191,14 @@ func stagedSessionContentDigestTx(ctx context.Context,
 		var isSidechain, isCompact, hasDialogue int64
 		var role, content, thinking, dialogue, timestamp, model, reasoningEffort, tokenUsage string
 		var claudeMessageID, claudeRequestID, sourceType, sourceSubtype string
-		var promptSource, sourceUUID, sourceParentUUID string
+		var promptSource, directSkills, sourceUUID, sourceParentUUID string
 		if err := rows.Scan(
 			&ordinal, &role, &content, &thinking, &hasDialogue, &dialogue, &timestamp,
 			&hasThinking, &hasToolUse, &contentLength, &isSystem, &model,
 			&reasoningEffort, &tokenUsage, &contextTokens, &outputTokens,
 			&hasContext, &hasOutput,
 			&claudeMessageID, &claudeRequestID, &sourceType, &sourceSubtype,
-			&promptSource, &sourceUUID, &sourceParentUUID, &isSidechain, &isCompact,
+			&promptSource, &directSkills, &sourceUUID, &sourceParentUUID, &isSidechain, &isCompact,
 		); err != nil {
 			rows.Close()
 			return [sha256.Size]byte{}, err
@@ -212,7 +214,7 @@ func stagedSessionContentDigestTx(ctx context.Context,
 		for _, value := range []string{
 			role, content, thinking, dialogue, timestamp, model, reasoningEffort, tokenUsage,
 			claudeMessageID, claudeRequestID, sourceType, sourceSubtype,
-			promptSource, sourceUUID, sourceParentUUID,
+			promptSource, directSkills, sourceUUID, sourceParentUUID,
 		} {
 			writeStagedDigestString(h, value)
 		}
@@ -333,15 +335,11 @@ func (db *DB) commitStagedDerivedStateAndCheckpoint(
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
-	liveIdentityObs, err := db.publishStagedSessionMetadataTx(ctx, tx, sessionID, write)
-	if err != nil {
+	if err := db.publishStagedSessionMetadataTx(ctx, tx, sessionID, write); err != nil {
 		return err
 	}
 
 	if err := carryRepositoryTouches(tx, sessionID, msgs); err != nil {
-		return err
-	}
-	if err := promoteLiveTouchPromotionTx(ctx, tx, liveIdentityObs); err != nil {
 		return err
 	}
 	if err := reconcileConversationMessagesTx(tx, sessionID, msgs, true, false); err != nil {
@@ -423,6 +421,12 @@ func (db *DB) replaceSessionContentStaged(
 		)
 	}
 
+	assetsDir := db.AssetsDir()
+	if db.ToolResultImages() == config.ToolResultImagesDrop {
+		assetsDir = ""
+	}
+	msgs = PublishUserImages(msgs, assetsDir)
+
 	db.mu.Lock()
 	defer db.mu.Unlock()
 
@@ -445,8 +449,7 @@ func (db *DB) replaceSessionContentStaged(
 		return fmt.Errorf("beginning tx: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	liveIdentityObs, err := db.publishStagedSessionMetadataTx(ctx, tx, sessionID, write)
-	if err != nil {
+	if err := db.publishStagedSessionMetadataTx(ctx, tx, sessionID, write); err != nil {
 		return err
 	}
 
@@ -495,9 +498,6 @@ func (db *DB) replaceSessionContentStaged(
 	if err := replaceSessionMessagesTxStaged(
 		ctx, tx, sessionID, msgs, staged, blocked, write,
 	); err != nil {
-		return err
-	}
-	if err := promoteLiveTouchPromotionTx(ctx, tx, liveIdentityObs); err != nil {
 		return err
 	}
 	contentUnchanged := false
@@ -797,26 +797,23 @@ func (db *DB) WriteSessionBatchStaged(ctx context.Context, write SessionBatchWri
 	return nil
 }
 
-func (db *DB) publishStagedSessionMetadataTx(ctx context.Context, tx *sql.Tx, sessionID string, write *SessionBatchWrite) (*liveTouchPromotion, error) {
+func (db *DB) publishStagedSessionMetadataTx(ctx context.Context, tx *sql.Tx, sessionID string, write *SessionBatchWrite) error {
 	if write == nil {
-		return nil, checkSessionPushReservationTx(ctx, tx, sessionID)
+		return checkSessionPushReservationTx(ctx, tx, sessionID)
 	}
 	result, err := db.upsertSessionBatchTx(ctx, tx, *write)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	queries := contextTransaction{ctx: ctx, tx: tx}
-	liveIdentityObs, err := db.writeSessionBatchMetadataTx(ctx, tx, queries, *write, result, nil)
-	if err != nil {
-		return nil, err
+	if err := db.writeSessionBatchMetadataTx(ctx, tx, queries, *write, result); err != nil {
+		return err
 	}
 	if write.DataVersion > 0 {
 		if _, err := tx.ExecContext(ctx, `UPDATE sessions SET data_version=? WHERE id=?`, write.DataVersion, write.Session.ID); err != nil {
-			return nil, err
+			return err
 		}
 	}
-	if _, err := tx.ExecContext(ctx, `UPDATE sessions SET source_missing_at=NULL WHERE id=?`, write.Session.ID); err != nil {
-		return nil, err
-	}
-	return liveIdentityObs, nil
+	_, err = tx.ExecContext(ctx, `UPDATE sessions SET source_missing_at=NULL WHERE id=?`, write.Session.ID)
+	return err
 }
