@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { modelColor, modelName } from "./model-name.js";
+import { modelColor, modelColorMeta, modelName } from "./model-name.js";
 
 describe("modelName", () => {
   it.each([
@@ -9,6 +9,8 @@ describe("modelName", () => {
     ["claude-3-5-haiku-20241022", "Haiku 3.5"],
     ["gpt-6.2-sol", "GPT-6.2 Sol"],
     ["gemini-4-hydrogen-preview", "Gemini 4 Hydrogen"],
+    ["gemini-4-helium-preview", "Gemini 4 Helium"],
+    ["gemini-helium", "Gemini Helium"],
     ["copilot/claude-haiku-4-5", "Haiku 4.5"],
     ["deepseek-v4-flash", "DeepSeek V4 Flash"],
     ["glm-5-flashx", "GLM-5 FlashX"],
@@ -47,5 +49,12 @@ describe("modelColor", () => {
 
   it("keeps dated snapshots the same color as their base model", () => {
     expect(modelColor("claude-opus-5-5-20260101")).toBe(modelColor("claude-opus-5-5"));
+  });
+
+  it("orders gemini helium above hydrogen within the gemini family", () => {
+    const hydrogen = modelColorMeta("gemini-4-hydrogen");
+    const helium = modelColorMeta("gemini-4-helium");
+    expect(helium.family).toBe("gemini");
+    expect(helium.version).toBeGreaterThan(hydrogen.version);
   });
 });

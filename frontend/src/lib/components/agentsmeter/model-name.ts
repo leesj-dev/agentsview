@@ -17,7 +17,7 @@ export function modelId(name: string): string {
     .replace(/(claude-(?:opus|sonnet|haiku|fable|mythos)-\d+)-(\d{1,2})(?=$|-)/, "$1.$2")
     .replace(/^gemini[- ](3\.[5-8])[- ]flash(?=$|[- ](?!lite\b|cyber\b)).*/, "gemini-$1-flash")
     .replace(
-      /^gemini[- ]4[- ](hydrogen|argon|neon|carbon)(?=$|[- ](?!lite\b|cyber\b)).*/,
+      /^gemini[- ]4[- ](hydrogen|helium|argon|neon|carbon)(?=$|[- ](?!lite\b|cyber\b)).*/,
       "gemini-4-$1",
     );
 }
@@ -43,7 +43,7 @@ export function modelName(name: string): string {
     return n
       .replace(/^gemini[- ]/, "Gemini ")
       .replaceAll("-", " ")
-      .replace(/\b(flash|pro|hydrogen|argon|neon|carbon)\b/g, capitalize);
+      .replace(/\b(flash|pro|hydrogen|helium|argon|neon|carbon)\b/g, capitalize);
   if (/^grok[- ]/.test(n)) return n.replace(/^grok/, "Grok").replaceAll("-", " ");
   if (/^kimi[- ]/.test(n))
     return n
@@ -148,7 +148,10 @@ export function modelColorMeta(name: string): ModelColorMeta {
       family = "gemini-pro";
       if (n.includes("neon")) version += 0.02;
       else if (n.includes("argon")) version += 0.01;
-    } else family = "gemini";
+    } else {
+      family = "gemini";
+      if (n.includes("helium")) version += 0.01;
+    }
   } else if (n.includes("fable")) family = "fable";
   if (family) {
     return { family, hue: FAMILY_PALETTES[family]!.hue, version, tiered: true };
