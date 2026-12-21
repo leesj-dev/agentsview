@@ -167,9 +167,6 @@ func validateMCPOAuthPublicURL(raw string) error {
 	if u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || strings.Contains(trimmed, "#") {
 		return errors.New("[mcp_oauth] public_url must not contain a query or fragment")
 	}
-	if p := strings.TrimRight(u.Path, "/"); p != "" {
-		return errors.New("[mcp_oauth] public_url must be an origin without a path")
-	}
 	return nil
 }
 

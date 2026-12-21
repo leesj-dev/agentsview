@@ -60,6 +60,8 @@ type Options struct {
 // issued access tokens on the protected MCP handler.
 type Gateway struct {
 	publicURL           string
+	origin              string
+	basePath            string
 	publicHostname      string
 	publicPort          string
 	isHTTPS             bool
@@ -156,8 +158,16 @@ func New(opts Options) (*Gateway, error) {
 		}
 	}
 
+	basePath := strings.TrimRight(parsedURL.Path, "/")
+	if basePath == "/" {
+		basePath = ""
+	}
+	origin := scheme + "://" + parsedURL.Host
+
 	return &Gateway{
 		publicURL:           publicURL,
+		origin:              origin,
+		basePath:            basePath,
 		publicHostname:      strings.ToLower(parsedURL.Hostname()),
 		publicPort:          port,
 		isHTTPS:             scheme == "https",
@@ -183,25 +193,50 @@ func New(opts Options) (*Gateway, error) {
 //nolint:kennlint // nohttpmux: OAuth discovery and MCP are served on a separate protocol listener.
 func (g *Gateway) Handler(mcpHandler http.Handler, staticBearerToken string) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /.well-known/oauth-protected-resource", g.handleProtectedResourceRoot)
-	mux.HandleFunc("GET /.well-known/oauth-protected-resource/mcp", g.handleProtectedResourceMCP)
+	// Register RFC 9728 / RFC 8414 path-inserted well-known routes (when basePath is set)
+	// as well as root/prefix routes so both stripping and pass-through reverse proxies work.
+	for _, path := range uniquePaths([]string{
+		"/.well-known/oauth-protected-resource",
+		"/.well-known/oauth-protected-resource" + g.basePath,
+		g.basePath + "/.well-known/oauth-protected-resource",
+	}) {
+		mux.HandleFunc("GET "+path, g.handleProtectedResourceRoot)
+	}
+	for _, path := range uniquePaths([]string{
+		"/.well-known/oauth-protected-resource/mcp",
+		"/.well-known/oauth-protected-resource" + g.basePath + "/mcp",
+		g.basePath + "/.well-known/oauth-protected-resource/mcp",
+	}) {
+		mux.HandleFunc("GET "+path, g.handleProtectedResourceMCP)
+	}
 	// Some connectors probe discovery aliases directly.
-	for _, path := range []string{
+	for _, path := range uniquePaths([]string{
 		"/.well-known/oauth-authorization-server",
 		"/.well-known/oauth-authorization-server/mcp",
+		"/.well-known/oauth-authorization-server" + g.basePath,
+		"/.well-known/oauth-authorization-server" + g.basePath + "/mcp",
+		g.basePath + "/.well-known/oauth-authorization-server",
+		g.basePath + "/.well-known/oauth-authorization-server/mcp",
 		"/.well-known/openid-configuration",
 		"/.well-known/openid-configuration/mcp",
-	} {
+		"/.well-known/openid-configuration" + g.basePath,
+		"/.well-known/openid-configuration" + g.basePath + "/mcp",
+		g.basePath + "/.well-known/openid-configuration",
+		g.basePath + "/.well-known/openid-configuration/mcp",
+	}) {
 		mux.HandleFunc("GET "+path, g.handleAuthServerMetadata)
 	}
-	mux.HandleFunc("POST /oauth/register", g.handleRegister)
-	mux.HandleFunc("GET /oauth/authorize", g.handleAuthorize)
-	mux.HandleFunc("GET /oauth/callback", g.handleCallback)
-	mux.HandleFunc("POST /oauth/token", g.handleToken)
+	for _, pfx := range uniquePaths([]string{"", g.basePath}) {
+		mux.HandleFunc("POST "+pfx+"/oauth/register", g.handleRegister)
+		mux.HandleFunc("GET "+pfx+"/oauth/authorize", g.handleAuthorize)
+		mux.HandleFunc("GET "+pfx+"/oauth/callback", g.handleCallback)
+		mux.HandleFunc("POST "+pfx+"/oauth/token", g.handleToken)
+	}
 
 	protectedMCP := g.withAuth(mcpHandler, staticBearerToken)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" && r.URL.Path != "/mcp" {
+		p := r.URL.Path
+		if p != "/" && p != "/mcp" && (g.basePath == "" || (p != g.basePath && p != g.basePath+"/" && p != g.basePath+"/mcp")) {
 			http.NotFound(w, r)
 			return
 		}
@@ -209,6 +244,19 @@ func (g *Gateway) Handler(mcpHandler http.Handler, staticBearerToken string) htt
 	})
 
 	return withRequestLog(g.withAllowedHost(mux))
+}
+
+func uniquePaths(in []string) []string {
+	out := make([]string, 0, len(in))
+	seen := make(map[string]struct{}, len(in))
+	for _, s := range in {
+		if _, ok := seen[s]; ok {
+			continue
+		}
+		seen[s] = struct{}{}
+		out = append(out, s)
+	}
+	return out
 }
 
 // statusRecorder captures the response status for withRequestLog.
@@ -359,8 +407,8 @@ func (g *Gateway) withAuth(next http.Handler, staticBearerToken string) http.Han
 			}
 		}
 
-		metadataURL := g.publicURL + "/.well-known/oauth-protected-resource"
-		if r.URL.Path == "/mcp" {
+		metadataURL := g.origin + "/.well-known/oauth-protected-resource" + g.basePath
+		if r.URL.Path == "/mcp" || (g.basePath != "" && r.URL.Path == g.basePath+"/mcp") {
 			metadataURL += "/mcp"
 		}
 		challenge := fmt.Sprintf(`Bearer resource_metadata="%s", scope="%s"`, metadataURL, scopeMCPRead)
@@ -385,7 +433,7 @@ func parseBearerHeader(header string) (string, bool) {
 }
 
 func (g *Gateway) resourceForPath(path string) string {
-	if path == "/mcp" {
+	if path == "/mcp" || (g.basePath != "" && path == g.basePath+"/mcp") {
 		return g.publicURL + "/mcp"
 	}
 	return g.publicURL
@@ -664,7 +712,7 @@ func (g *Gateway) handleAuthorize(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     oauthCookieName,
 		Value:    cookieVal,
-		Path:     "/oauth/callback",
+		Path:     g.basePath + "/oauth/callback",
 		MaxAge:   int(g.authRequestTTL.Seconds()),
 		HttpOnly: true,
 		Secure:   g.isHTTPS,
@@ -686,7 +734,7 @@ func (g *Gateway) handleCallback(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     oauthCookieName,
 		Value:    "",
-		Path:     "/oauth/callback",
+		Path:     g.basePath + "/oauth/callback",
 		MaxAge:   -1,
 		HttpOnly: true,
 		Secure:   g.isHTTPS,
