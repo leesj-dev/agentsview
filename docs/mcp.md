@@ -858,6 +858,10 @@ google_client_secret_env = "AGENTSVIEW_GOOGLE_CLIENT_SECRET"
 allowed_emails = ["alice@example.com"]
 ```
 
+`public_url` may include a path such as `https://mcp.example.test/agentsview`
+when a reverse proxy serves several apps on one hostname. Include the same path
+in the Google redirect URI.
+
 Only accounts whose verified Google ID token has `email_verified = true` and an
 email listed in `allowed_emails` are approved.
 

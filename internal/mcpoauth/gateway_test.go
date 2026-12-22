@@ -399,6 +399,56 @@ func TestGatewayMetadataEndpoints(t *testing.T) {
 	}
 }
 
+func TestGatewayPathPrefixPublicURL(t *testing.T) {
+	t.Parallel()
+	store, err := OpenStore(t.Context(), filepath.Join(t.TempDir(), "oauth.db"))
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = store.Close() })
+	const publicURL = "https://mcp.example.com/agentsview"
+	gw, err := New(Options{
+		PublicURL:          publicURL + "/",
+		GoogleClientID:     "google-client-id",
+		GoogleClientSecret: "google-client-secret",
+		AllowedEmails:      []string{"alice@example.com"},
+		Store:              store,
+	})
+	require.NoError(t, err)
+	handler := gw.Handler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}), "static-secret")
+	do := func(method, path, bearer string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, "https://mcp.example.com"+path, nil)
+		if bearer != "" {
+			req.Header.Set("Authorization", "Bearer "+bearer)
+		}
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		return rec
+	}
+
+	// The prefix may arrive intact, be stripped by the proxy, or be inserted
+	// after the well-known segment as RFC 8414 and RFC 9728 specify.
+	for _, path := range []string{
+		"/.well-known/oauth-authorization-server",
+		"/.well-known/oauth-authorization-server/agentsview",
+		"/agentsview/.well-known/oauth-authorization-server",
+	} {
+		rec := do(http.MethodGet, path, "")
+		require.Equal(t, http.StatusOK, rec.Code, path)
+		var meta map[string]any
+		require.NoError(t, json.UnmarshalRead(rec.Body, &meta))
+		assert.Equal(t, publicURL, meta["issuer"], path)
+		assert.Equal(t, publicURL+"/oauth/token", meta["token_endpoint"], path)
+	}
+
+	rec := do(http.MethodPost, "/agentsview/mcp", "")
+	assert.Equal(t, http.StatusUnauthorized, rec.Code)
+	assert.Contains(t, rec.Header().Get("WWW-Authenticate"),
+		`resource_metadata="https://mcp.example.com/.well-known/oauth-protected-resource/agentsview/mcp"`)
+	assert.Equal(t, http.StatusOK, do(http.MethodPost, "/agentsview/mcp", "static-secret").Code)
+	assert.Equal(t, http.StatusNotFound, do(http.MethodPost, "/other/mcp", "static-secret").Code)
+}
+
 func TestGatewayFullFlowRefreshExpiryAndStaticBearerCoexistence(t *testing.T) {
 	t.Parallel()
 	h := newTestGatewayHarness(t, "static-bearer-token", []string{"Alice@Example.com"}, nil)

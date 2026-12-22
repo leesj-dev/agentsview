@@ -38,7 +38,7 @@ func TestMCPOAuthConfigValidate(t *testing.T) {
 		})},
 		{name: "missing_public_url", config: with(func(c *MCPOAuthConfig) { c.PublicURL = "" }), wantErr: "public_url is required"},
 		{name: "non_loopback_http_public_url", config: with(func(c *MCPOAuthConfig) { c.PublicURL = "http://mcp.example.com" }), wantErr: "must use https"},
-		{name: "public_url_with_path", config: with(func(c *MCPOAuthConfig) { c.PublicURL = "https://mcp.example.com/sub" }), wantErr: "origin without a path"},
+		{name: "public_url_with_path", config: with(func(c *MCPOAuthConfig) { c.PublicURL = "https://mcp.example.com/sub" })},
 		{name: "public_url_with_query", config: with(func(c *MCPOAuthConfig) { c.PublicURL = "https://mcp.example.com?x=1" }), wantErr: "query or fragment"},
 		{name: "public_url_with_userinfo", config: with(func(c *MCPOAuthConfig) { c.PublicURL = "https://u:p@mcp.example.com" }), wantErr: "URL credentials"},
 		{name: "missing_client_id", config: with(func(c *MCPOAuthConfig) { c.GoogleClientID = "" }), wantErr: "google_client_id is required"},
