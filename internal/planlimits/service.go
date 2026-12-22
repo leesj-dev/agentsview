@@ -44,6 +44,15 @@ type Store interface {
 	ListPlanLimitSamplesForDay(
 		ctx context.Context, dayStart time.Time, minWindowSeconds int64,
 	) ([]db.PlanLimitSample, error)
+	ListPlanLimitSamples(
+		ctx context.Context, accountID, resourceKey string,
+	) ([]db.PlanLimitSample, error)
+	CountSampledPlanLimitAccounts(
+		ctx context.Context, providerKind string, since time.Time,
+	) (int, error)
+	GetUsageForRanges(
+		ctx context.Context, f db.UsageFilter, ranges []db.UsageRange,
+	) ([]db.UsageSeriesHourlyEntry, error)
 }
 
 // Source is the state of the limits command: whether it is configured and

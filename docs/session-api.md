@@ -134,6 +134,10 @@ array. Uses before the first prompt have a null ordinal. Each use has a
 `tool_call` with `message_ordinal`, `call_index`, and the provider's
 `tool_use_id` when available. Repeated uses remain separate.
 
+API version 81 adds `GET /api/v1/limits/history`, the stored readings of one
+plan limit with the tokens and estimated cost behind them. See
+[Plan limits](/docs/configuration/#plan-limits).
+
 The web UI and generated API clients fetch filter options from these shared
 metadata endpoints:
 

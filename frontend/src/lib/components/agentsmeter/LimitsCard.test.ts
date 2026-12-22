@@ -147,7 +147,7 @@ describe("LimitsCard", () => {
 
     it("has no refresh button of its own", () => {
       render(LimitsCard, { provider: antigravity, refreshing: true });
-      expect(screen.queryByRole("button")).toBeNull();
+      expect(screen.queryByRole("button", { name: /refresh/i })).toBeNull();
     });
 
     it("keeps the stored readings and says an update is running", () => {
@@ -230,7 +230,7 @@ describe("LimitsCard", () => {
 
     it("draws no Switch button without a handler", () => {
       render(LimitsCard, { provider: claude });
-      expect(screen.queryByRole("button")).toBeNull();
+      expect(screen.queryByRole("button", { name: /^Sign / })).toBeNull();
     });
 
     it("draws no mark or button for an account the switch command does not report", () => {
@@ -239,7 +239,7 @@ describe("LimitsCard", () => {
         onSwitch: vi.fn(),
       });
       expect(screen.queryByRole("img", { name: /signed in/ })).toBeNull();
-      expect(screen.queryByRole("button")).toBeNull();
+      expect(screen.queryByRole("button", { name: /^Sign / })).toBeNull();
     });
   });
 });

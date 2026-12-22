@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"go.kenn.io/agentsview/internal/config"
+	"go.kenn.io/agentsview/internal/db"
 	"go.kenn.io/agentsview/internal/dbtest"
 	"go.kenn.io/agentsview/internal/planlimits"
 	"go.kenn.io/agentsview/internal/server"
@@ -206,4 +207,43 @@ func TestLimitsSwitchOffWithoutACommand(t *testing.T) {
 	te, _ := setupLimits(t, "print_crossbar.sh")
 	w := te.post(t, "/api/v1/limits/switch", `{"account_id":"codex@1a2b3c4d"}`)
 	assert.Equal(t, http.StatusNotFound, w.Code)
+}
+
+func TestLimitHistoryServesStoredReadings(t *testing.T) {
+	te, _ := setupLimits(t, "print_crossbar.sh")
+	used, now := 35.0, time.Now().UTC()
+	require.NoError(t, te.db.StorePlanLimitReading(t.Context(), db.PlanLimitReading{
+		Samples: []db.PlanLimitSample{{
+			AccountID: "codex@1a2b3c4d", ResourceKey: "weekly", FetchedAt: now.Add(-time.Second),
+			Used: &used, ResetsAt: now.Add(24 * time.Hour), WindowSeconds: 604800,
+		}},
+		ObservedAt: now,
+	}))
+
+	w := te.get(t, "/api/v1/limits/history?account_id=codex@1a2b3c4d&resource=weekly&timezone=UTC")
+	require.Equal(t, http.StatusOK, w.Code, "body: %s", w.Body)
+	var got struct {
+		WindowSeconds int    `json:"window_seconds"`
+		Usage         string `json:"usage"`
+		Slots         []struct {
+			Percent *float64 `json:"percent"`
+		} `json:"slots"`
+		Windows []struct {
+			Percent float64 `json:"percent"`
+			Current bool    `json:"current"`
+		} `json:"windows"`
+	}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &got))
+	assert.Equal(t, 604800, got.WindowSeconds)
+	assert.Equal(t, "available", got.Usage)
+	require.Len(t, got.Windows, 1)
+	assert.InDelta(t, 35, got.Windows[0].Percent, 0)
+	assert.True(t, got.Windows[0].Current)
+	assert.NotEmpty(t, got.Slots)
+
+	w = te.get(t, "/api/v1/limits/history?account_id=nobody&resource=weekly")
+	require.Equal(t, http.StatusOK, w.Code)
+	assert.Contains(t, w.Body.String(), `"windows":[]`)
+	assertStatus(t, te.get(t, "/api/v1/limits/history?account_id=codex@1a2b3c4d"), http.StatusBadRequest)
+	assertStatus(t, setup(t).get(t, "/api/v1/limits/history?account_id=a&resource=weekly"), http.StatusNotFound)
 }

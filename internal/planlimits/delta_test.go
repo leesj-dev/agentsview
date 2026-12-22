@@ -68,11 +68,27 @@ func TestTodayDelta(t *testing.T) {
 			name: "mid-day reset: resetsAt moves forward and usage restarts",
 			samples: []db.PlanLimitSample{
 				sample(at(-1, 0), 80, reset1), sample(at(6, 0), 90, reset1),
-				// 90 -> 100 before the reset, then the window restarts and
-				// 4% is used by the next sample.
+				// The 20 points used before the reset belong to the window
+				// that ended.
 				sample(at(10, 0), 100, reset1), sample(at(14, 0), 4, reset2), sample(at(20, 0), 9, reset2),
 			},
-			want: (90 - 80) + (100 - 90) + 4 + (9 - 4), wantOK: true,
+			want: 9, wantOK: true,
+		},
+		{
+			name: "usage before today's reset never lifts the delta above the reading",
+			samples: []db.PlanLimitSample{
+				sample(at(-1, 0), 98, reset1), sample(at(1, 0), 99, reset1),
+				sample(at(3, 0), 0, reset2), sample(at(19, 0), 7, reset2),
+			},
+			want: 7, wantOK: true,
+		},
+		{
+			name: "a dip that recovers is not counted twice",
+			samples: []db.PlanLimitSample{
+				sample(at(-1, 0), 0, reset1), sample(at(8, 0), 7, reset1),
+				sample(at(9, 0), 6, reset1), sample(at(10, 0), 7, reset1),
+			},
+			want: 7, wantOK: true,
 		},
 		{
 			name: "reset detected from a drop in used alone",
@@ -80,7 +96,7 @@ func TestTodayDelta(t *testing.T) {
 				sample(at(-1, 0), 60, time.Time{}), sample(at(8, 0), 70, time.Time{}),
 				sample(at(16, 0), 2, time.Time{}),
 			},
-			want: 10 + 2, wantOK: true,
+			want: 2, wantOK: true,
 		},
 		{
 			name: "resetsAt wobble is not a reset",

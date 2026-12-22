@@ -25,9 +25,7 @@ that daemon over the tailnet.
 - Fetching limits from provider APIs inside AgentsView. Providers change their
   private usage endpoints and sign-in flows often; OpenUsage tracks those
   changes, and AgentsView reads its output instead.
-- Push notifications, threshold alerts, and limit history charts. They need a
-  service worker. The sample table below keeps 35 days of readings, but only
-  the "today" delta reads it.
+- Push notifications and threshold alerts. They need a service worker.
 - Serving limits from PostgreSQL or ClickHouse mirrors.
 
 ## Two kinds of data
@@ -199,11 +197,12 @@ since local midnight in the request's timezone. Five-hour windows get none.
 
 - The baseline is the latest sample at or before local midnight; without one,
   the earliest sample today.
-- Walk the samples in order from the baseline. Between two samples add
-  `max(0, cur - prev)`. When a reset happened between them, add `cur` instead,
-  because the counter restarted from zero. A reset is `used` dropping, or
-  `resetsAt` moving forward by more than 5 minutes (smaller moves are clock
-  wobble in how the source computes the time).
+- The delta is the last sample minus the baseline, never below zero. A reset
+  after the baseline moves the baseline to zero: points used today in the
+  window that ended are left out, so the delta never exceeds the percentage
+  beside it. A reset is `resetsAt` moving forward by more than 5 minutes
+  (smaller moves are clock wobble in how the source computes the time), or
+  `used` dropping when the source reports no `resetsAt`.
 - Samples convert to percentage points as `used / limit * 100` when a limit is
   known, otherwise `used` as reported.
 - The field is omitted when fewer than two samples cover the day.
@@ -270,6 +269,23 @@ Concurrent requests share one run (single flight). With the feature off the
 route returns the `GET` body with `source.enabled: false` and runs nothing. A
 failing `command` is reported in `source.outcome`, not as an HTTP error.
 
+`GET /api/v1/limits/history` feeds the chart that opens under a limit. It reads
+`plan_limit_samples` for one account and resource and splits the readings into
+windows at each reset. With `usage=true` it also sums archive usage between the
+start of each window and its readings, so a percentage can be compared with the
+tokens and cost behind it.
+
+- Usage ends at the reading, not at the end of the slot or window, because the
+  percentage says nothing about what came later.
+- Which agents draw on a provider's limits is a fixed table, and the models a
+  resource covers come from its key (`opusWeekly`, `nonGeminiWeekly`). A key
+  that is not understood reports `unsupported` instead of counting everything.
+- Sessions do not record the account they ran on. With more than one account of
+  a provider in the range, the response reports `multiple_accounts` and carries
+  no usage.
+- The page asks without usage first, so the chart does not wait for the message
+  scan.
+
 `GET /api/v1/usage/series` feeds the token view. No existing endpoint buckets
 tokens and cost by hour (`hourly_utc` in session stats counts prompts), so this
 one takes the usual usage filters (`from`, `to`, `timezone`, `agent`, `project`,
@@ -319,6 +335,7 @@ new endpoints in parallel:
 | Section                                         | Endpoint                                                              |
 | ----------------------------------------------- | --------------------------------------------------------------------- |
 | Limits tab: plan limits per account             | `GET /api/v1/limits?timezone=<IANA>`                                  |
+| Limits tab: history of one limit                | `GET /api/v1/limits/history?account_id=&resource=&timezone=<IANA>`    |
 | Limits tab: manual refresh                      | `POST /api/v1/limits/refresh?timezone=<IANA>`                         |
 | Tokens tab: today by hour, 7 and 30 days by day | `GET /api/v1/usage/series?bucket=hour\|day&from=&to=&timezone=<IANA>` |
 | How fresh the laptop's data is                  | `GET /api/v1/sync/status` (`remote_hosts[].last_sync`)                |
@@ -429,8 +446,7 @@ limits from the always-on Mac.
 
 ## Open questions
 
-- Whether limit history (for burn-rate charts or alerts) belongs here or in
-  CrossBar.
+- Whether limit alerts belong here or in CrossBar.
 - Whether CrossBar should gain a refreshing CLI mode so the menu bar app need
   not stay open. That is CrossBar work, outside this repository.
 

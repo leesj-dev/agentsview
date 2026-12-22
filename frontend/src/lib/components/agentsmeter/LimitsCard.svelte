@@ -7,7 +7,8 @@
   import AgentLogo from "../ui/AgentLogo.svelte";
   import { agentMark } from "../../utils/agent-logos.js";
   import { m } from "../../i18n/index.js";
-  import { LaptopIcon, RefreshCwIcon } from "../../icons.js";
+  import { ChevronRightIcon, LaptopIcon, RefreshCwIcon } from "../../icons.js";
+  import LimitHistory from "./LimitHistory.svelte";
   import { TICK_COUNT, signInAgent, type MeterRow, type ProviderView } from "./limits.js";
 
   interface Props {
@@ -23,6 +24,8 @@
     switchError?: { accountId: string; message: string } | null;
     /** Signs the account's coding agent in to it; no Switch buttons without it. */
     onSwitch?: (accountId: string) => void;
+    /** IANA timezone the history's slots align to. */
+    timezone?: string;
   }
 
   let {
@@ -31,9 +34,13 @@
     switchingAccount = null,
     switchError = null,
     onSwitch,
+    timezone = "UTC",
   }: Props = $props();
 
   let agent = $derived(signInAgent(provider.kind));
+
+  // One history is open per card, so the card stays short on a phone.
+  let openHistory: string | null = $state(null);
 
   const ticks = Array.from({ length: TICK_COUNT }, (_, i) => i);
   let hasMark = $derived(agentMark(provider.agent) !== undefined);
@@ -109,8 +116,22 @@
       {/if}
       {#each account.rows as row (row.key)}
         {#if row.kind === "meter"}
+          {@const historyKey = `${account.id}/${row.key}`}
+          {@const open = openHistory === historyKey}
           <div class="row">
-            <span class="label">{row.label}</span>
+            <button
+              type="button"
+              class="history-toggle"
+              aria-expanded={open}
+              aria-label={m.agentsmeter_history_toggle({ limit: row.label })}
+              onclick={() => (openHistory = open ? null : historyKey)}
+            ></button>
+            <span class="label">
+              {row.label}
+              <span class="chevron" class:open aria-hidden="true">
+                <ChevronRightIcon size={11} strokeWidth={2} />
+              </span>
+            </span>
             <span class="bar" aria-hidden="true" style:--tick-color={tickColor(row, account.stale)}>
               {#each ticks as tick (tick)}
                 <span class="tick" class:on={tick < row.filled}></span>
@@ -133,6 +154,15 @@
               <span class="today num">{m.agentsmeter_today_delta({ delta: Math.round(row.todayDelta) })}</span>
             {/if}
           </div>
+          {#if open}
+            <LimitHistory
+              accountId={account.id}
+              resource={row.key}
+              label={row.label}
+              fetchedAt={account.fetchedAt}
+              {timezone}
+            />
+          {/if}
         {:else}
           <div class="row kv">
             <span class="label">{row.label}</span>
@@ -289,8 +319,9 @@
   }
 
   .row {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(96px, auto) minmax(0, 1fr) 46px auto;
+    grid-template-columns: minmax(108px, auto) minmax(0, 1fr) 46px auto;
     grid-template-rows: auto auto;
     column-gap: 10px;
     align-items: center;
@@ -307,6 +338,29 @@
   .label {
     font-size: 14px;
     white-space: nowrap;
+  }
+
+  /* The whole row opens its history. */
+  .history-toggle {
+    position: absolute;
+    inset: 0 -8px;
+    z-index: 1;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .chevron {
+    display: inline-block;
+    vertical-align: -1px;
+    color: var(--am-muted);
+    transition: transform 0.18s ease;
+  }
+
+  .chevron.open {
+    transform: rotate(90deg);
   }
 
   .bar {
@@ -402,6 +456,10 @@
     .updating {
       animation: none;
     }
+
+    .chevron {
+      transition: none;
+    }
   }
 
   @media (min-width: 1280px) {
@@ -410,7 +468,7 @@
     }
 
     .row {
-      grid-template-columns: 104px minmax(0, 1fr) 48px 54px;
+      grid-template-columns: 116px minmax(0, 1fr) 48px 54px;
       column-gap: 12px;
     }
   }

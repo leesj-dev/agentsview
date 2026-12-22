@@ -134,6 +134,17 @@ describe("filledTicks", () => {
 });
 
 describe("buildRows", () => {
+  it.each([
+    [1, "1 reset"],
+    [2, "2 resets"],
+  ])("%s available reads %s", (available, want) => {
+    const [row] = buildRows(
+      { rateLimitResets: { kind: "balance", unit: "resets", available } },
+      NOW,
+    );
+    expect(row).toMatchObject({ label: "Rate Limit Resets", value: want });
+  });
+
   const resources = {
     credits: { kind: "balance", unit: "credits", available: 1821 },
     weekly: {

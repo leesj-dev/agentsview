@@ -122,7 +122,7 @@ export interface MeterRow {
   pace?: number;
   /** Time to reset; undefined when not reported or already past. */
   reset?: string;
-  /** Percentage points used today; weekly windows only. */
+  /** Percentage points of the current window used today; weekly windows only. */
   todayDelta?: number;
   windowSeconds?: number;
 }
@@ -149,7 +149,9 @@ function valueRow(key: string, resource: Resource): ValueRow | undefined {
   const unit = str(resource, "unit");
   // "credits" is already the row label; other units say what the number is.
   const showUnit = unit !== undefined && unit.toLowerCase() !== key.toLowerCase();
-  const suffix = showUnit && unit !== "percent" ? ` ${unit}` : "";
+  // Units arrive as English plurals ("resets"), so one of them drops the s.
+  const shown = amount === 1 ? unit?.replace(/s$/i, "") : unit;
+  const suffix = showUnit && unit !== "percent" ? ` ${shown}` : "";
   return { kind: "value", key, label: resourceLabel(key), value: formatAmount(amount) + suffix };
 }
 
@@ -199,6 +201,7 @@ export interface AccountView {
   name: string;
   plan?: string;
   stale: boolean;
+  fetchedAt: string;
   rows: LimitRow[];
   /**
    * Whether the account's coding agent on the limits machine is signed in
@@ -255,6 +258,7 @@ export function buildProviders(accounts: LimitsAccount[], now: number): Provider
       name: accountName(account.display_name, account.provider_kind),
       plan: account.plan || undefined,
       stale: account.stale,
+      fetchedAt: account.fetched_at,
       rows,
     };
     if (account.sign_in) view.signIn = { ...account.sign_in };

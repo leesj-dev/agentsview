@@ -260,6 +260,7 @@
                       {refreshing}
                       switchingAccount={store.switchingAccount}
                       switchError={store.switchError}
+                      timezone={store.timezone}
                       onSwitch={(id) => void store.switchAccount(id)}
                     />
                   {/each}
@@ -615,17 +616,10 @@
 
     .panels {
       display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
+      /* Two limits cards share the wider side, so it gets the extra room. */
+      grid-template-columns: minmax(430px, 1fr) minmax(0, 2fr);
       gap: 28px;
       align-items: start;
-    }
-
-    .panel.tokens {
-      grid-column: span 5;
-    }
-
-    .panel.limits {
-      grid-column: span 7;
     }
 
     .section-head {

@@ -1,0 +1,1 @@
+Add GET /limits/history for the stored readings of one plan limit with the tokens and estimated cost behind them.

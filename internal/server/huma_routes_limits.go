@@ -25,6 +25,7 @@ func (s *Server) registerLimitsRoutes() {
 	group := huma.NewGroup(s.api, "/api/v1")
 	configureRouteGroup(group, "Limits")
 	s.get(group, "/limits", "Get plan limits", s.humaGetLimits)
+	s.get(group, "/limits/history", "Get a plan limit's history", s.humaGetLimitHistory)
 	// A refresh may run an optional refresh command and then the limits
 	// command, so it outlives the normal write limit.
 	s.postLong(group, "/limits/refresh", "Refresh plan limits", s.humaRefreshLimits)
@@ -154,6 +155,100 @@ func (s *Server) humaGetLimits(
 		return nil, err
 	}
 	return s.limitsBody(ctx, loc)
+}
+
+type limitHistoryInput struct {
+	AccountID string `query:"account_id" required:"true" minLength:"1" maxLength:"200" doc:"Limits account"`
+	Resource  string `query:"resource" required:"true" minLength:"1" maxLength:"200" doc:"Consumption resource key, such as weekly"`
+	Timezone  string `query:"timezone" doc:"IANA timezone name the slots align to"`
+	Usage     bool   `query:"usage" doc:"Also read the tokens and estimated cost behind the readings; slower, since it scans messages"`
+}
+
+// LimitHistoryUsage is the usage AgentsView recorded for part of a window.
+type LimitHistoryUsage struct {
+	Tokens int     `json:"tokens" doc:"Input, output, cache write and cache read tokens"`
+	Cost   float64 `json:"cost" doc:"Estimated cost in US dollars"`
+}
+
+// LimitHistorySlot is one slot of the range. A slot in which nothing was
+// fetched has no percent.
+type LimitHistorySlot struct {
+	Start   time.Time          `json:"start"`
+	End     time.Time          `json:"end"`
+	Percent *float64           `json:"percent,omitempty" doc:"Percent used at the slot's last reading"`
+	Usage   *LimitHistoryUsage `json:"usage,omitempty" doc:"Usage from the start of the window to the slot's last reading"`
+}
+
+// LimitHistoryWindow is one limit window with a reading in the range.
+type LimitHistoryWindow struct {
+	Start    *time.Time         `json:"start,omitempty" doc:"Absent when the source reported no reset time"`
+	ResetsAt *time.Time         `json:"resets_at,omitempty"`
+	ReadAt   time.Time          `json:"read_at" doc:"Time of the window's last reading"`
+	Percent  float64            `json:"percent" doc:"Percent used at the window's last reading"`
+	Current  bool               `json:"current"`
+	Usage    *LimitHistoryUsage `json:"usage,omitempty" doc:"Usage from the start of the window to its last reading"`
+}
+
+// LimitHistoryResponse is the stored readings of one resource: 28 days in
+// half-day slots for windows of six days or longer, 48 hours in hourly slots
+// for shorter ones.
+type LimitHistoryResponse struct {
+	WindowSeconds int64                `json:"window_seconds"`
+	Usage         string               `json:"usage" enum:"included,available,multiple_accounts,unsupported" doc:"Whether tokens and cost are included, or why they cannot be"`
+	Slots         []LimitHistorySlot   `json:"slots"`
+	Windows       []LimitHistoryWindow `json:"windows"`
+}
+
+func limitHistoryUsage(a *planlimits.Amount) *LimitHistoryUsage {
+	if a == nil {
+		return nil
+	}
+	return &LimitHistoryUsage{Tokens: a.Tokens, Cost: dollars(a.Cost)}
+}
+
+func (s *Server) humaGetLimitHistory(
+	ctx context.Context, in *limitHistoryInput,
+) (*jsonOutput[LimitHistoryResponse], error) {
+	loc, err := s.limitsLocation(in.Timezone)
+	if err != nil {
+		return nil, err
+	}
+	svc := s.limitsService()
+	if svc == nil || !svc.Enabled() {
+		return nil, apiError(http.StatusNotFound, "plan limits are off")
+	}
+	h, err := svc.History(ctx, in.AccountID, in.Resource, loc, in.Usage)
+	if err != nil {
+		if handled := handleHumaContextError(err); handled != nil {
+			return nil, handled
+		}
+		return nil, internalError("plan limit history error", err)
+	}
+	body := LimitHistoryResponse{
+		WindowSeconds: h.WindowSeconds, Usage: h.Usage,
+		Slots:   make([]LimitHistorySlot, 0, len(h.Slots)),
+		Windows: make([]LimitHistoryWindow, 0, len(h.Windows)),
+	}
+	for _, slot := range h.Slots {
+		body.Slots = append(body.Slots, LimitHistorySlot{
+			Start: slot.Start, End: slot.End, Percent: slot.Percent,
+			Usage: limitHistoryUsage(slot.Usage),
+		})
+	}
+	for _, w := range h.Windows {
+		out := LimitHistoryWindow{
+			ReadAt: w.ReadAt.In(loc), Percent: w.Percent, Current: w.Current,
+			Usage: limitHistoryUsage(w.Usage),
+		}
+		if !w.Start.IsZero() {
+			out.Start = new(w.Start.In(loc))
+		}
+		if !w.ResetsAt.IsZero() {
+			out.ResetsAt = new(w.ResetsAt.In(loc))
+		}
+		body.Windows = append(body.Windows, out)
+	}
+	return &jsonOutput[LimitHistoryResponse]{Body: body}, nil
 }
 
 func (s *Server) humaRefreshLimits(

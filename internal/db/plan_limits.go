@@ -231,6 +231,44 @@ func (db *DB) ListPlanLimitSamplesForDay(
 	if err != nil {
 		return nil, fmt.Errorf("listing plan limit samples: %w", err)
 	}
+	return scanPlanLimitSamples(rows)
+}
+
+// ListPlanLimitSamples returns every stored sample of one resource in fetch
+// order.
+func (db *DB) ListPlanLimitSamples(
+	ctx context.Context, accountID, resourceKey string,
+) ([]PlanLimitSample, error) {
+	rows, err := db.getReader().QueryContext(ctx, `
+		SELECT account_id, resource_key, fetched_at, used, limit_value,
+			COALESCE(resets_at, ''), window_seconds
+		FROM plan_limit_samples
+		WHERE account_id = ? AND resource_key = ?
+		ORDER BY fetched_at`, accountID, resourceKey)
+	if err != nil {
+		return nil, fmt.Errorf("listing plan limit samples: %w", err)
+	}
+	return scanPlanLimitSamples(rows)
+}
+
+// CountSampledPlanLimitAccounts counts a provider's accounts that have a
+// sample fetched at or after since.
+func (db *DB) CountSampledPlanLimitAccounts(
+	ctx context.Context, providerKind string, since time.Time,
+) (int, error) {
+	var n int
+	if err := db.getReader().QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM plan_limit_accounts a
+		WHERE a.provider_kind = ? AND EXISTS (
+			SELECT 1 FROM plan_limit_samples s
+			WHERE s.account_id = a.account_id AND s.fetched_at >= ?)`,
+		providerKind, formatPlanLimitTime(since)).Scan(&n); err != nil {
+		return 0, fmt.Errorf("counting plan limit accounts: %w", err)
+	}
+	return n, nil
+}
+
+func scanPlanLimitSamples(rows *sql.Rows) ([]PlanLimitSample, error) {
 	defer rows.Close()
 	var out []PlanLimitSample
 	for rows.Next() {

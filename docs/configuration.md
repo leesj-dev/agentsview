@@ -869,16 +869,40 @@ ClickHouse, so a server backed by a mirror reports the feature as off.
 account. Each consumption resource whose window is six days or longer carries
 `today_delta`, the whole percentage points it used since midnight in the
 requested timezone. It starts from the latest sample at or before midnight, or
-the earliest sample today when there is none, and counts usage again from zero
-after a window reset. It is left out when it cannot be computed. Resources pass
-through as the CLI printed them, so new keys reach clients without a daemon
-change.
+the earliest sample today when there is none. After a window reset it counts
+only the new window, so it never exceeds the current reading. It is left out
+when it cannot be computed. Resources pass through as the CLI printed them, so
+new keys reach clients without a daemon change.
 
 `POST /api/v1/limits/refresh` runs `refresh_command` when one is set and was
 last run more than 30 seconds ago, then runs `command` once, stores the result,
 and returns the same body as the `GET` route. Concurrent requests share one run.
 With the feature off, both routes return `source.enabled: false` and no
 accounts.
+
+`GET /api/v1/limits/history?account_id=…&resource=weekly&timezone=Area/City`
+returns the stored readings of one consumption resource: 28 days in half-day
+slots for windows of six days or longer, and 48 hours in hourly slots for
+shorter ones. A slot holds its last reading, and has no `percent` when nothing
+was fetched in it. `windows` lists each limit window with its last reading.
+
+Add `usage=true` to also get the tokens and estimated cost AgentsView recorded
+from the start of a window up to each reading. The `usage` field says whether
+they can be computed:
+
+| `usage`             | Meaning                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `included`          | Slots and windows carry tokens and cost                                                                    |
+| `available`         | They can be read; ask with `usage=true`                                                                    |
+| `multiple_accounts` | More than one account of the provider has recent readings, so sessions cannot be split between them       |
+| `unsupported`       | AgentsView does not know which agents or models count toward the limit                                      |
+
+The amounts cover only sessions in this archive. Usage on a machine that has not
+synced, or in an app AgentsView does not read, moves the percentage without
+adding tokens or cost.
+
+On the agentsmeter page, select a limit to open its history as percent used,
+tokens, or estimated cost, with the cost of 1% of the limit for each window.
 
 ### Account switching
 

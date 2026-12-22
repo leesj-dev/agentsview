@@ -17,14 +17,13 @@ const (
 	resetSlack = 5 * time.Minute
 )
 
-// TodayDelta returns the percentage points a resource used since dayStart,
-// as an integer, from its samples in fetch order. The baseline is the latest
-// sample at or before dayStart, or the earliest sample after it when none
-// exists. Between two samples usage normally adds max(0, cur-prev); when a
-// window reset happened between them (resetsAt moved forward, or used
-// dropped when resetsAt is absent) it adds the current usage instead,
-// because the counter restarted from zero. It reports false when fewer than
-// two samples exist.
+// TodayDelta returns how many percentage points of the current window were
+// used since dayStart, as an integer, from the resource's samples in fetch
+// order. The baseline is the latest sample at or before dayStart, or the
+// earliest sample after it when none exists. A window reset after the
+// baseline moves the baseline to zero, so points used today in the window
+// that ended are left out and the delta never exceeds the current reading.
+// It reports false when fewer than two samples exist.
 func TodayDelta(samples []db.PlanLimitSample, dayStart time.Time) (int, bool) {
 	var points []db.PlanLimitSample
 	for _, s := range samples {
@@ -46,16 +45,14 @@ func TodayDelta(samples []db.PlanLimitSample, dayStart time.Time) (int, bool) {
 	if start == len(points)-1 {
 		return 0, false
 	}
-	var total float64
+	base := *points[start].Used
 	for i := start + 1; i < len(points); i++ {
-		prev, cur := points[i-1], points[i]
-		if resetBetween(prev, cur) {
-			total += *cur.Used
-		} else {
-			total += math.Max(0, *cur.Used-*prev.Used)
+		if resetBetween(points[i-1], points[i]) {
+			base = 0
 		}
 	}
-	return int(math.Round(total)), true
+	last := *points[len(points)-1].Used
+	return int(math.Round(math.Max(0, last-base))), true
 }
 
 // samplePercent converts a sample to percentage points: used/limit*100 when
